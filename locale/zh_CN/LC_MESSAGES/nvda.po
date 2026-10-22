@@ -1978,3 +1978,10 @@ msgstr "未知网络"
 
 msgid "{rede} (atual)"
 msgstr "{rede}(当前)"
+
+#. translators: aviso falado quando o monitor de conexao falha varias vezes seguidas por erro interno
+msgid ""
+"Atenção: o monitor de conexão está com falhas repetidas e pode não estar "
+"funcionando corretamente."
+msgstr ""
+"注意：连接监视器反复出错，可能无法正常工作。"

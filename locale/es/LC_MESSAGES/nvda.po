@@ -2062,3 +2062,11 @@ msgstr "red desconocida"
 
 msgid "{rede} (atual)"
 msgstr "{rede} (actual)"
+
+#. translators: aviso falado quando o monitor de conexao falha varias vezes seguidas por erro interno
+msgid ""
+"Atenção: o monitor de conexão está com falhas repetidas e pode não estar "
+"funcionando corretamente."
+msgstr ""
+"Atención: el monitor de conexión está fallando repetidamente y puede no "
+"estar funcionando correctamente."

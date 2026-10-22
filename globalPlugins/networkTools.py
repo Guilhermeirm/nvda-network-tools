@@ -98,6 +98,7 @@ def _get_saved_iface():
 	try:
 		val = config.conf["networkTools"]["selectedInterface"]
 	except Exception:
+		su.log.debugWarning("Network Tools: could not read the saved interface", exc_info=True)
 		return None
 	return val or None
 
@@ -106,7 +107,7 @@ def _set_saved_iface(name):
 	try:
 		config.conf["networkTools"]["selectedInterface"] = name or ""
 	except Exception:
-		pass
+		su.log.debugWarning("Network Tools: could not save the selected interface", exc_info=True)
 
 
 # ---------------------------------------------------------------------------
@@ -251,6 +252,18 @@ _FLUSH_MENU = [
 # preferencia que o usuario precisaria ajustar.
 _MONITOR_REDETECT_SECONDS = 60
 
+# Depois de o computador sair de suspensao/hibernacao, a rede costuma
+# levar alguns segundos para voltar (o Wi-Fi precisa reassociar, o DHCP
+# precisa responder). Durante esta janela, uma checagem que falha NAO
+# conta como queda nem gera aviso por voz - so depois dela, se a rede
+# ainda nao voltou, o aviso normal e dado.
+_MONITOR_RESUME_GRACE_SECONDS = 30
+
+# Quantos ciclos seguidos do monitor podem falhar com erro inesperado
+# antes de avisar o usuario por voz (o erro completo vai pro log do
+# NVDA desde o primeiro).
+_MONITOR_MAX_ERRORS = 3
+
 # ---------------------------------------------------------------------------
 # Teste de Velocidade da Internet - presets de tamanho
 # ---------------------------------------------------------------------------
@@ -300,6 +313,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		super().__init__(*args, **kwargs)
 		self._mon = None
 		self._mon_on = False
+		self._mon_wake = None
 		# Numero de sessao do Monitor - incrementado toda vez que liga
 		# (ver _monitor_start). A thread "vigia" de mudanca de rede (ver
 		# NotifyAddrChange em sysutils.py) fica bloqueada esperando um
@@ -1995,7 +2009,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				if mac_local:
 					arp[lip] = mac_local.replace("-", ":").lower()
 		except Exception:
-			pass
+			su.log.debugWarning("Network Tools: could not add the local MAC to the scan result", exc_info=True)
 
 		found.sort(key=lambda ip: tuple(int(p) for p in ip.split(".")))
 		return found, arp
@@ -2537,10 +2551,35 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		std = statistics.stdev(latencias)
 		return jitter, std
 
+	@staticmethod
+	def _monitor_probe_dns(target):
+		"""Checa se o servidor DNS alvo do monitor esta respondendo.
+		Devolve (up, latencia_ms).
+
+		Tenta primeiro uma consulta DNS REAL por UDP (a mesma usada em
+		"Testar um Servidor DNS", ver net.measure_dns_latency) - e o
+		protocolo que um DNS sempre atende. So se isso falhar tenta uma
+		conexao TCP na porta 53, de reserva. Antes o teste era SO por
+		TCP, e um servidor que atende apenas UDP (comum em roteadores)
+		era reportado como "sem conexao" o tempo todo. Alvo IPv6 pula
+		direto para o TCP, ja que a consulta UDP nativa do addon e IPv4."""
+		if ":" not in target:
+			ms = net.measure_dns_latency(target, timeout=2.0)
+			if ms is not None:
+				return True, float(ms)
+		inicio = time.perf_counter()
+		try:
+			with socket.create_connection((target, 53), timeout=3):
+				return True, (time.perf_counter() - inicio) * 1000
+		except OSError:
+			return False, (time.perf_counter() - inicio) * 1000
+
 	def _monitor_toggle(self):
 		if self._mon_on:
 			if self._mon:
 				self._mon_stop = True
+				if self._mon_wake is not None:
+					self._mon_wake.set()
 			self._mon_on = False
 			ui.message(_("Monitor desativado."))
 			self._back()
@@ -2583,6 +2622,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._mon_generation += 1
 		minha_geracao = self._mon_generation
 		self._mon_wake = threading.Event()
+		# Copia LOCAL do evento desta sessao: se o Monitor for desligado
+		# e ligado de novo, self._mon_wake passa a apontar para o evento
+		# da sessao NOVA, e uma thread antiga nao pode acabar esperando
+		# (ou acordando) o evento errado.
+		wake = self._mon_wake
 		intervalo = config.conf["networkTools"]["monitorInterval"]
 
 		def loop():
@@ -2596,13 +2640,58 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				dns_list = cfg.get("dns") or []
 				return (dns_list[0] if dns_list else "8.8.8.8"), cfg.get("gateway"), cfg.get("iface")
 
-			alvo0, gateway0, iface0 = resolve_alvo()
-			net_id0, net_label0 = self._resolve_network_identity(iface0, gateway0)
-			self._mon_current_network_id = net_id0
-			self._get_or_create_network(net_id0, net_label0, alvo0, gateway0, iface0)
+			def iniciar_rede():
+				alvo0, gateway0, iface0 = resolve_alvo()
+				net_id0, net_label0 = self._resolve_network_identity(iface0, gateway0)
+				self._mon_current_network_id = net_id0
+				self._get_or_create_network(net_id0, net_label0, alvo0, gateway0, iface0)
+
+			def ativo():
+				# Esta sessao do Monitor ainda e a valida? (nao foi
+				# desligada, e nao foi substituida por uma sessao nova -
+				# o contador de geracao evita que um loop antigo continue
+				# rodando em paralelo com o novo se o usuario desligar e
+				# ligar o Monitor rapidamente.)
+				return (not self._mon_stop) and self._mon_generation == minha_geracao
+
 			proxima_deteccao = time.time() + _MONITOR_REDETECT_SECONDS
 			was_up = None
-			while not self._mon_stop:
+			ultimo_ciclo_ts = time.time()
+			carencia_ate = 0
+
+			def ciclo():
+				# Um ciclo de checagem. Foi separado do laco de espera
+				# (abaixo) para que QUALQUER erro inesperado dentro dele
+				# seja registrado no log do NVDA e o monitor continue no
+				# ciclo seguinte - antes, uma excecao aqui matava a thread
+				# em silencio e o addon seguia achando que o Monitor
+				# estava ligado.
+				nonlocal proxima_deteccao, was_up, ultimo_ciclo_ts, carencia_ate
+
+				# --- suspensao/hibernacao: se passou MUITO mais tempo que
+				# o normal desde o ciclo anterior, o computador provavelmente
+				# estava dormindo. Sem isto, a primeira checagem depois de
+				# acordar (com a rede ainda reconectando) virava um falso
+				# "conexao perdida", e o tempo dormindo era somado como
+				# tempo sem conexao nas estatisticas. Relogio de parede
+				# (time.time) de proposito: ele continua andando durante a
+				# suspensao, ao contrario de alguns relogios monotonicos.
+				t_ret = time.time()
+				if t_ret - ultimo_ciclo_ts > max(60, intervalo * 3):
+					rede_ret = self._mon_networks.get(self._mon_current_network_id)
+					if rede_ret and rede_ret["down_since"]:
+						rede_ret["total_down_seconds"] += max(0, ultimo_ciclo_ts - rede_ret["down_since"])
+						rede_ret["down_since"] = None
+					was_up = None
+					proxima_deteccao = 0
+					carencia_ate = t_ret + _MONITOR_RESUME_GRACE_SECONDS
+					su.log.debug("Network Tools: monitor detected a gap of %d s between checks (suspend/resume?)",
+						int(t_ret - ultimo_ciclo_ts))
+				ultimo_ciclo_ts = t_ret
+
+				if self._mon_current_network_id not in self._mon_networks:
+					iniciar_rede()
+
 				# --- deteccao de rede dinamica: se o usuario trocou de
 				# Wi-Fi, plugou um cabo, ligou uma VPN etc., o alvo/gateway
 				# resolvidos la no inicio da thread podem nao valer mais.
@@ -2670,13 +2759,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				rede["last_gw_latency_ms"] = gw_latencia_ms
 
 				# --- checagem externa (DNS/internet) ---
-				inicio = time.perf_counter()
-				try:
-					with socket.create_connection((rede["target"], 53), timeout=3):
-						up = True
-				except OSError:
-					up = False
-				latencia_ms = (time.perf_counter() - inicio) * 1000
+				up, latencia_ms = self._monitor_probe_dns(rede["target"])
 				agora = time.time()
 				rede["last_check_ts"] = agora
 				rede["total_checks"] += 1
@@ -2691,7 +2774,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					else:
 						rede["last_scope"] = None
 
-				if was_up is False and up:
+				# Logo depois de uma retomada de suspensao, falhas ainda
+				# nao contam como queda (ver _MONITOR_RESUME_GRACE_SECONDS).
+				if up:
+					carencia_ate = 0  # rede ja voltou: a janela de carencia acabou
+				em_carencia = (not up) and agora < carencia_ate
+				if em_carencia:
+					pass
+				elif was_up is False and up:
 					dur = self._fmt_duration(agora - rede["down_since"]) if rede["down_since"] else None
 					if rede["down_since"]:
 						rede["total_down_seconds"] += agora - rede["down_since"]
@@ -2724,16 +2814,38 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					else:
 						msg = _("Aviso: sem conexão no momento.")
 					wx.CallAfter(ui.message, msg)
-				was_up = up
+				if not em_carencia:
+					was_up = up
+
+			erros_seguidos = 0
+			while ativo():
+				try:
+					ciclo()
+					erros_seguidos = 0
+				except Exception:
+					erros_seguidos += 1
+					if erros_seguidos <= _MONITOR_MAX_ERRORS:
+						su.log.error("Network Tools: connection monitor cycle failed (%d in a row)",
+							erros_seguidos, exc_info=True)
+					else:
+						su.log.debugWarning("Network Tools: connection monitor cycle failed (%d in a row)",
+							erros_seguidos, exc_info=True)
+					if erros_seguidos == _MONITOR_MAX_ERRORS:
+						# translators: aviso falado quando o monitor de conexao falha varias vezes seguidas por erro interno
+						wx.CallAfter(ui.message, _(
+							"Atenção: o monitor de conexão está com falhas repetidas "
+							"e pode não estar funcionando corretamente."
+						))
 				# Event.wait(intervalo) se comporta como time.sleep(intervalo)
 				# quando ninguem acorda a thread antes da hora (devolve False
 				# no timeout, igual sempre foi) - a diferenca e que a thread
-				# vigia (ver watcher() abaixo) pode chamar mon_wake.set() ANTES
+				# vigia (ver watcher() abaixo) pode chamar wake.set() ANTES
 				# do timeout, assim que o Windows avisar uma mudanca de rede de
 				# verdade, acordando o loop na hora em vez de esperar ate 60s
-				# pela proxima janela de re-deteccao periodica.
-				acordou_por_evento = self._mon_wake.wait(timeout=intervalo)
-				self._mon_wake.clear()
+				# pela proxima janela de re-deteccao periodica. Desligar o
+				# Monitor tambem acorda o loop, para ele encerrar na hora.
+				acordou_por_evento = wake.wait(timeout=intervalo)
+				wake.clear()
 				if acordou_por_evento:
 					proxima_deteccao = 0  # forca a re-deteccao logo no topo do proximo ciclo
 
@@ -2750,7 +2862,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				if self._mon_stop or self._mon_generation != minha_geracao:
 					return
 				if mudou:
-					self._mon_wake.set()
+					wake.set()
 				else:
 					# NotifyAddrChange falhou (ambiente sem a DLL, por
 					# exemplo) - desiste silenciosamente em vez de girar
@@ -3255,6 +3367,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def terminate(self):
 		self._mon_stop = True
+		if self._mon_wake is not None:
+			self._mon_wake.set()
 		if NetworkToolsSettingsPanel in NVDASettingsDialog.categoryClasses:
 			NVDASettingsDialog.categoryClasses.remove(NetworkToolsSettingsPanel)
 		super().terminate()
