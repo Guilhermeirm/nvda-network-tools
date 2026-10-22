@@ -42,7 +42,7 @@ except Exception:
 		return texto
 
 from . import regexes as rx
-from .sysutils import run, run_rc, format_speed, icmp_ping, icmp_available, arp_table_native
+from .sysutils import run, run_rc, format_speed, icmp_ping, icmp_available, arp_table_native, log
 
 def speedtest_sizes():
 	"""Presets de tamanho do Teste de Velocidade - fonte UNICA de
@@ -419,6 +419,7 @@ def local_ip():
 			s.connect(("8.8.8.8", 53))
 			return s.getsockname()[0]
 	except Exception:
+		log.debugWarning("Network Tools: could not determine the local IP", exc_info=True)
 		return None
 
 
@@ -521,7 +522,7 @@ def wifi_ssid_for_iface(iface_name):
 			if info["name"].strip().lower() == iface_name.strip().lower() and info["connected"]:
 				return info["ssid"]
 	except Exception:
-		pass
+		log.debugWarning("Network Tools: could not read the Wi-Fi SSID", exc_info=True)
 	return None
 
 
@@ -539,6 +540,7 @@ def gateway_mac(gateway_ip):
 	try:
 		return arp_table().get(gateway_ip)
 	except Exception:
+		log.debugWarning("Network Tools: could not read the gateway MAC", exc_info=True)
 		return None
 
 
@@ -553,6 +555,7 @@ def get_mac_address(iface):
 	try:
 		rows = list(csv.reader(io.StringIO(out)))
 	except Exception:
+		log.debugWarning("Network Tools: could not parse getmac output", exc_info=True)
 		return None
 	if len(rows) < 2:
 		return None
@@ -593,6 +596,7 @@ def get_link_speed(iface):
 			service = locator.ConnectServer(".", namespace)
 			return list(service.ExecQuery(wql))
 		except Exception:
+			log.debugWarning("Network Tools: WMI query failed: %s", wql, exc_info=True)
 			return []
 
 	def _prop(item, name):
@@ -658,7 +662,7 @@ def get_link_speed(iface):
 		try:
 			comtypes.CoUninitialize()
 		except Exception:
-			pass
+			log.debugWarning("Network Tools: CoUninitialize failed", exc_info=True)
 
 
 def _ipv6_addr_list(iface):
@@ -1062,11 +1066,13 @@ def load_dns_list(path):
 			with open(path, "w", encoding="utf-8") as f:
 				f.write("\n".join(DEFAULT_DNS_CANDIDATES) + "\n")
 		except Exception:
+			log.debugWarning("Network Tools: could not create the DNS list file", exc_info=True)
 			return []
 	try:
 		with open(path, "r", encoding="utf-8", errors="replace") as f:
 			linhas = f.read().splitlines()
 	except Exception:
+		log.debugWarning("Network Tools: could not read the DNS list file", exc_info=True)
 		return []
 	ips = []
 	for linha in linhas:
@@ -1471,6 +1477,7 @@ def test_doh(ip, domain="example.com", timeout=3.0):
 			# que isso nao pode ser uma resposta DNS de verdade.
 			return r.status == 200 and len(corpo) >= 12
 	except Exception:
+		log.debugWarning("Network Tools: DoH test failed for %s", ip, exc_info=True)
 		return False
 
 

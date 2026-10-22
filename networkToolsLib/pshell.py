@@ -16,6 +16,8 @@
 import json
 import subprocess
 
+from .sysutils import log
+
 _CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 # Cache do resultado de powershell_available() - o teste em si custa os
@@ -83,6 +85,7 @@ def _run_json(command, timeout=20):
 			return None
 		return json.loads(out)
 	except Exception:
+		log.debugWarning("Network Tools: PowerShell query failed", exc_info=True)
 		return None
 
 

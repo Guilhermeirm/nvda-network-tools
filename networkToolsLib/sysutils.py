@@ -12,6 +12,36 @@ import socket
 import struct
 import urllib.request
 
+# Log do NVDA (logHandler) - e o que o usuario/desenvolvedor le no
+# "Ver log" do NVDA ao investigar um problema no campo. Fora do NVDA
+# (testes isolados) cai para o modulo logging padrao, com a mesma
+# interface minima usada aqui (debug/debugWarning/info/warning/error).
+try:
+	from logHandler import log
+except Exception:
+	import logging as _logging
+
+	class _LogReserva:
+		def __init__(self):
+			self._l = _logging.getLogger("networkTools")
+
+		def debug(self, *a, **k):
+			self._l.debug(*a, **k)
+
+		def debugWarning(self, *a, **k):
+			self._l.debug(*a, **k)
+
+		def info(self, *a, **k):
+			self._l.info(*a, **k)
+
+		def warning(self, *a, **k):
+			self._l.warning(*a, **k)
+
+		def error(self, *a, **k):
+			self._l.error(*a, **k)
+
+	log = _LogReserva()
+
 # A documentacao oficial da NVDA e explicita: initTranslation() deve ser
 # chamado "no topo de CADA modulo Python" do addon, nao uma vez so no
 # arquivo principal (globalPlugins/networkTools.py) - cada modulo
@@ -59,8 +89,11 @@ def wait_for_network_change():
 	reserva")."""
 	try:
 		ret = ctypes.windll.iphlpapi.NotifyAddrChange(None, None)
+		if ret != 0:
+			log.debugWarning("Network Tools: NotifyAddrChange returned %s", ret)
 		return ret == 0
 	except Exception:
+		log.debugWarning("Network Tools: NotifyAddrChange failed", exc_info=True)
 		return False
 
 
@@ -204,6 +237,7 @@ def icmp_ping(host, timeout_ms=1000):
 			return None
 		return int(reply.RoundTripTime)
 	except Exception:
+		log.debugWarning("Network Tools: IcmpSendEcho call failed", exc_info=True)
 		return None
 
 
@@ -372,6 +406,15 @@ def decode_console_bytes(raw):
 	return raw.decode("utf-8", errors="replace")
 
 
+def _nome_comando(args):
+	"""Nome curto do comando para o log (executavel + subcomandos, sem
+	argumentos do tipo chave=valor, que podem conter nomes de rede)."""
+	try:
+		return " ".join(str(a) for a in list(args)[:4] if "=" not in str(a))
+	except Exception:
+		return "?"
+
+
 def run(args, timeout=30):
 	try:
 		p = subprocess.run(
@@ -381,9 +424,11 @@ def run(args, timeout=30):
 		raw = p.stdout or p.stderr
 		return True, decode_console_bytes(raw)
 	except subprocess.TimeoutExpired:
+		log.debugWarning("Network Tools: command timed out after %ss: %s", timeout, _nome_comando(args))
 		# translators: erro ao expirar o tempo de um comando do sistema
 		return False, _("Tempo esgotado.")
 	except Exception as e:
+		log.debugWarning("Network Tools: command failed: %s", _nome_comando(args), exc_info=True)
 		return False, str(e)
 
 
@@ -405,8 +450,10 @@ def run_rc(args, timeout=30):
 		raw = p.stdout or p.stderr
 		return p.returncode, decode_console_bytes(raw)
 	except subprocess.TimeoutExpired:
+		log.debugWarning("Network Tools: command timed out after %ss: %s", timeout, _nome_comando(args))
 		return None, _("Tempo esgotado.")
 	except Exception as e:
+		log.debugWarning("Network Tools: command failed: %s", _nome_comando(args), exc_info=True)
 		return None, str(e)
 
 
@@ -438,6 +485,7 @@ def http(url, timeout=10):
 		with urllib.request.urlopen(req, timeout=timeout) as r:
 			return True, r.read().decode("utf-8", errors="replace")
 	except Exception as e:
+		log.debugWarning("Network Tools: HTTP request failed: %s", url, exc_info=True)
 		return False, str(e)
 
 
