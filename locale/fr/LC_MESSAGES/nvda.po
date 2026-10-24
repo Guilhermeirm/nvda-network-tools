@@ -2080,3 +2080,19 @@ msgid ""
 msgstr ""
 "Attention : le moniteur de connexion rencontre des erreurs répétées et "
 "pourrait ne pas fonctionner correctement."
+
+#. translators: {motivo} e a causa, ex.: o Wi-Fi esta desligado
+msgid "Atenção: conexão perdida - {motivo}."
+msgstr "Attention : connexion perdue - {motivo}."
+
+#. translators: {motivo} e a causa, ex.: o Wi-Fi esta desligado
+msgid "Aviso: sem conexão no momento - {motivo}."
+msgstr "Avertissement : aucune connexion pour le moment - {motivo}."
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o Wi-Fi está desligado ou desconectado"
+msgstr "le Wi-Fi est désactivé ou déconnecté"
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o adaptador de rede está desconectado (verifique o cabo)"
+msgstr "l'adaptateur réseau est déconnecté (vérifiez le câble)"

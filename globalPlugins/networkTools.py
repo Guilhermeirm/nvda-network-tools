@@ -264,6 +264,28 @@ _MONITOR_RESUME_GRACE_SECONDS = 30
 # NVDA desde o primeiro).
 _MONITOR_MAX_ERRORS = 3
 
+# Diferenca minima (em segundos) entre o relogio de parede e o tempo
+# "acordado" do sistema para considerar que o computador dormiu entre
+# dois ciclos do monitor. Cobre suspensoes curtas (alguns segundos) que
+# um limite fixo de "ciclo demorou demais" nunca pegaria.
+_MONITOR_SLEEP_MIN_SECONDS = 3
+
+# Se, ao detectar que o computador dormiu, ja havia uma queda ABERTA que
+# comecou ate este tempo antes da ultima checagem, ela foi a rede caindo
+# porque o sistema estava entrando em suspensao (o Wi-Fi costuma ser
+# desligado antes de a thread congelar) - nao uma queda real. A queda e
+# desfeita (nao conta nas estatisticas).
+_MONITOR_SLEEP_ENTRY_SECONDS = 120
+
+# De quanto em quanto tempo, no maximo, o estado do adaptador (ligado ou
+# desconectado) e consultado enquanto a conexao esta fora do ar.
+_MONITOR_ADAPTER_CHECK_SECONDS = 10
+
+# Nomes de adaptador que indicam Wi-Fi (reserva para quando o netsh wlan
+# nao lista o adaptador, por exemplo com o radio desligado).
+_RX_NOME_WIFI = re.compile(
+	r"wi-?fi|wlan|wireless|sem fio|inal[aá]mbric|sans.fil|drahtlos|senza fili|беспровод|无线", re.I)
+
 # ---------------------------------------------------------------------------
 # Teste de Velocidade da Internet - presets de tamanho
 # ---------------------------------------------------------------------------
@@ -397,7 +419,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if rede["down_since"]:
 			msg = _("Conexão de rede perdida (há {dur}).").format(
 				dur=self._fmt_duration(agora - rede["down_since"]))
-			if rede["last_scope"] == "local":
+			motivo = self._motivo_adaptador(rede["last_scope"])
+			if motivo:
+				msg += " — " + motivo
+			elif rede["last_scope"] == "local":
 				msg += " " + _("O roteador também não está respondendo.")
 		elif rede["latencies"]:
 			media = sum(rede["latencies"]) / len(rede["latencies"])
@@ -2552,6 +2577,57 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		return jitter, std
 
 	@staticmethod
+	def _motivo_adaptador(scope):
+		"""Texto da causa quando a queda e do proprio adaptador (None nos
+		outros casos)."""
+		if scope == "adapter_wifi":
+			return _("o Wi-Fi está desligado ou desconectado")
+		if scope == "adapter_cabo":
+			return _("o adaptador de rede está desconectado (verifique o cabo)")
+		return None
+
+	@staticmethod
+	def _monitor_adapter_state(iface_name):
+		"""Confere se o adaptador monitorado esta desconectado/desligado.
+		Devolve "wifi" ou "cabo" quando esta (Wi-Fi desligado, sem rede
+		associada, cabo solto, adaptador desabilitado) e None quando esta
+		conectado OU quando nao da pra saber (netsh falhou) - na duvida
+		nao acusa o adaptador."""
+		if not iface_name:
+			return None
+		try:
+			lista = net.list_interfaces()
+		except Exception:
+			su.log.debugWarning("Network Tools: could not list interfaces for the monitor", exc_info=True)
+			return None
+		if not lista:
+			return None
+		alvo = iface_name.strip().lower()
+		entrada = next((i for i in lista if i["name"].strip().lower() == alvo), None)
+		if entrada is not None and entrada["connected"]:
+			return None
+		# Desconectado, ou sumiu da lista (adaptador desabilitado): decide
+		# se e Wi-Fi ou cabo para dar a mensagem certa.
+		eh_wifi = bool(_RX_NOME_WIFI.search(iface_name))
+		if not eh_wifi:
+			try:
+				ok, out = su.run(["netsh", "wlan", "show", "interfaces"], timeout=10)
+				if ok:
+					eh_wifi = any(w["name"].strip().lower() == alvo for w in net.wifi_interfaces(out))
+			except Exception:
+				su.log.debugWarning("Network Tools: could not check Wi-Fi interfaces for the monitor", exc_info=True)
+		return "wifi" if eh_wifi else "cabo"
+
+	def _monitor_adapter_cached(self, rede, agora):
+		"""_monitor_adapter_state com cache curto: enquanto a conexao esta
+		fora do ar o ciclo roda a cada poucos segundos, e o netsh nao
+		precisa ser chamado em todos."""
+		if agora - rede.get("adapter_check_ts", 0) >= _MONITOR_ADAPTER_CHECK_SECONDS:
+			rede["adapter_state"] = self._monitor_adapter_state(rede["iface_name"])
+			rede["adapter_check_ts"] = agora
+		return rede.get("adapter_state")
+
+	@staticmethod
 	def _monitor_probe_dns(target):
 		"""Checa se o servidor DNS alvo do monitor esta respondendo.
 		Devolve (up, latencia_ms).
@@ -2657,6 +2733,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			proxima_deteccao = time.time() + _MONITOR_REDETECT_SECONDS
 			was_up = None
 			ultimo_ciclo_ts = time.time()
+			ultimo_awake = su.unbiased_seconds()
 			carencia_ate = 0
 
 			def ciclo():
@@ -2666,28 +2743,42 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# ciclo seguinte - antes, uma excecao aqui matava a thread
 				# em silencio e o addon seguia achando que o Monitor
 				# estava ligado.
-				nonlocal proxima_deteccao, was_up, ultimo_ciclo_ts, carencia_ate
+				nonlocal proxima_deteccao, was_up, ultimo_ciclo_ts, ultimo_awake, carencia_ate
 
-				# --- suspensao/hibernacao: se passou MUITO mais tempo que
-				# o normal desde o ciclo anterior, o computador provavelmente
-				# estava dormindo. Sem isto, a primeira checagem depois de
-				# acordar (com a rede ainda reconectando) virava um falso
-				# "conexao perdida", e o tempo dormindo era somado como
-				# tempo sem conexao nas estatisticas. Relogio de parede
-				# (time.time) de proposito: ele continua andando durante a
-				# suspensao, ao contrario de alguns relogios monotonicos.
+				# --- suspensao/hibernacao do computador. Sem tratar isto, a
+				# rede caindo ao dormir (ou ainda reconectando ao acordar)
+				# virava um falso "conexao perdida", contado nas
+				# estatisticas, e o tempo dormindo era somado como tempo
+				# sem conexao. Duas pistas, qualquer uma basta:
+				#  1) o relogio de parede andou mais que o tempo em que o
+				#     sistema esteve ACORDADO (su.unbiased_seconds) - pega
+				#     ate suspensoes de poucos segundos;
+				#  2) passou muito mais tempo que o normal desde o ciclo
+				#     anterior (ex.: processo congelado sem o sistema
+				#     dormir de verdade).
 				t_ret = time.time()
-				if t_ret - ultimo_ciclo_ts > max(60, intervalo * 3):
+				awake_ret = su.unbiased_seconds()
+				dormiu = 0.0
+				if awake_ret is not None and ultimo_awake is not None:
+					dormiu = (t_ret - ultimo_ciclo_ts) - (awake_ret - ultimo_awake)
+				gap = t_ret - ultimo_ciclo_ts
+				if dormiu > _MONITOR_SLEEP_MIN_SECONDS or gap > max(60, intervalo * 3):
 					rede_ret = self._mon_networks.get(self._mon_current_network_id)
 					if rede_ret and rede_ret["down_since"]:
-						rede_ret["total_down_seconds"] += max(0, ultimo_ciclo_ts - rede_ret["down_since"])
+						if ultimo_ciclo_ts - rede_ret["down_since"] <= _MONITOR_SLEEP_ENTRY_SECONDS:
+							# A queda comecou pouco antes do sono: foi o
+							# sistema desligando a rede ao suspender.
+							rede_ret["drop_count"] = max(0, rede_ret["drop_count"] - 1)
+						else:
+							rede_ret["total_down_seconds"] += max(0, ultimo_ciclo_ts - rede_ret["down_since"])
 						rede_ret["down_since"] = None
 					was_up = None
 					proxima_deteccao = 0
 					carencia_ate = t_ret + _MONITOR_RESUME_GRACE_SECONDS
-					su.log.debug("Network Tools: monitor detected a gap of %d s between checks (suspend/resume?)",
-						int(t_ret - ultimo_ciclo_ts))
+					su.log.info("Network Tools: monitor resumed after a pause (%d s between checks, ~%d s asleep)",
+						int(gap), int(max(dormiu, 0)))
 				ultimo_ciclo_ts = t_ret
+				ultimo_awake = awake_ret
 
 				if self._mon_current_network_id not in self._mon_networks:
 					iniciar_rede()
@@ -2766,10 +2857,21 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				if up:
 					rede["last_latency_ms"] = latencia_ms
 					rede["last_scope"] = None
+					rede["adapter_state"] = None
+					rede["adapter_check_ts"] = 0
 					rede["latencies"].append(latencia_ms)
 				else:
 					rede["last_latency_ms"] = None
-					if rede["gateway"]:
+					# Se o roteador nao responde (ou nao ha roteador), antes
+					# de culpar a rede local confere se o proprio adaptador
+					# esta desligado/desconectado (Wi-Fi desligado, cabo
+					# solto) - e a causa mais comum, e a mensagem certa.
+					adaptador = None
+					if not gw_up:
+						adaptador = self._monitor_adapter_cached(rede, agora)
+					if adaptador:
+						rede["last_scope"] = "adapter_" + adaptador
+					elif rede["gateway"]:
 						rede["last_scope"] = "local" if not gw_up else "internet"
 					else:
 						rede["last_scope"] = None
@@ -2786,6 +2888,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					if rede["down_since"]:
 						rede["total_down_seconds"] += agora - rede["down_since"]
 					rede["down_since"] = None
+					su.log.info("Network Tools: connection restored (down for %s)", dur)
 					if dur:
 						wx.CallAfter(ui.message, _(
 							"Conexão restabelecida após {dur} sem conexão."
@@ -2795,7 +2898,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				elif was_up is True and not up:
 					rede["drop_count"] += 1
 					rede["down_since"] = agora
-					if rede["last_scope"] == "local":
+					su.log.info("Network Tools: connection lost (scope=%s, interface=%s)",
+						rede["last_scope"], rede["iface_name"])
+					motivo = self._motivo_adaptador(rede["last_scope"])
+					if motivo:
+						msg = _("Atenção: conexão perdida - {motivo}.").format(motivo=motivo)
+					elif rede["last_scope"] == "local":
 						msg = _(
 							"Atenção: conexão perdida - o roteador também não "
 							"está respondendo (parece ser um problema na rede local)."
@@ -2806,7 +2914,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				elif was_up is None and not up:
 					rede["drop_count"] += 1
 					rede["down_since"] = agora
-					if rede["last_scope"] == "local":
+					su.log.info("Network Tools: no connection at monitor start/resume (scope=%s, interface=%s)",
+						rede["last_scope"], rede["iface_name"])
+					motivo = self._motivo_adaptador(rede["last_scope"])
+					if motivo:
+						msg = _("Aviso: sem conexão no momento - {motivo}.").format(motivo=motivo)
+					elif rede["last_scope"] == "local":
 						msg = _(
 							"Aviso: sem conexão no momento - o roteador também "
 							"não está respondendo (parece ser um problema na rede local)."
@@ -2886,7 +2999,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		agora = time.time()
 		if rede["down_since"]:
 			estado = _("Sem conexão há {dur}").format(dur=self._fmt_duration(agora - rede["down_since"]))
-			if rede["last_scope"] == "local":
+			motivo = self._motivo_adaptador(rede["last_scope"])
+			if motivo:
+				estado += " — " + motivo
+			elif rede["last_scope"] == "local":
 				estado += " — " + _("o roteador também não está respondendo (problema na rede local)")
 		elif rede["last_latency_ms"] is not None:
 			estado = _("Conectado ({ms} ms de latência do DNS/internet na última verificação)").format(

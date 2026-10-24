@@ -2050,5 +2050,21 @@ msgid ""
 "Atenção: o monitor de conexão está com falhas repetidas e pode não estar "
 "funcionando corretamente."
 msgstr ""
-"Warning: the connection monitor is failing repeatedly and may not be "
+"Attention: the connection monitor is failing repeatedly and may not be "
 "working correctly."
+
+#. translators: {motivo} e a causa, ex.: o Wi-Fi esta desligado
+msgid "Atenção: conexão perdida - {motivo}."
+msgstr "Attention: connection lost - {motivo}."
+
+#. translators: {motivo} e a causa, ex.: o Wi-Fi esta desligado
+msgid "Aviso: sem conexão no momento - {motivo}."
+msgstr "Warning: no connection at the moment - {motivo}."
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o Wi-Fi está desligado ou desconectado"
+msgstr "Wi-Fi is turned off or disconnected"
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o adaptador de rede está desconectado (verifique o cabo)"
+msgstr "the network adapter is disconnected (check the cable)"

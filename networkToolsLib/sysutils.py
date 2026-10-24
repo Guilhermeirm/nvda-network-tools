@@ -406,6 +406,22 @@ def decode_console_bytes(raw):
 	return raw.decode("utf-8", errors="replace")
 
 
+def unbiased_seconds():
+	"""Segundos que o sistema passou ACORDADO desde o boot (nao conta o
+	tempo em suspensao nem em hibernacao - QueryUnbiasedInterruptTime).
+	Comparado com o relogio de parede, revela que o computador dormiu
+	entre duas leituras, mesmo que por poucos segundos: o relogio de
+	parede avanca durante o sono e este contador nao. Devolve None se a
+	API nao estiver disponivel (ex.: fora do Windows)."""
+	try:
+		v = ctypes.c_ulonglong(0)
+		if ctypes.windll.kernel32.QueryUnbiasedInterruptTime(ctypes.byref(v)):
+			return v.value / 10000000.0
+	except Exception:
+		pass
+	return None
+
+
 def _nome_comando(args):
 	"""Nome curto do comando para o log (executavel + subcomandos, sem
 	argumentos do tipo chave=valor, que podem conter nomes de rede)."""

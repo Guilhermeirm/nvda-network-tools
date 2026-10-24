@@ -1985,3 +1985,19 @@ msgid ""
 "funcionando corretamente."
 msgstr ""
 "注意：连接监视器反复出错，可能无法正常工作。"
+
+#. translators: {motivo} e a causa, ex.: o Wi-Fi esta desligado
+msgid "Atenção: conexão perdida - {motivo}."
+msgstr "注意：连接已断开 - {motivo}。"
+
+#. translators: {motivo} e a causa, ex.: o Wi-Fi esta desligado
+msgid "Aviso: sem conexão no momento - {motivo}."
+msgstr "提示:当前没有连接 - {motivo}。"
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o Wi-Fi está desligado ou desconectado"
+msgstr "Wi-Fi 已关闭或已断开"
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o adaptador de rede está desconectado (verifique o cabo)"
+msgstr "网络适配器已断开（请检查网线）"

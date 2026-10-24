@@ -2068,3 +2068,19 @@ msgid ""
 msgstr ""
 "Внимание: монитор подключения несколько раз подряд дал сбой и, возможно, "
 "работает некорректно."
+
+#. translators: {motivo} e a causa, ex.: o Wi-Fi esta desligado
+msgid "Atenção: conexão perdida - {motivo}."
+msgstr "Внимание: соединение потеряно - {motivo}."
+
+#. translators: {motivo} e a causa, ex.: o Wi-Fi esta desligado
+msgid "Aviso: sem conexão no momento - {motivo}."
+msgstr "Предупреждение: в данный момент нет соединения - {motivo}."
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o Wi-Fi está desligado ou desconectado"
+msgstr "Wi-Fi выключен или отключён"
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o adaptador de rede está desconectado (verifique o cabo)"
+msgstr "сетевой адаптер отключён (проверьте кабель)"
