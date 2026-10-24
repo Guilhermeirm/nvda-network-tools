@@ -2084,3 +2084,23 @@ msgstr "Wi-Fi выключен или отключён"
 #. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
 msgid "o adaptador de rede está desconectado (verifique o cabo)"
 msgstr "сетевой адаптер отключён (проверьте кабель)"
+
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+msgid "a rede local responde, mas não há acesso à internet"
+msgstr "локальная сеть отвечает, но нет доступа к интернету"
+
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+msgid "a internet responde, mas o servidor DNS não está resolvendo nomes"
+msgstr "интернет отвечает, но DNS-сервер не разрешает имена"
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o adaptador de rede está desconectado"
+msgstr "сетевой адаптер отключён"
+
+#. translators: o servidor DNS respondeu com um codigo de erro; {codigo} e SERVFAIL, REFUSED etc. (nao traduzir o codigo)
+msgid "respondeu com erro {codigo}"
+msgstr "ответил с ошибкой {codigo}"
+
+#. translators: o servidor DNS respondeu sem erro, mas sem nenhum resultado
+msgid "respondeu, mas sem resultado"
+msgstr "ответил, но без результата"

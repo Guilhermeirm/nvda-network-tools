@@ -2001,3 +2001,23 @@ msgstr "Wi-Fi 已关闭或已断开"
 #. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
 msgid "o adaptador de rede está desconectado (verifique o cabo)"
 msgstr "网络适配器已断开（请检查网线）"
+
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+msgid "a rede local responde, mas não há acesso à internet"
+msgstr "本地网络有响应，但无法访问互联网"
+
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+msgid "a internet responde, mas o servidor DNS não está resolvendo nomes"
+msgstr "互联网有响应，但 DNS 服务器无法解析域名"
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o adaptador de rede está desconectado"
+msgstr "网络适配器已断开"
+
+#. translators: o servidor DNS respondeu com um codigo de erro; {codigo} e SERVFAIL, REFUSED etc. (nao traduzir o codigo)
+msgid "respondeu com erro {codigo}"
+msgstr "返回错误 {codigo}"
+
+#. translators: o servidor DNS respondeu sem erro, mas sem nenhum resultado
+msgid "respondeu, mas sem resultado"
+msgstr "已响应，但没有结果"

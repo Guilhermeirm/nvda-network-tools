@@ -172,9 +172,14 @@ try:
 		ctypes.wintypes.DWORD,    # ReplySize
 		ctypes.wintypes.DWORD,    # Timeout
 	]
+
+	_IcmpCloseHandle = ctypes.windll.iphlpapi.IcmpCloseHandle
+	_IcmpCloseHandle.restype = ctypes.wintypes.BOOL
+	_IcmpCloseHandle.argtypes = [ctypes.wintypes.HANDLE]
 except (AttributeError, OSError):
 	_IcmpCreateFile = None
 	_IcmpSendEcho = None
+	_IcmpCloseHandle = None
 
 
 def icmp_available():
@@ -209,6 +214,24 @@ def icmp_available():
 		return False
 
 
+def _echo(handle, host, timeout_ms):
+	"""Um IcmpSendEcho num handle ja criado. Devolve a latencia (int, ms)
+	ou None se nao respondeu. Pode levantar excecao (quem chama trata)."""
+	dest = struct.unpack("<L", socket.inet_aton(host))[0]
+	request_data = b"NetworkToolsPing"
+	reply_size = ctypes.sizeof(_IcmpEchoReply) + len(request_data) + 8
+	reply_buffer = ctypes.create_string_buffer(reply_size)
+	ret = _IcmpSendEcho(
+		handle, dest, request_data, len(request_data),
+		None, reply_buffer, reply_size, timeout_ms)
+	if ret == 0:
+		return None
+	reply = _IcmpEchoReply.from_buffer(reply_buffer)
+	if reply.Status != 0:  # IP_SUCCESS == 0
+		return None
+	return int(reply.RoundTripTime)
+
+
 def icmp_ping(host, timeout_ms=1000):
 	"""Ping ICMP unico contra um host IPv4, via IcmpSendEcho - sem
 	spawnar processo nenhum (ver comentario do modulo acima). Reaproveita
@@ -223,33 +246,35 @@ def icmp_ping(host, timeout_ms=1000):
 	if not icmp_available():
 		return None
 	try:
-		dest = struct.unpack("<L", socket.inet_aton(host))[0]
-		request_data = b"NetworkToolsPing"
-		reply_size = ctypes.sizeof(_IcmpEchoReply) + len(request_data) + 8
-		reply_buffer = ctypes.create_string_buffer(reply_size)
-		ret = _IcmpSendEcho(
-			_icmp_handle, dest, request_data, len(request_data),
-			None, reply_buffer, reply_size, timeout_ms)
-		if ret == 0:
-			return None
-		reply = _IcmpEchoReply.from_buffer(reply_buffer)
-		if reply.Status != 0:  # IP_SUCCESS == 0
-			return None
-		return int(reply.RoundTripTime)
+		return _echo(_icmp_handle, host, timeout_ms)
 	except Exception:
 		log.debugWarning("Network Tools: IcmpSendEcho call failed", exc_info=True)
 		return None
 
 
-# --- Tabela ARP e ARP ativo nativos (sem subprocesso, sem scapy/Npcap) ---
-#
-# arp_table_native() le a tabela ARP direto do kernel via GetIpNetTable -
-# substitui "arp -a" (subprocesso + parsing de texto) por uma chamada de
-# funcao dentro do processo. send_arp() manda um pedido ARP ATIVO pra um
-# IP especifico via SendARP - a mesma informacao que uma biblioteca como
-# scapy daria, mas sem precisar de scapy nem do driver de captura de
-# pacotes (Npcap/WinPcap) que o scapy normalmente exige no Windows para
-# construir pacotes crus. Nenhuma das duas funcoes exige Administrador.
+def icmp_ping_dedicated(host, timeout_ms=1000):
+	"""Igual a icmp_ping, mas com um handle ICMP PROPRIO, criado e fechado
+	na propria chamada. E para quando varias threads pingam ao mesmo tempo
+	(sondas em paralelo do Monitor): assim nenhuma depende de o handle
+	compartilhado aceitar chamadas simultaneas. Se nao der para criar um
+	handle proprio, cai no icmp_ping comum."""
+	if not icmp_available() or _IcmpCloseHandle is None:
+		return icmp_ping(host, timeout_ms)
+	handle = None
+	try:
+		handle = _IcmpCreateFile()
+		if not handle:
+			return icmp_ping(host, timeout_ms)
+		return _echo(handle, host, timeout_ms)
+	except Exception:
+		log.debugWarning("Network Tools: dedicated IcmpSendEcho call failed", exc_info=True)
+		return None
+	finally:
+		if handle:
+			try:
+				_IcmpCloseHandle(handle)
+			except Exception:
+				pass
 
 
 class _MibIpNetRow(ctypes.Structure):
@@ -404,6 +429,142 @@ def decode_console_bytes(raw):
 		except Exception:
 			continue
 	return raw.decode("utf-8", errors="replace")
+
+
+# --- Estado dos adaptadores pela API nativa do Windows -------------------
+#
+# GetAdaptersAddresses (iphlpapi) devolve, para cada adaptador, o nome
+# amigavel (o mesmo que o netsh mostra), o tipo (Ethernet, Wi-Fi...) e o
+# estado operacional - em milissegundos e sem depender do idioma do
+# Windows, ao contrario de interpretar o texto do netsh. Aqui so sao lidos
+# os campos do INICIO da estrutura IP_ADAPTER_ADDRESSES_LH (ate
+# ReceiveLinkSpeed): campos de tras nao influenciam os offsets dos de
+# frente. ULONG = c_uint32 de proposito (ctypes.c_ulong tem 8 bytes fora
+# do Windows), para o layout bater com o do Windows em 32 e 64 bits.
+_IF_TYPE_WIFI = 71       # IF_TYPE_IEEE80211
+_IF_TYPE_ETHERNET = 6    # IF_TYPE_ETHERNET_CSMACD
+_GAA_FLAGS_MINIMO = 0x1 | 0x2 | 0x4 | 0x8  # sem unicast/anycast/multicast/DNS: so o essencial
+_ERROR_BUFFER_OVERFLOW = 111
+_OPER_UP = 1
+_OPER_FORA = (2, 5, 6, 7)  # Down, Dormant, NotPresent, LowerLayerDown
+
+
+class _IpAdapterAddresses(ctypes.Structure):
+	pass
+
+
+_IpAdapterAddresses._fields_ = [
+	("Length", ctypes.c_uint32),
+	("IfIndex", ctypes.c_uint32),
+	("Next", ctypes.POINTER(_IpAdapterAddresses)),
+	("AdapterName", ctypes.c_char_p),
+	("FirstUnicastAddress", ctypes.c_void_p),
+	("FirstAnycastAddress", ctypes.c_void_p),
+	("FirstMulticastAddress", ctypes.c_void_p),
+	("FirstDnsServerAddress", ctypes.c_void_p),
+	("DnsSuffix", ctypes.c_wchar_p),
+	("Description", ctypes.c_wchar_p),
+	("FriendlyName", ctypes.c_wchar_p),
+	("PhysicalAddress", ctypes.c_ubyte * 8),
+	("PhysicalAddressLength", ctypes.c_uint32),
+	("Flags", ctypes.c_uint32),
+	("Mtu", ctypes.c_uint32),
+	("IfType", ctypes.c_uint32),
+	("OperStatus", ctypes.c_uint32),
+	("Ipv6IfIndex", ctypes.c_uint32),
+	("ZoneIndices", ctypes.c_uint32 * 16),
+	("FirstPrefix", ctypes.c_void_p),
+	("TransmitLinkSpeed", ctypes.c_uint64),
+	("ReceiveLinkSpeed", ctypes.c_uint64),
+]
+
+try:
+	_GetAdaptersAddresses = ctypes.windll.iphlpapi.GetAdaptersAddresses
+	_GetAdaptersAddresses.restype = ctypes.c_uint32
+	_GetAdaptersAddresses.argtypes = [
+		ctypes.c_uint32,                     # Family (AF_UNSPEC = 0)
+		ctypes.c_uint32,                     # Flags
+		ctypes.c_void_p,                     # Reserved
+		ctypes.c_void_p,                     # AdapterAddresses (buffer)
+		ctypes.POINTER(ctypes.c_uint32),     # SizePointer
+	]
+except (AttributeError, OSError):
+	_GetAdaptersAddresses = None
+
+
+_native_desativado = False
+
+
+def native_adapters():
+	"""Lista os adaptadores pela API nativa: [{"name", "if_index",
+	"if_type", "oper"}...]. Devolve None se a API nao estiver disponivel ou
+	se algo nao bater com o esperado (nesse caso quem chama usa o metodo
+	por texto de sempre - nunca se confia em dado de aparencia duvidosa)."""
+	global _native_desativado
+	if _GetAdaptersAddresses is None or _native_desativado:
+		return None
+	try:
+		tamanho = ctypes.c_uint32(16384)
+		buf = None
+		for _ in range(4):
+			buf = ctypes.create_string_buffer(tamanho.value)
+			ret = _GetAdaptersAddresses(0, _GAA_FLAGS_MINIMO, None, buf, ctypes.byref(tamanho))
+			if ret == _ERROR_BUFFER_OVERFLOW:
+				continue
+			break
+		else:
+			return None
+		if ret != 0:
+			log.debugWarning("Network Tools: GetAdaptersAddresses returned %s", ret)
+			return None
+		lista = []
+		atual = ctypes.cast(buf, ctypes.POINTER(_IpAdapterAddresses))
+		while atual:
+			a = atual.contents
+			# Conferencias de sanidade: se o layout nao for o esperado, os
+			# valores saem sem sentido - melhor desistir do que mentir.
+			if a.Length < ctypes.sizeof(_IpAdapterAddresses) or not (1 <= a.OperStatus <= 7):
+				log.warning("Network Tools: unexpected adapter structure (Length=%s, OperStatus=%s); "
+					"native adapter state disabled", a.Length, a.OperStatus)
+				_native_desativado = True
+				return None
+			lista.append({
+				"name": a.FriendlyName or "",
+				"if_index": a.IfIndex,
+				"if_type": a.IfType,
+				"oper": a.OperStatus,
+			})
+			atual = a.Next
+		return lista
+	except Exception:
+		log.debugWarning("Network Tools: native adapter listing failed", exc_info=True)
+		return None
+
+
+def native_adapter_info(iface_name):
+	"""Estado nativo de UM adaptador, procurado pelo nome amigavel (sem
+	diferenciar maiusculas): {"state": "up"|"down"|None, "kind": "wifi"|
+	"cabo"|"outro"} ou None se nao foi possivel saber (API indisponivel, ou
+	o adaptador nao aparece na lista - ex.: desabilitado; nesse caso quem
+	chama confirma pelo metodo por texto antes de afirmar qualquer coisa)."""
+	if not iface_name:
+		return None
+	lista = native_adapters()
+	if not lista:
+		return None
+	alvo = iface_name.strip().casefold()
+	for a in lista:
+		if a["name"].strip().casefold() == alvo:
+			if a["oper"] == _OPER_UP:
+				estado = "up"
+			elif a["oper"] in _OPER_FORA:
+				estado = "down"
+			else:
+				estado = None
+			tipo = a["if_type"]
+			kind = "wifi" if tipo == _IF_TYPE_WIFI else ("cabo" if tipo == _IF_TYPE_ETHERNET else "outro")
+			return {"state": estado, "kind": kind}
+	return None
 
 
 def unbiased_seconds():

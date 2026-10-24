@@ -1248,23 +1248,97 @@ def _build_dns_query(domain):
 	return header + question
 
 
-def measure_dns_latency(server_ip, domain="example.com", timeout=2.0):
-	"""Mede o tempo de resposta (RTT), em milissegundos, de um servidor DNS
-	especifico. Envia uma consulta DNS crua via UDP diretamente aquele
-	servidor (sem passar pelo resolver padrao do Windows), entao o tempo
-	medido reflete exclusivamente aquele servidor. Devolve None se o
-	servidor nao responder dentro do tempo limite."""
+_DNS_RCODES = {0: "NOERROR", 1: "FORMERR", 2: "SERVFAIL", 3: "NXDOMAIN", 4: "NOTIMP", 5: "REFUSED"}
+
+
+def dns_rcode_name(codigo):
+	"""Nome padrao do codigo de retorno DNS (SERVFAIL, REFUSED...)."""
+	return _DNS_RCODES.get(codigo, str(codigo))
+
+
+def dns_query(server_ip, domain="example.com", timeout=2.0, attempts=1):
+	"""Consulta DNS (tipo A) direta a UM servidor, com a RESPOSTA VALIDADA.
+	Devolve um dict:
+
+	  ok       True so se veio uma resposta de verdade: mesmo numero de
+	           transacao da consulta, bit QR de resposta, codigo NOERROR e
+	           pelo menos uma resposta (answer).
+	  rtt_ms   tempo ate a resposta valida (float), ou None.
+	  rcode    codigo de retorno do servidor (0 NOERROR, 2 SERVFAIL, 3
+	           NXDOMAIN, 5 REFUSED...), ou None se nao veio resposta.
+	  answers  quantidade de respostas no pacote.
+	  reason   "ok", "timeout" (nada respondeu), "unreachable" (o sistema
+	           avisou que a porta/rede esta inacessivel - falha imediata),
+	           "rcode" (o servidor respondeu com erro), "noanswer"
+	           (NOERROR mas sem resposta) ou "invalid" (endereco invalido).
+
+	Antes, o teste de DNS contava QUALQUER pacote recebido como sucesso:
+	um servidor que respondia SERVFAIL ou REFUSED (ex.: o DNS do roteador
+	com a internet fora) aparecia como "respondendo" e ate como o mais
+	rapido no ranking. O socket UDP e "conectado" ao servidor: o sistema
+	descarta pacotes de outras origens e entrega na hora o aviso de porta
+	inacessivel, em vez de esperar o tempo limite inteiro. Aceita IPv4 e
+	IPv6 (inclusive link-local com %indice).
+
+	attempts > 1 repete a consulta se nao vier NADA (um pacote perdido nao
+	deve virar "servidor fora do ar"); o timeout vale por tentativa."""
+	resultado = {"ok": False, "rtt_ms": None, "rcode": None, "answers": 0, "reason": "timeout"}
 	try:
-		query = _build_dns_query(domain)
-		with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-			s.settimeout(timeout)
-			start = time.perf_counter()
-			s.sendto(query, (server_ip, 53))
-			s.recvfrom(512)
-			elapsed_ms = (time.perf_counter() - start) * 1000
-			return round(elapsed_ms)
-	except Exception:
-		return None
+		familia, tipo, proto, _canon, destino = socket.getaddrinfo(
+			server_ip, 53, 0, socket.SOCK_DGRAM, 0, socket.AI_NUMERICHOST)[0]
+	except (OSError, UnicodeError, IndexError):
+		resultado["reason"] = "invalid"
+		return resultado
+	for _ in range(max(1, int(attempts))):
+		try:
+			consulta = _build_dns_query(domain)
+			qid = struct.unpack(">H", consulta[:2])[0]
+			with socket.socket(familia, tipo, proto) as sock:
+				sock.connect(destino)
+				inicio = time.perf_counter()
+				fim = inicio + timeout
+				sock.send(consulta)
+				while True:
+					restante = fim - time.perf_counter()
+					if restante <= 0:
+						break
+					sock.settimeout(restante)
+					try:
+						dados = sock.recv(4096)
+					except socket.timeout:
+						break
+					rtt = (time.perf_counter() - inicio) * 1000
+					if len(dados) < 12:
+						continue
+					rid, flags, _qd, an = struct.unpack(">HHHH", dados[:8])
+					if rid != qid or not (flags & 0x8000):
+						continue  # nao e a resposta a esta consulta
+					rcode = flags & 0x000F
+					resultado.update(rtt_ms=rtt, rcode=rcode, answers=an)
+					if rcode != 0:
+						resultado["reason"] = "rcode"
+					elif an < 1:
+						resultado["reason"] = "noanswer"
+					else:
+						resultado["ok"] = True
+						resultado["reason"] = "ok"
+					return resultado
+		except OSError:
+			# Porta/rede inacessivel (ICMP do destino, rede fora do ar):
+			# repetir nao ajuda, e o aviso ja veio na hora.
+			resultado["reason"] = "unreachable"
+			return resultado
+	return resultado
+
+
+def measure_dns_latency(server_ip, domain="example.com", timeout=2.0):
+	"""Mede o tempo de resposta (RTT), em milissegundos (inteiro), de um
+	servidor DNS especifico, consultando-o diretamente via UDP (sem passar
+	pelo resolver padrao do Windows), entao o tempo reflete exclusivamente
+	aquele servidor. Devolve None se o servidor nao responder dentro do
+	tempo limite OU se a resposta nao for valida (ver dns_query)."""
+	r = dns_query(server_ip, domain, timeout)
+	return round(r["rtt_ms"]) if r["ok"] else None
 
 
 def measure_dns_latency_multi(server_ip, domain="example.com", samples=5, timeout=2.0):

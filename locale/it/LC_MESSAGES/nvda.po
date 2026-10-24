@@ -2086,3 +2086,23 @@ msgstr "il Wi-Fi è disattivato o disconnesso"
 #. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
 msgid "o adaptador de rede está desconectado (verifique o cabo)"
 msgstr "la scheda di rete è disconnessa (controllare il cavo)"
+
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+msgid "a rede local responde, mas não há acesso à internet"
+msgstr "la rete locale risponde, ma non c'è accesso a Internet"
+
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+msgid "a internet responde, mas o servidor DNS não está resolvendo nomes"
+msgstr "Internet risponde, ma il server DNS non sta risolvendo i nomi"
+
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+msgid "o adaptador de rede está desconectado"
+msgstr "la scheda di rete è disconnessa"
+
+#. translators: o servidor DNS respondeu com um codigo de erro; {codigo} e SERVFAIL, REFUSED etc. (nao traduzir o codigo)
+msgid "respondeu com erro {codigo}"
+msgstr "ha risposto con errore {codigo}"
+
+#. translators: o servidor DNS respondeu sem erro, mas sem nenhum resultado
+msgid "respondeu, mas sem resultado"
+msgstr "ha risposto, ma senza risultato"
