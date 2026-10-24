@@ -281,6 +281,11 @@ _MONITOR_SLEEP_ENTRY_SECONDS = 120
 # desconectado) e consultado enquanto a conexao esta fora do ar.
 _MONITOR_ADAPTER_CHECK_SECONDS = 10
 
+# Depois que o adaptador volta (Wi-Fi religado, cabo plugado), a rede
+# ainda leva alguns segundos para responder (associar, DHCP, DNS). Nesse
+# intervalo, falhas nao contam como queda.
+_MONITOR_RECONNECT_GRACE_SECONDS = 20
+
 # Nomes de adaptador que indicam Wi-Fi (reserva para quando o netsh wlan
 # nao lista o adaptador, por exemplo com o radio desligado).
 _RX_NOME_WIFI = re.compile(
@@ -354,7 +359,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# Estatisticas SEPARADAS por rede (SSID do Wi-Fi, ou MAC do
 		# gateway para Ethernet/outros - ver _resolve_network_identity)
 		# - cada valor e um dict com target/gateway/iface_name/
-		# latencies/gw_latencies/drop_count/down_since/
+		# latencies/gw_latencies/drop_count/down_since/offline_since/
 		# total_down_seconds/total_checks/last_latency_ms/
 		# last_gw_latency_ms/last_scope/last_active_ts. Trocar de rede
 		# NAO perde o historico da rede anterior - so passa a acumular
@@ -416,9 +421,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		rede = self._mon_networks[self._mon_current_network_id]
 		agora = time.time()
-		if rede["down_since"]:
+		if rede["down_since"] or rede["offline_since"]:
 			msg = _("Conexão de rede perdida (há {dur}).").format(
-				dur=self._fmt_duration(agora - rede["down_since"]))
+				dur=self._fmt_duration(agora - (rede["down_since"] or rede["offline_since"])))
 			motivo = self._motivo_adaptador(rede["last_scope"])
 			if motivo:
 				msg += " — " + motivo
@@ -595,6 +600,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				"gw_latencies": [],
 				"drop_count": 0,
 				"down_since": None,
+				"offline_since": None,
+				"offline_last_ts": 0,
 				"total_down_seconds": 0.0,
 				"total_checks": 0,
 				"last_latency_ms": None,
@@ -2881,10 +2888,41 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				if up:
 					carencia_ate = 0  # rede ja voltou: a janela de carencia acabou
 				em_carencia = (not up) and agora < carencia_ate
-				if em_carencia:
+
+				# Adaptador desligado/desconectado (Wi-Fi desligado, cabo
+				# solto, computador acabando de acordar) NAO e uma queda
+				# de rede: o aviso falado continua, mas nao entra em
+				# "quedas" nem no tempo sem conexao.
+				offline = (not up) and str(rede["last_scope"] or "").startswith("adapter_")
+				if offline:
+					rede["offline_last_ts"] = agora
+				# O adaptador acabou de voltar mas a rede ainda nao
+				# responde (Wi-Fi reassociando, DHCP, DNS): da um tempo
+				# antes de tratar como queda de verdade.
+				reconectando = ((not up) and (not offline) and bool(rede["offline_since"])
+					and agora - rede["offline_last_ts"] < _MONITOR_RECONNECT_GRACE_SECONDS)
+
+				if em_carencia or reconectando:
 					pass
+				elif offline:
+					if not rede["offline_since"]:
+						# Se havia uma queda real aberta, ela termina aqui:
+						# dai em diante o adaptador esta fora, nao a rede.
+						if rede["down_since"]:
+							rede["total_down_seconds"] += agora - rede["down_since"]
+							rede["down_since"] = None
+						rede["offline_since"] = agora
+						su.log.info("Network Tools: adapter offline, not counted as a drop (scope=%s, interface=%s)",
+							rede["last_scope"], rede["iface_name"])
+						motivo = self._motivo_adaptador(rede["last_scope"])
+						if was_up is True:
+							msg = _("Atenção: conexão perdida - {motivo}.").format(motivo=motivo)
+						else:
+							msg = _("Aviso: sem conexão no momento - {motivo}.").format(motivo=motivo)
+						wx.CallAfter(ui.message, msg)
 				elif was_up is False and up:
-					dur = self._fmt_duration(agora - rede["down_since"]) if rede["down_since"] else None
+					ref = rede["down_since"] or rede["offline_since"]
+					dur = self._fmt_duration(agora - ref) if ref else None
 					if rede["down_since"]:
 						rede["total_down_seconds"] += agora - rede["down_since"]
 					rede["down_since"] = None
@@ -2895,39 +2933,35 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 						).format(dur=dur))
 					else:
 						wx.CallAfter(ui.message, _("Conexão restabelecida."))
-				elif was_up is True and not up:
+				elif (not up) and (was_up is not False or not rede["down_since"]):
+					# Queda de verdade: a rede parou de responder com o
+					# adaptador conectado (inclui o caso do adaptador que
+					# voltou e a rede continuou fora depois da carencia).
+					rede["offline_since"] = None
 					rede["drop_count"] += 1
 					rede["down_since"] = agora
 					su.log.info("Network Tools: connection lost (scope=%s, interface=%s)",
 						rede["last_scope"], rede["iface_name"])
-					motivo = self._motivo_adaptador(rede["last_scope"])
-					if motivo:
-						msg = _("Atenção: conexão perdida - {motivo}.").format(motivo=motivo)
-					elif rede["last_scope"] == "local":
-						msg = _(
-							"Atenção: conexão perdida - o roteador também não "
-							"está respondendo (parece ser um problema na rede local)."
-						)
+					if was_up is None:
+						if rede["last_scope"] == "local":
+							msg = _(
+								"Aviso: sem conexão no momento - o roteador também "
+								"não está respondendo (parece ser um problema na rede local)."
+							)
+						else:
+							msg = _("Aviso: sem conexão no momento.")
 					else:
-						msg = _("Atenção: conexão de rede perdida.")
+						if rede["last_scope"] == "local":
+							msg = _(
+								"Atenção: conexão perdida - o roteador também não "
+								"está respondendo (parece ser um problema na rede local)."
+							)
+						else:
+							msg = _("Atenção: conexão de rede perdida.")
 					wx.CallAfter(ui.message, msg)
-				elif was_up is None and not up:
-					rede["drop_count"] += 1
-					rede["down_since"] = agora
-					su.log.info("Network Tools: no connection at monitor start/resume (scope=%s, interface=%s)",
-						rede["last_scope"], rede["iface_name"])
-					motivo = self._motivo_adaptador(rede["last_scope"])
-					if motivo:
-						msg = _("Aviso: sem conexão no momento - {motivo}.").format(motivo=motivo)
-					elif rede["last_scope"] == "local":
-						msg = _(
-							"Aviso: sem conexão no momento - o roteador também "
-							"não está respondendo (parece ser um problema na rede local)."
-						)
-					else:
-						msg = _("Aviso: sem conexão no momento.")
-					wx.CallAfter(ui.message, msg)
-				if not em_carencia:
+				if up:
+					rede["offline_since"] = None
+				if not (em_carencia or reconectando):
 					was_up = up
 
 			erros_seguidos = 0
@@ -2997,8 +3031,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		logica que existia antes, so que lendo de um dict de rede em vez
 		de variaveis unicas do monitor inteiro."""
 		agora = time.time()
-		if rede["down_since"]:
-			estado = _("Sem conexão há {dur}").format(dur=self._fmt_duration(agora - rede["down_since"]))
+		if rede["down_since"] or rede["offline_since"]:
+			estado = _("Sem conexão há {dur}").format(
+				dur=self._fmt_duration(agora - (rede["down_since"] or rede["offline_since"])))
 			motivo = self._motivo_adaptador(rede["last_scope"])
 			if motivo:
 				estado += " — " + motivo
