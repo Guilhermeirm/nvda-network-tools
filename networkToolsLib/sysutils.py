@@ -5,6 +5,7 @@
 # entao pode ser testado isoladamente sem o NVDA rodando.
 
 import threading
+import time
 import subprocess
 import ctypes
 import ctypes.wintypes
@@ -565,6 +566,162 @@ def native_adapter_info(iface_name):
 			kind = "wifi" if tipo == _IF_TYPE_WIFI else ("cabo" if tipo == _IF_TYPE_ETHERNET else "outro")
 			return {"state": estado, "kind": kind}
 	return None
+
+
+# --- Estado da tela (espera moderna / suspensao) ---------------------------
+#
+# Em notebooks com "espera moderna" o Windows APAGA A TELA e derruba o
+# Wi-Fi alguns segundos ANTES de congelar os programas (no log de um teste
+# real: Wi-Fi fora as 20:22:28, suspensao de fato so ~5 s depois). Para o
+# Monitor nao anunciar como "Wi-Fi desligado" o que e o sistema indo
+# dormir, ele precisa saber que a tela apagou - e esta e a notificacao de
+# energia mais cedo que um programa comum recebe. Registro por callback
+# (PowerSettingRegisterNotification, powrprof.dll, Windows 8+), sem janela.
+_PBT_POWERSETTINGCHANGE = 0x8013
+_DEVICE_NOTIFY_CALLBACK = 2
+
+
+class _Guid(ctypes.Structure):
+	_fields_ = [
+		("Data1", ctypes.c_uint32),
+		("Data2", ctypes.c_uint16),
+		("Data3", ctypes.c_uint16),
+		("Data4", ctypes.c_ubyte * 8),
+	]
+
+
+# GUID_CONSOLE_DISPLAY_STATE = {6FE69556-704A-47A0-8F24-C28D84FD0F1E}
+_GUID_CONSOLE_DISPLAY_STATE = _Guid(
+	0x6FE69556, 0x704A, 0x47A0, (ctypes.c_ubyte * 8)(0x8F, 0x24, 0xC2, 0x8D, 0x84, 0xFD, 0x0F, 0x1E))
+
+
+class _PowerBroadcastSetting(ctypes.Structure):
+	# POWERBROADCAST_SETTING: o dado de verdade (DataLength bytes) vem logo
+	# depois; aqui so os 4 bytes de um DWORD, que e o que a tela usa.
+	_fields_ = [
+		("PowerSetting", _Guid),
+		("DataLength", ctypes.c_uint32),
+		("Data", ctypes.c_ubyte * 4),
+	]
+
+
+class _DeviceNotifySubscribeParameters(ctypes.Structure):
+	_fields_ = [
+		("Callback", ctypes.c_void_p),
+		("Context", ctypes.c_void_p),
+	]
+
+
+try:
+	_DEVICE_NOTIFY_CALLBACK_ROUTINE = ctypes.WINFUNCTYPE(
+		ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p)
+	_PowerSettingRegisterNotification = ctypes.windll.powrprof.PowerSettingRegisterNotification
+	_PowerSettingRegisterNotification.restype = ctypes.c_uint32
+	_PowerSettingRegisterNotification.argtypes = [
+		ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_void_p]
+	_PowerSettingUnregisterNotification = ctypes.windll.powrprof.PowerSettingUnregisterNotification
+	_PowerSettingUnregisterNotification.restype = ctypes.c_uint32
+	_PowerSettingUnregisterNotification.argtypes = [ctypes.c_void_p]
+except (AttributeError, OSError):
+	_DEVICE_NOTIFY_CALLBACK_ROUTINE = None
+	_PowerSettingRegisterNotification = None
+	_PowerSettingUnregisterNotification = None
+
+
+class PowerEvents:
+	"""Acompanha se a tela esta ligada. Atributos (so leitura para quem
+	usa): display_on (True/False, ou None se nao da para saber),
+	last_display_off_ts / last_display_on_ts (relogio de parede da ultima
+	vez que a tela apagou / acendeu). Quem quiser ser acordado quando isso
+	muda registra um threading.Event com add_listener()."""
+
+	def __init__(self):
+		self.display_on = None
+		self.last_display_off_ts = 0.0
+		self.last_display_on_ts = 0.0
+		self._listeners = []
+		self._handle = None
+		self._keep = None  # callback e parametros: precisam viver enquanto registrados
+		self._trava = threading.Lock()
+
+	def add_listener(self, evento):
+		with self._trava:
+			if evento not in self._listeners:
+				self._listeners.append(evento)
+
+	def remove_listener(self, evento):
+		with self._trava:
+			if evento in self._listeners:
+				self._listeners.remove(evento)
+
+	def start(self):
+		"""Registra a notificacao (idempotente). Devolve True se esta ativa."""
+		with self._trava:
+			if self._handle is not None:
+				return True
+			if _PowerSettingRegisterNotification is None or _DEVICE_NOTIFY_CALLBACK_ROUTINE is None:
+				return False
+			try:
+				callback = _DEVICE_NOTIFY_CALLBACK_ROUTINE(self._on_event)
+				params = _DeviceNotifySubscribeParameters(
+					ctypes.cast(callback, ctypes.c_void_p).value, None)
+				handle = ctypes.c_void_p()
+				ret = _PowerSettingRegisterNotification(
+					ctypes.addressof(_GUID_CONSOLE_DISPLAY_STATE), _DEVICE_NOTIFY_CALLBACK,
+					ctypes.addressof(params), ctypes.addressof(handle))
+				if ret != 0 or not handle.value:
+					log.debugWarning("Network Tools: display power notification not registered (%s)", ret)
+					return False
+				self._handle = handle
+				self._keep = (callback, params)
+				return True
+			except Exception:
+				log.debugWarning("Network Tools: display power notification failed", exc_info=True)
+				return False
+
+	def stop(self):
+		with self._trava:
+			handle, self._handle = self._handle, None
+			keep, self._keep = self._keep, None
+			self._listeners = []
+		if handle is not None and _PowerSettingUnregisterNotification is not None:
+			try:
+				_PowerSettingUnregisterNotification(handle)
+			except Exception:
+				log.debugWarning("Network Tools: display power notification unregister failed", exc_info=True)
+		del keep
+
+	def _on_event(self, contexto, tipo, setting):
+		"""Callback do Windows (thread do sistema). NUNCA pode levantar
+		excecao: qualquer erro aqui vira log e retorno 0."""
+		try:
+			if tipo != _PBT_POWERSETTINGCHANGE or not setting:
+				return 0
+			dado = ctypes.cast(setting, ctypes.POINTER(_PowerBroadcastSetting)).contents
+			if bytes(dado.PowerSetting) != bytes(_GUID_CONSOLE_DISPLAY_STATE) or dado.DataLength < 4:
+				return 0
+			valor = int.from_bytes(bytes(dado.Data), "little")  # 0 apagada, 1 ligada, 2 escurecida
+			agora = time.time()
+			if valor == 0:
+				self.display_on = False
+				self.last_display_off_ts = agora
+			else:
+				self.display_on = True
+				self.last_display_on_ts = agora
+			log.info("Network Tools: display state changed (%s)", {0: "off", 1: "on", 2: "dimmed"}.get(valor, valor))
+			with self._trava:
+				ouvintes = list(self._listeners)
+			for ev in ouvintes:
+				ev.set()
+		except Exception:
+			try:
+				log.debugWarning("Network Tools: power event handler failed", exc_info=True)
+			except Exception:
+				pass
+		return 0
+
+
+power = PowerEvents()
 
 
 def unbiased_seconds():

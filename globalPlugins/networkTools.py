@@ -298,6 +298,17 @@ _MONITOR_FAST_SECONDS = 2
 # Wi-Fi desligado ou religado e percebido em ~1 s, nao no proximo ciclo.
 _MONITOR_LINK_POLL_SECONDS = 1.0
 
+# Adaptador fora do ar (Wi-Fi desligado, cabo solto): o aviso falado so sai
+# depois deste tempo, para dar chance de a tela apagar/o computador suspender
+# - em notebooks com "espera moderna" o Windows derruba o Wi-Fi ANTES de
+# congelar os programas, e anunciar isso seria falso: e o sistema dormindo.
+_MONITOR_OFFLINE_CONFIRM_SECONDS = 1.0
+
+# Se a tela apagou ate este tempo antes de o adaptador cair (ou esta apagada
+# agora), a queda do adaptador e atribuida ao computador indo dormir e o
+# aviso nao e dado.
+_MONITOR_DISPLAY_OFF_WINDOW_SECONDS = 5
+
 # Nomes de adaptador que indicam Wi-Fi (reserva para quando o netsh wlan
 # nao lista o adaptador, por exemplo com o radio desligado).
 _RX_NOME_WIFI = re.compile(
@@ -613,6 +624,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				"drop_count": 0,
 				"down_since": None,
 				"offline_since": None,
+				"offline_announced": False,
 				"offline_last_ts": 0,
 				"inet_seen_ok": False,
 				"total_down_seconds": 0.0,
@@ -2606,6 +2618,25 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		return jitter, std
 
 	@staticmethod
+	def _monitor_segurar_aviso_offline(rede, agora):
+		"""True se o aviso de "adaptador fora do ar" ainda deve ser segurado:
+		(1) ainda nao passou o tempo de confirmacao; ou (2) a tela esta
+		apagada, ou apagou pouco antes de o adaptador cair - nesse caso e o
+		computador indo dormir (espera moderna), nao o usuario desligando o
+		Wi-Fi."""
+		if agora - rede["offline_since"] < _MONITOR_OFFLINE_CONFIRM_SECONDS:
+			return True
+		if su.power.display_on is False:
+			return True
+		# A tela apagou pouco antes de o adaptador cair e ainda nao voltou a
+		# acender desde entao. (Se ja acendeu, o ciclo apagar/acender terminou:
+		# uma queda de agora em diante nao e o computador indo dormir.)
+		if (su.power.last_display_off_ts >= rede["offline_since"] - _MONITOR_DISPLAY_OFF_WINDOW_SECONDS
+				and su.power.last_display_on_ts <= su.power.last_display_off_ts):
+			return True
+		return False
+
+	@staticmethod
 	def _motivo_escopo(scope):
 		"""Texto da causa MEDIDA da falha, para o escopo dado (None quando
 		nao ha uma causa especifica a dizer - ex.: escopo "local", que tem
@@ -2669,6 +2700,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				self._mon_stop = True
 				if self._mon_wake is not None:
 					self._mon_wake.set()
+			su.power.stop()
 			self._mon_on = False
 			ui.message(_("Monitor desativado."))
 			self._back()
@@ -2716,6 +2748,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# da sessao NOVA, e uma thread antiga nao pode acabar esperando
 		# (ou acordando) o evento errado.
 		wake = self._mon_wake
+		# Estado da tela (ver su.power): acorda esta sessao quando a tela
+		# apaga/acende, e e a pista mais cedo de que o computador vai dormir.
+		su.power.start()
+		su.power.add_listener(wake)
 		intervalo = config.conf["networkTools"]["monitorInterval"]
 
 		def loop():
@@ -2749,6 +2785,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			ultimo_awake = su.unbiased_seconds()
 			carencia_ate = 0
 			modo_rapido = True
+			espera_curta = False
 			# Leitura nativa do estado do adaptador (ver sysutils). So passa
 			# a valer para afirmar "adaptador fora" depois de ter visto o
 			# adaptador "up" ao menos uma vez (prova de que a leitura bate
@@ -2792,7 +2829,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# ciclo seguinte - antes, uma excecao aqui matava a thread
 				# em silencio e o addon seguia achando que o Monitor
 				# estava ligado.
-				nonlocal proxima_deteccao, was_up, ultimo_ciclo_ts, ultimo_awake, carencia_ate, modo_rapido
+				nonlocal proxima_deteccao, was_up, ultimo_ciclo_ts, ultimo_awake, carencia_ate, modo_rapido, espera_curta
 
 				# --- suspensao/hibernacao do computador. Sem tratar isto, a
 				# rede caindo ao dormir (ou ainda reconectando ao acordar)
@@ -2821,11 +2858,27 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 						else:
 							rede_ret["total_down_seconds"] += max(0, ultimo_ciclo_ts - rede_ret["down_since"])
 						rede_ret["down_since"] = None
+					if rede_ret and rede_ret["offline_since"] and not rede_ret["offline_announced"]:
+						# Adaptador que caiu e ainda nao tinha sido anunciado:
+						# foi o sistema dormindo, nao uma ocorrencia a avisar.
+						rede_ret["offline_since"] = None
 					was_up = None
 					proxima_deteccao = 0
 					carencia_ate = t_ret + _MONITOR_RESUME_GRACE_SECONDS
 					su.log.info("Network Tools: monitor resumed after a pause (%d s between checks, ~%d s asleep)",
 						int(gap), int(max(dormiu, 0)))
+				elif su.power.display_on and su.power.last_display_on_ts > ultimo_ciclo_ts:
+					# A tela acendeu desde o ultimo ciclo (voltou de uma
+					# suspensao curta, ou so saiu do descanso de tela): o que
+					# estava pendente e so da transicao, e a rede ganha uma
+					# carencia para reconectar.
+					rede_ret = self._mon_networks.get(self._mon_current_network_id)
+					if rede_ret and rede_ret["offline_since"] and not rede_ret["offline_announced"]:
+						rede_ret["offline_since"] = None
+					was_up = None
+					proxima_deteccao = 0
+					carencia_ate = max(carencia_ate, t_ret + _MONITOR_RESUME_GRACE_SECONDS)
+					su.log.info("Network Tools: display turned on; pending adapter alert dropped, grace period started")
 				ultimo_ciclo_ts = t_ret
 				ultimo_awake = awake_ret
 
@@ -2978,8 +3031,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 							rede["total_down_seconds"] += agora - rede["down_since"]
 							rede["down_since"] = None
 						rede["offline_since"] = agora
-						su.log.info("Network Tools: adapter offline, not counted as a drop (scope=%s, interface=%s)",
-							rede["last_scope"], rede["iface_name"])
+						rede["offline_announced"] = False
+						su.log.info("Network Tools: adapter offline detected, not counted as a drop "
+							"(scope=%s, interface=%s, display_on=%s)",
+							rede["last_scope"], rede["iface_name"], su.power.display_on)
+					if not rede["offline_announced"] and not self._monitor_segurar_aviso_offline(rede, agora):
+						rede["offline_announced"] = True
+						su.log.info("Network Tools: adapter offline announced (scope=%s)", rede["last_scope"])
 						motivo = self._motivo_escopo(rede["last_scope"])
 						if was_up is True:
 							msg = _("Atenção: conexão perdida - {motivo}.").format(motivo=motivo)
@@ -2987,23 +3045,29 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 							msg = _("Aviso: sem conexão no momento - {motivo}.").format(motivo=motivo)
 						wx.CallAfter(ui.message, msg)
 				elif was_up is False and up:
+					# So avisa a volta se a queda foi avisada (queda real ou
+					# adaptador anunciado); um aviso que foi segurado e
+					# descartado (tela apagada/suspensao) nao tem "volta".
+					falar = bool(rede["down_since"] or rede["offline_announced"])
 					ref = rede["down_since"] or rede["offline_since"]
 					dur = self._fmt_duration(agora - ref) if ref else None
 					if rede["down_since"]:
 						rede["total_down_seconds"] += agora - rede["down_since"]
 					rede["down_since"] = None
-					su.log.info("Network Tools: connection restored (down for %s)", dur)
-					if dur:
-						wx.CallAfter(ui.message, _(
-							"Conexão restabelecida após {dur} sem conexão."
-						).format(dur=dur))
-					else:
-						wx.CallAfter(ui.message, _("Conexão restabelecida."))
+					su.log.info("Network Tools: connection restored (down for %s, announced=%s)", dur, falar)
+					if falar:
+						if dur:
+							wx.CallAfter(ui.message, _(
+								"Conexão restabelecida após {dur} sem conexão."
+							).format(dur=dur))
+						else:
+							wx.CallAfter(ui.message, _("Conexão restabelecida."))
 				elif (not up) and (was_up is not False or not rede["down_since"]):
 					# Queda de verdade: a rede parou de responder com o
 					# adaptador conectado (inclui o caso do adaptador que
 					# voltou e a rede continuou fora depois da carencia).
 					rede["offline_since"] = None
+					rede["offline_announced"] = False
 					rede["drop_count"] += 1
 					rede["down_since"] = agora
 					su.log.info("Network Tools: connection lost (scope=%s, interface=%s)",
@@ -3033,8 +3097,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					wx.CallAfter(ui.message, msg)
 				if up:
 					rede["offline_since"] = None
+					rede["offline_announced"] = False
 				if not (em_carencia or reconectando):
 					was_up = up
+				# Aviso do adaptador ainda segurado: volta a olhar logo, para
+				# soltar (ou descartar) assim que der.
+				espera_curta = bool(rede["offline_since"] and not rede["offline_announced"])
 				# Estavel = conectado e ja confirmado; qualquer outra situacao
 				# (caiu, reconectando, carencia, ainda sem confirmacao) checa
 				# mais seguido.
@@ -3068,6 +3136,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# pela proxima janela de re-deteccao periodica. Desligar o
 				# Monitor tambem acorda o loop, para ele encerrar na hora.
 				espera = min(intervalo, _MONITOR_FAST_SECONDS) if modo_rapido else intervalo
+				if espera_curta:
+					espera = min(espera, _MONITOR_OFFLINE_CONFIRM_SECONDS)
 				try:
 					acordou = esperar(espera)
 				except Exception:
@@ -3078,6 +3148,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					wake.clear()
 				if acordou:
 					proxima_deteccao = 0  # forca a re-deteccao logo no topo do proximo ciclo
+
+			su.power.remove_listener(wake)
 
 		def watcher():
 			# Fica bloqueada em wait_for_network_change() (NotifyAddrChange,
@@ -3603,6 +3675,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._mon_stop = True
 		if self._mon_wake is not None:
 			self._mon_wake.set()
+		su.power.stop()
 		if NetworkToolsSettingsPanel in NVDASettingsDialog.categoryClasses:
 			NVDASettingsDialog.categoryClasses.remove(NetworkToolsSettingsPanel)
 		super().terminate()
