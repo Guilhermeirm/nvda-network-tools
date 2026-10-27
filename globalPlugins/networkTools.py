@@ -304,6 +304,13 @@ _MONITOR_LINK_POLL_SECONDS = 1.0
 # congelar os programas, e anunciar isso seria falso: e o sistema dormindo.
 _MONITOR_OFFLINE_CONFIRM_SECONDS = 1.0
 
+# Quando o Windows NAO diz que o usuario desligou o Wi-Fi (rastro do radio
+# ainda ligado: perda de sinal, ou o computador indo dormir) - e tambem para
+# adaptador de cabo - o aviso espera mais: o sistema leva ~6 s entre derrubar
+# a rede e de fato suspender (medido nos logs de teste), e uma queda dessas
+# nao e uma acao do usuario que precise de resposta instantanea.
+_MONITOR_OFFLINE_SLOW_CONFIRM_SECONDS = 8.0
+
 # Se a tela apagou ate este tempo antes de o adaptador cair (ou esta apagada
 # agora), a queda do adaptador e atribuida ao computador indo dormir e o
 # aviso nao e dado.
@@ -2618,13 +2625,36 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		return jitter, std
 
 	@staticmethod
+	def _monitor_confirmacao_offline(rede):
+		"""(segundos_de_confirmacao, radio_desligado) para o aviso de
+		adaptador fora do ar. Se o Windows diz que o radio Wi-Fi foi
+		DESLIGADO (o usuario desligou o Wi-Fi), confirma rapido. Se o radio
+		continua ligado (perda de sinal ou o computador indo dormir) ou o
+		adaptador e de cabo, espera o suficiente para a suspensao acontecer
+		primeiro. Se nao da para saber o estado do radio, mantem o
+		comportamento rapido (as outras protecoes - tela apagada e
+		suspensao - continuam valendo)."""
+		if rede["last_scope"] == "adapter_wifi":
+			radio_off = su.wifi_radio_off()
+			if radio_off is True or radio_off is None:
+				return _MONITOR_OFFLINE_CONFIRM_SECONDS, radio_off
+			return _MONITOR_OFFLINE_SLOW_CONFIRM_SECONDS, radio_off
+		return _MONITOR_OFFLINE_SLOW_CONFIRM_SECONDS, None
+
+	@staticmethod
 	def _monitor_segurar_aviso_offline(rede, agora):
 		"""True se o aviso de "adaptador fora do ar" ainda deve ser segurado:
-		(1) ainda nao passou o tempo de confirmacao; ou (2) a tela esta
-		apagada, ou apagou pouco antes de o adaptador cair - nesse caso e o
-		computador indo dormir (espera moderna), nao o usuario desligando o
-		Wi-Fi."""
-		if agora - rede["offline_since"] < _MONITOR_OFFLINE_CONFIRM_SECONDS:
+		(1) ainda nao passou o tempo de confirmacao (ver
+		_monitor_confirmacao_offline); (2) o sistema avisou que vai
+		suspender; ou (3) a tela esta apagada, ou apagou pouco antes de o
+		adaptador cair e ainda nao voltou - nesses casos e o computador indo
+		dormir (espera moderna), nao o usuario desligando o Wi-Fi."""
+		confirma, radio_off = GlobalPlugin._monitor_confirmacao_offline(rede)
+		rede["offline_confirm"] = confirma
+		rede["offline_radio_off"] = radio_off
+		if agora - rede["offline_since"] < confirma:
+			return True
+		if su.power.suspended:
 			return True
 		if su.power.display_on is False:
 			return True
@@ -3032,12 +3062,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 							rede["down_since"] = None
 						rede["offline_since"] = agora
 						rede["offline_announced"] = False
+						confirma, radio_off = self._monitor_confirmacao_offline(rede)
 						su.log.info("Network Tools: adapter offline detected, not counted as a drop "
-							"(scope=%s, interface=%s, display_on=%s)",
-							rede["last_scope"], rede["iface_name"], su.power.display_on)
+							"(scope=%s, interface=%s, radio_off=%s, display_on=%s, suspended=%s, confirm=%.1fs)",
+							rede["last_scope"], rede["iface_name"], radio_off, su.power.display_on,
+							su.power.suspended, confirma)
 					if not rede["offline_announced"] and not self._monitor_segurar_aviso_offline(rede, agora):
 						rede["offline_announced"] = True
-						su.log.info("Network Tools: adapter offline announced (scope=%s)", rede["last_scope"])
+						su.log.info("Network Tools: adapter offline announced (scope=%s, radio_off=%s, waited=%.1fs)",
+							rede["last_scope"], rede.get("offline_radio_off"), agora - rede["offline_since"])
 						motivo = self._motivo_escopo(rede["last_scope"])
 						if was_up is True:
 							msg = _("Atenção: conexão perdida - {motivo}.").format(motivo=motivo)

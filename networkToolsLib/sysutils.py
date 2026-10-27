@@ -568,16 +568,22 @@ def native_adapter_info(iface_name):
 	return None
 
 
-# --- Estado da tela (espera moderna / suspensao) ---------------------------
+# --- Estado da tela / suspensao (espera moderna) ---------------------------
 #
 # Em notebooks com "espera moderna" o Windows APAGA A TELA e derruba o
-# Wi-Fi alguns segundos ANTES de congelar os programas (no log de um teste
-# real: Wi-Fi fora as 20:22:28, suspensao de fato so ~5 s depois). Para o
-# Monitor nao anunciar como "Wi-Fi desligado" o que e o sistema indo
-# dormir, ele precisa saber que a tela apagou - e esta e a notificacao de
-# energia mais cedo que um programa comum recebe. Registro por callback
-# (PowerSettingRegisterNotification, powrprof.dll, Windows 8+), sem janela.
+# Wi-Fi alguns segundos ANTES de congelar os programas (nos logs de testes
+# reais: Wi-Fi fora, e o computador so dormiu ~6 s depois). Para o Monitor
+# nao anunciar como "Wi-Fi desligado" o que e o sistema indo dormir, ele
+# precisa saber disso o quanto antes. Aqui o addon se registra, por
+# callback (sem janela), em varias notificacoes de energia do Windows
+# (powrprof.dll): estado da tela, monitor ligado, tela da sessao, tampa e
+# suspender/retomar. Basta UMA delas funcionar neste computador. Cada
+# registro e cada evento vao para o log do NVDA (nivel INFO), para que
+# seja possivel ver exatamente o que o Windows entrega e em que ordem.
 _PBT_POWERSETTINGCHANGE = 0x8013
+_PBT_APMSUSPEND = 0x4
+_PBT_APMRESUMESUSPEND = 0x7
+_PBT_APMRESUMEAUTOMATIC = 0x12
 _DEVICE_NOTIFY_CALLBACK = 2
 
 
@@ -590,14 +596,27 @@ class _Guid(ctypes.Structure):
 	]
 
 
-# GUID_CONSOLE_DISPLAY_STATE = {6FE69556-704A-47A0-8F24-C28D84FD0F1E}
-_GUID_CONSOLE_DISPLAY_STATE = _Guid(
-	0x6FE69556, 0x704A, 0x47A0, (ctypes.c_ubyte * 8)(0x8F, 0x24, 0xC2, 0x8D, 0x84, 0xFD, 0x0F, 0x1E))
+def _guid(texto):
+	import uuid
+	return _Guid.from_buffer_copy(uuid.UUID(texto).bytes_le)
+
+
+# Todas valem 0 = apagada/fechada e outro valor = ligada/aberta.
+_GUID_CONSOLE_DISPLAY_STATE = _guid("6FE69556-704A-47A0-8F24-C28D84FD0F1E")
+_GUID_MONITOR_POWER_ON = _guid("02731015-4510-4526-99E6-E5A17EBD1AEA")
+_GUID_SESSION_DISPLAY_STATUS = _guid("2B84C20E-AD23-4DDF-93DB-05FFBD7EFCA5")
+_GUID_LIDSWITCH_STATE_CHANGE = _guid("BA3E0F4D-B817-4094-A2D1-D56379E6A0F3")
+_SINAIS_ENERGIA = (
+	("console", _GUID_CONSOLE_DISPLAY_STATE),
+	("monitor", _GUID_MONITOR_POWER_ON),
+	("sessao", _GUID_SESSION_DISPLAY_STATUS),
+	("tampa", _GUID_LIDSWITCH_STATE_CHANGE),
+)
 
 
 class _PowerBroadcastSetting(ctypes.Structure):
 	# POWERBROADCAST_SETTING: o dado de verdade (DataLength bytes) vem logo
-	# depois; aqui so os 4 bytes de um DWORD, que e o que a tela usa.
+	# depois; aqui so os 4 bytes de um DWORD, que e o que estes sinais usam.
 	_fields_ = [
 		("PowerSetting", _Guid),
 		("DataLength", ctypes.c_uint32),
@@ -615,33 +634,61 @@ class _DeviceNotifySubscribeParameters(ctypes.Structure):
 try:
 	_DEVICE_NOTIFY_CALLBACK_ROUTINE = ctypes.WINFUNCTYPE(
 		ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p)
-	_PowerSettingRegisterNotification = ctypes.windll.powrprof.PowerSettingRegisterNotification
-	_PowerSettingRegisterNotification.restype = ctypes.c_uint32
-	_PowerSettingRegisterNotification.argtypes = [
-		ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_void_p]
-	_PowerSettingUnregisterNotification = ctypes.windll.powrprof.PowerSettingUnregisterNotification
-	_PowerSettingUnregisterNotification.restype = ctypes.c_uint32
-	_PowerSettingUnregisterNotification.argtypes = [ctypes.c_void_p]
-except (AttributeError, OSError):
+except AttributeError:
 	_DEVICE_NOTIFY_CALLBACK_ROUTINE = None
-	_PowerSettingRegisterNotification = None
-	_PowerSettingUnregisterNotification = None
+
+
+def _powrprof(nome, argtypes):
+	"""Funcao da powrprof.dll com prototipo definido, ou None se nao existir."""
+	try:
+		f = getattr(ctypes.windll.powrprof, nome)
+		f.restype = ctypes.c_uint32
+		f.argtypes = argtypes
+		return f
+	except (AttributeError, OSError):
+		return None
+
+
+_PowerSettingRegisterNotification = _powrprof(
+	"PowerSettingRegisterNotification",
+	[ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_void_p])
+_PowerSettingUnregisterNotification = _powrprof(
+	"PowerSettingUnregisterNotification", [ctypes.c_void_p])
+_PowerRegisterSuspendResumeNotification = _powrprof(
+	"PowerRegisterSuspendResumeNotification",
+	[ctypes.c_uint32, ctypes.c_void_p, ctypes.c_void_p])
+_PowerUnregisterSuspendResumeNotification = _powrprof(
+	"PowerUnregisterSuspendResumeNotification", [ctypes.c_void_p])
 
 
 class PowerEvents:
-	"""Acompanha se a tela esta ligada. Atributos (so leitura para quem
-	usa): display_on (True/False, ou None se nao da para saber),
-	last_display_off_ts / last_display_on_ts (relogio de parede da ultima
-	vez que a tela apagou / acendeu). Quem quiser ser acordado quando isso
-	muda registra um threading.Event com add_listener()."""
+	"""Acompanha tela/tampa/suspensao. Atributos (so leitura para quem usa):
+
+	  display_on        False se QUALQUER sinal diz tela apagada/tampa fechada,
+	                    True se algum diz ligada e nenhum diz apagada, None se
+	                    nenhum sinal chegou (o Windows nao entregou nada).
+	  last_display_off_ts / last_display_on_ts  relogio de parede do ultimo
+	                    apagar / acender.
+	  suspended         True entre o aviso de "vou suspender" e o de retomada.
+	  last_suspend_ts / last_resume_ts          idem, para suspender/retomar.
+	  events_seen       quantos eventos de energia ja chegaram.
+
+	Quem quiser ser acordado quando algo muda registra um threading.Event
+	com add_listener()."""
 
 	def __init__(self):
 		self.display_on = None
 		self.last_display_off_ts = 0.0
 		self.last_display_on_ts = 0.0
+		self.suspended = False
+		self.last_suspend_ts = 0.0
+		self.last_resume_ts = 0.0
+		self.events_seen = 0
+		self.registered = []
+		self._sinais = {}
 		self._listeners = []
-		self._handle = None
-		self._keep = None  # callback e parametros: precisam viver enquanto registrados
+		self._handles = []   # (funcao_de_cancelar, handle)
+		self._keep = []      # callbacks e parametros: precisam viver enquanto registrados
 		self._trava = threading.Lock()
 
 	def add_listener(self, evento):
@@ -654,65 +701,101 @@ class PowerEvents:
 			if evento in self._listeners:
 				self._listeners.remove(evento)
 
+	def _registrar(self, funcao_registro, argumentos_antes, callback):
+		"""Registra um callback; devolve (codigo_de_retorno, handle)."""
+		params = _DeviceNotifySubscribeParameters(
+			ctypes.cast(callback, ctypes.c_void_p).value, None)
+		handle = ctypes.c_void_p()
+		ret = funcao_registro(*argumentos_antes, ctypes.addressof(params), ctypes.addressof(handle))
+		self._keep.append((callback, params))
+		return ret, handle
+
 	def start(self):
-		"""Registra a notificacao (idempotente). Devolve True se esta ativa."""
+		"""Registra as notificacoes (idempotente). Devolve True se ao menos
+		uma ficou ativa. O resultado de cada registro vai para o log."""
 		with self._trava:
-			if self._handle is not None:
+			if self._handles:
 				return True
-			if _PowerSettingRegisterNotification is None or _DEVICE_NOTIFY_CALLBACK_ROUTINE is None:
+			if _DEVICE_NOTIFY_CALLBACK_ROUTINE is None:
 				return False
+			falhas = {}
 			try:
-				callback = _DEVICE_NOTIFY_CALLBACK_ROUTINE(self._on_event)
-				params = _DeviceNotifySubscribeParameters(
-					ctypes.cast(callback, ctypes.c_void_p).value, None)
-				handle = ctypes.c_void_p()
-				ret = _PowerSettingRegisterNotification(
-					ctypes.addressof(_GUID_CONSOLE_DISPLAY_STATE), _DEVICE_NOTIFY_CALLBACK,
-					ctypes.addressof(params), ctypes.addressof(handle))
-				if ret != 0 or not handle.value:
-					log.debugWarning("Network Tools: display power notification not registered (%s)", ret)
-					return False
-				self._handle = handle
-				self._keep = (callback, params)
-				return True
+				if _PowerSettingRegisterNotification is not None:
+					cb = _DEVICE_NOTIFY_CALLBACK_ROUTINE(self._on_event)
+					for nome, guid in _SINAIS_ENERGIA:
+						ret, handle = self._registrar(
+							_PowerSettingRegisterNotification,
+							(ctypes.addressof(guid), _DEVICE_NOTIFY_CALLBACK), cb)
+						if ret == 0 and handle.value:
+							self._handles.append((_PowerSettingUnregisterNotification, handle))
+							self.registered.append(nome)
+						else:
+							falhas[nome] = ret
+				if _PowerRegisterSuspendResumeNotification is not None:
+					cb2 = _DEVICE_NOTIFY_CALLBACK_ROUTINE(self._on_suspend_event)
+					ret, handle = self._registrar(
+						_PowerRegisterSuspendResumeNotification, (_DEVICE_NOTIFY_CALLBACK,), cb2)
+					if ret == 0 and handle.value:
+						self._handles.append((_PowerUnregisterSuspendResumeNotification, handle))
+						self.registered.append("suspensao")
+					else:
+						falhas["suspensao"] = ret
 			except Exception:
-				log.debugWarning("Network Tools: display power notification failed", exc_info=True)
-				return False
+				log.warning("Network Tools: power notification registration failed", exc_info=True)
+			if _PowerSettingRegisterNotification is None and _PowerRegisterSuspendResumeNotification is None:
+				log.info("Network Tools: power notification APIs not available")
+			else:
+				log.info("Network Tools: power notifications registered=%s failed=%s",
+					self.registered, falhas or "none")
+			return bool(self._handles)
 
 	def stop(self):
 		with self._trava:
-			handle, self._handle = self._handle, None
-			keep, self._keep = self._keep, None
+			handles, self._handles = self._handles, []
+			keep, self._keep = self._keep, []
 			self._listeners = []
-		if handle is not None and _PowerSettingUnregisterNotification is not None:
-			try:
-				_PowerSettingUnregisterNotification(handle)
-			except Exception:
-				log.debugWarning("Network Tools: display power notification unregister failed", exc_info=True)
+			self.registered = []
+		for cancelar, handle in handles:
+			if cancelar is not None:
+				try:
+					cancelar(handle)
+				except Exception:
+					log.debugWarning("Network Tools: power notification unregister failed", exc_info=True)
 		del keep
 
+	def _acordar(self):
+		with self._trava:
+			ouvintes = list(self._listeners)
+		for ev in ouvintes:
+			ev.set()
+
 	def _on_event(self, contexto, tipo, setting):
-		"""Callback do Windows (thread do sistema). NUNCA pode levantar
-		excecao: qualquer erro aqui vira log e retorno 0."""
+		"""Callback de configuracao de energia (thread do sistema). NUNCA
+		pode levantar excecao: qualquer erro aqui vira log e retorno 0."""
 		try:
+			self.events_seen += 1
 			if tipo != _PBT_POWERSETTINGCHANGE or not setting:
 				return 0
 			dado = ctypes.cast(setting, ctypes.POINTER(_PowerBroadcastSetting)).contents
-			if bytes(dado.PowerSetting) != bytes(_GUID_CONSOLE_DISPLAY_STATE) or dado.DataLength < 4:
+			if dado.DataLength < 4:
 				return 0
-			valor = int.from_bytes(bytes(dado.Data), "little")  # 0 apagada, 1 ligada, 2 escurecida
+			guid = bytes(dado.PowerSetting)
+			nome = next((n for n, g in _SINAIS_ENERGIA if bytes(g) == guid), None)
+			if nome is None:
+				return 0
+			ligada = int.from_bytes(bytes(dado.Data), "little") != 0
 			agora = time.time()
-			if valor == 0:
-				self.display_on = False
-				self.last_display_off_ts = agora
-			else:
-				self.display_on = True
-				self.last_display_on_ts = agora
-			log.info("Network Tools: display state changed (%s)", {0: "off", 1: "on", 2: "dimmed"}.get(valor, valor))
 			with self._trava:
-				ouvintes = list(self._listeners)
-			for ev in ouvintes:
-				ev.set()
+				self._sinais[nome] = ligada
+				if not ligada:
+					self.display_on = False
+					self.last_display_off_ts = agora
+				elif all(self._sinais.values()):
+					self.display_on = True
+					self.last_display_on_ts = agora
+			log.info("Network Tools: power signal '%s' = %s (display_on=%s)", nome,
+				"on" if ligada else "OFF", self.display_on)
+			self._acordar()
 		except Exception:
 			try:
 				log.debugWarning("Network Tools: power event handler failed", exc_info=True)
@@ -720,8 +803,137 @@ class PowerEvents:
 				pass
 		return 0
 
+	def _on_suspend_event(self, contexto, tipo, setting):
+		"""Callback de suspender/retomar. Mesmas regras: nunca levanta."""
+		try:
+			self.events_seen += 1
+			agora = time.time()
+			if tipo == _PBT_APMSUSPEND:
+				self.suspended = True
+				self.last_suspend_ts = agora
+				log.info("Network Tools: system is suspending")
+			elif tipo in (_PBT_APMRESUMESUSPEND, _PBT_APMRESUMEAUTOMATIC):
+				self.suspended = False
+				self.last_resume_ts = agora
+				log.info("Network Tools: system resumed (event %s)", tipo)
+			else:
+				return 0
+			self._acordar()
+		except Exception:
+			try:
+				log.debugWarning("Network Tools: suspend event handler failed", exc_info=True)
+			except Exception:
+				pass
+		return 0
+
 
 power = PowerEvents()
+
+
+# --- Estado do radio Wi-Fi (WLAN API do Windows) ---------------------------
+#
+# Quando o USUARIO desliga o Wi-Fi (painel rapido, tecla de aviao), o radio
+# fica "desligado por software"; ja quando o adaptador cai por perda de
+# sinal ou porque o computador esta indo dormir, o radio continua ligado.
+# E exatamente a pergunta que o Monitor precisa responder para decidir se
+# anuncia na hora ou espera. A WLAN API responde isso sem depender do
+# idioma do Windows. Estruturas (wlanapi.h): WLAN_INTERFACE_INFO_LIST
+# {DWORD n; DWORD indice; WLAN_INTERFACE_INFO[n]}, cada item com 532 bytes
+# (GUID 16 + WCHAR[256] 512... + estado 4); WLAN_RADIO_STATE {DWORD n;
+# {DWORD fase, DWORD software, DWORD hardware}[n]} com 12 bytes por fase;
+# estado do radio: 0 desconhecido, 1 ligado, 2 desligado.
+_WLAN_CLIENT_VERSION = 2
+_WLAN_INTF_OPCODE_RADIO_STATE = 4
+_WLAN_INTERFACE_INFO_TAMANHO = 16 + 512 + 4
+_RADIO_LIGADO = 1
+_RADIO_DESLIGADO = 2
+
+
+def _wlanapi(nome, argtypes):
+	try:
+		f = getattr(ctypes.windll.wlanapi, nome)
+		f.restype = ctypes.c_uint32
+		f.argtypes = argtypes
+		return f
+	except (AttributeError, OSError):
+		return None
+
+
+_WlanOpenHandle = _wlanapi("WlanOpenHandle", [
+	ctypes.c_uint32, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p])
+_WlanCloseHandle = _wlanapi("WlanCloseHandle", [ctypes.c_void_p, ctypes.c_void_p])
+_WlanEnumInterfaces = _wlanapi("WlanEnumInterfaces", [
+	ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p])
+_WlanQueryInterface = _wlanapi("WlanQueryInterface", [
+	ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p,
+	ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p])
+try:
+	_WlanFreeMemory = ctypes.windll.wlanapi.WlanFreeMemory
+	_WlanFreeMemory.restype = None
+	_WlanFreeMemory.argtypes = [ctypes.c_void_p]
+except (AttributeError, OSError):
+	_WlanFreeMemory = None
+
+
+def wifi_radio_off():
+	"""True se algum radio Wi-Fi esta DESLIGADO (por software, como quando o
+	usuario desliga o Wi-Fi, ou por hardware); False se todos os radios
+	consultados estao ligados; None se nao foi possivel saber (sem a API,
+	servico WLAN parado, nenhum adaptador Wi-Fi, dados com aparencia
+	invalida). Nunca levanta excecao."""
+	if None in (_WlanOpenHandle, _WlanCloseHandle, _WlanEnumInterfaces, _WlanQueryInterface, _WlanFreeMemory):
+		return None
+	handle = ctypes.c_void_p()
+	try:
+		versao = ctypes.c_uint32()
+		if _WlanOpenHandle(_WLAN_CLIENT_VERSION, None, ctypes.addressof(versao), ctypes.addressof(handle)) != 0:
+			return None
+		try:
+			lista = ctypes.c_void_p()
+			if _WlanEnumInterfaces(handle, None, ctypes.addressof(lista)) != 0 or not lista.value:
+				return None
+			try:
+				n = ctypes.c_uint32.from_address(lista.value).value
+				if not (1 <= n <= 16):
+					return None
+				algum_desligado = False
+				algum_lido = False
+				for i in range(n):
+					guid_addr = lista.value + 8 + i * _WLAN_INTERFACE_INFO_TAMANHO
+					dados = ctypes.c_void_p()
+					tamanho = ctypes.c_uint32()
+					tipo = ctypes.c_uint32()
+					ret = _WlanQueryInterface(
+						handle, guid_addr, _WLAN_INTF_OPCODE_RADIO_STATE, None,
+						ctypes.addressof(tamanho), ctypes.addressof(dados), ctypes.addressof(tipo))
+					if ret != 0 or not dados.value:
+						continue
+					try:
+						fases = ctypes.c_uint32.from_address(dados.value).value
+						if not (1 <= fases <= 64) or tamanho.value < 4 + 12 * fases:
+							continue
+						for j in range(fases):
+							base = dados.value + 4 + 12 * j
+							software = ctypes.c_uint32.from_address(base + 4).value
+							hardware = ctypes.c_uint32.from_address(base + 8).value
+							if software > 2 or hardware > 2:
+								return None  # estrutura com cara de invalida: nao confiar
+							if software == _RADIO_DESLIGADO or hardware == _RADIO_DESLIGADO:
+								algum_desligado = True
+							if software != 0 or hardware != 0:
+								algum_lido = True
+					finally:
+						_WlanFreeMemory(dados)
+				if algum_desligado:
+					return True
+				return False if algum_lido else None
+			finally:
+				_WlanFreeMemory(lista)
+		finally:
+			_WlanCloseHandle(handle, None)
+	except Exception:
+		log.debugWarning("Network Tools: Wi-Fi radio state query failed", exc_info=True)
+		return None
 
 
 def unbiased_seconds():
