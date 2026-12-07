@@ -1996,6 +1996,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# chamada devolveu, nao o que o Windows guardou depois.
 		arp_extra = {}
 		lock = threading.Lock()
+		# Quantos aparelhos cada metodo achou (vai para o log do NVDA, para
+		# comparar varreduras com dados em vez de impressao).
+		por_metodo = {"ping": 0, "arp": 0, "portas": 0, "arp_2a_passada": 0, "tabela_arp": 0}
+		t_inicio = time.time()
 		def _portas_em_paralelo(ip, portas=(80, 443, 22, 445, 8080, 139, 5000), timeout=0.3):
 			"""Testa varias portas TCP AO MESMO TEMPO (nao uma atras da
 			outra) e devolve True assim que a primeira responder, ou
@@ -2027,6 +2031,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		def _one(ip_obj):
 			ip = str(ip_obj)
 			reachable = False
+			via = None
 			# 1) Ping (ICMP) primeiro - timeout LIMITADO explicitamente
 			# (400 ms via -w), o que importa muito numa varredura de
 			# /24: a grande maioria dos 254 enderecos NAO tem
@@ -2036,6 +2041,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			ok, out = su.run(["ping", "-n", "1", "-w", "400", ip], timeout=2)
 			if ok and rx.RX_PING_TTL.search(out):
 				reachable = True
+				via = "ping"
 			if not reachable:
 				# 2) ARP ativo nativo (SendARP) - reserva pros que nao
 				# responderam ping (aparelhos que bloqueiam ICMP mas
@@ -2060,6 +2066,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				mac_arp = su.send_arp(ip, timeout=1.0)
 				if mac_arp is not None:
 					reachable = True
+					via = "arp"
 					with lock:
 						arp_extra[ip] = mac_arp
 			if not reachable:
@@ -2068,9 +2075,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# em paralelo (ver _portas_em_paralelo acima).
 				if _portas_em_paralelo(ip):
 					reachable = True
+					via = "portas"
 			if reachable:
 				with lock:
 					found.append(ip)
+					por_metodo[via] += 1
 		# Conjunto LIMITADO de tarefas (50 ao mesmo tempo) em vez de uma
 		# thread por endereco: numa rede grande isso seriam milhares de
 		# threads criadas de uma vez.
@@ -2082,6 +2091,28 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				su.log.debugWarning("Network Tools: scan of %s failed", ip_obj, exc_info=True)
 		with concurrent.futures.ThreadPoolExecutor(max_workers=50) as pool:
 			list(pool.map(_seguro, alvo.hosts()))
+
+		# Segunda passada, so por ARP e so nos enderecos que ficaram sem
+		# resposta: aparelhos em economia de energia (celular, TV, IoT no
+		# Wi-Fi) costumam ignorar o primeiro contato - ele os "acorda" - e
+		# respondem ao segundo. Tempo curto, porque o aparelho ja esta
+		# acordado se existir; o custo e pequeno mesmo numa rede grande.
+		found_set = set(found)
+		pendentes = [h for h in alvo.hosts() if str(h) not in found_set]
+		def _arp_2a(ip_obj):
+			ip = str(ip_obj)
+			try:
+				mac_arp = su.send_arp(ip, timeout=0.6)
+			except Exception:
+				su.log.debugWarning("Network Tools: second ARP pass failed for %s", ip, exc_info=True)
+				return
+			if mac_arp is not None:
+				with lock:
+					arp_extra[ip] = mac_arp
+					found.append(ip)
+					por_metodo["arp_2a_passada"] += 1
+		with concurrent.futures.ThreadPoolExecutor(max_workers=50) as pool:
+			list(pool.map(_arp_2a, pendentes))
 
 		# Verificacao cruzada: le a tabela ARP do SISTEMA (nao a nossa,
 		# a do Windows) depois que a varredura inteira termina. Ela
@@ -2104,6 +2135,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		for ip_extra, mac_extra in arp_extra.items():
 			arp.setdefault(ip_extra, mac_extra)
 		found_set = set(found)
+		antes_tabela = len(found)
 		for ip in list(arp):
 			# Qualquer aparelho da rede (nao so do trecho varrido) que a
 			# tabela ARP do sistema ja conhece.
@@ -2116,6 +2148,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				continue
 			found.append(ip)
 			found_set.add(ip)
+		por_metodo["tabela_arp"] = len(found) - antes_tabela
+		su.log.info("Network Tools: device scan of %s (active block %s, %d addresses tested) found %d device(s) in %.1f s: %s",
+			netw, alvo, max(alvo.num_addresses - 2, 0), len(found), time.time() - t_inicio,
+			", ".join("%s=%d" % kv for kv in por_metodo.items()))
 
 		# O IP do PROPRIO computador nunca aparece na tabela ARP do
 		# sistema - ARP resolve o MAC de OUTROS hosts; a maquina local ja
