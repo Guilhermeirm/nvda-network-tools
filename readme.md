@@ -36,7 +36,7 @@ This README intentionally keeps things brief — the add-on ships with a complet
 
 ## Compatibility
 
-- **NVDA**: 2024.1 or later (last tested with 2026.1)
+- **NVDA**: 2024.1 or later (last tested with 2026.3.1)
 - **Windows**: 10 or later
 - Core features work with zero external dependencies — only **Advanced Adapter Diagnostics** requires PowerShell to be available on the system
 - An internet connection is needed for the **Speed Test**, **Find Best DNS**, and the optional **full MAC-vendor database download**; everything else works fully offline on the local network
