@@ -179,11 +179,59 @@ _VIRTUAL_MAC_PREFIXES = (
 )
 
 
+# ---------------------------------------------------------------------------
+# "Foto" de leitura: uma tela de status (IP, DNS...) precisa do MESMO dado
+# do Windows varias vezes (a lista de adaptadores, o getmac, os enderecos
+# IPv6, o IP de saida) - antes cada funcao rodava o seu proprio processo,
+# um depois do outro. Dentro de "with snapshot():" cada leitura e feita UMA
+# vez e reaproveitada por todas as funcoes (e threads) da tela. Fora do
+# bloco nada e guardado, entao o comportamento de sempre nao muda e nunca
+# ha dado velho: a foto morre quando a tela termina de ler.
+# ---------------------------------------------------------------------------
+_snap_lock = threading.Lock()
+_snap = {"depth": 0, "data": {}}
+
+
+class snapshot:
+	def __enter__(self):
+		with _snap_lock:
+			_snap["depth"] += 1
+			if _snap["depth"] == 1:
+				_snap["data"] = {}
+		return self
+
+	def __exit__(self, *exc):
+		with _snap_lock:
+			_snap["depth"] = max(0, _snap["depth"] - 1)
+			if _snap["depth"] == 0:
+				_snap["data"] = {}
+		return False
+
+
+def _snap_value(key, fn):
+	"""fn() uma vez por foto (e sempre, fora de uma foto)."""
+	with _snap_lock:
+		slot = None
+		if _snap["depth"] > 0:
+			slot = _snap["data"].setdefault(key, {"lock": threading.Lock(), "done": False, "res": None})
+	if slot is None:
+		return fn()
+	with slot["lock"]:
+		if not slot["done"]:
+			slot["res"] = fn()
+			slot["done"] = True
+		return slot["res"]
+
+
+def _run_cached(cmd, **kw):
+	return _snap_value(tuple(cmd), lambda: run(list(cmd), **kw))
+
+
 def _all_macs():
 	"""Le getmac.exe UMA vez so e devolve {nome_da_interface: mac_sem_separadores}.
 	Existe para nao precisar chamar get_mac_address() (que roda getmac de
 	novo) uma vez por adaptador na hora de reclassificar virtual/nao-virtual."""
-	ok, out = run(["getmac", "/fo", "csv", "/v"], timeout=5)
+	ok, out = _run_cached(["getmac", "/fo", "csv", "/v"], timeout=5)
 	if not ok or not out.strip():
 		return {}
 	try:
@@ -225,7 +273,7 @@ def _parse_ip_show_config_blocks(out):
 	IP valido. Extraida de get_ip_config() para ser reaproveitada tambem
 	por all_ip_configs(), que precisa da lista inteira em vez de escolher
 	um adaptador so."""
-	blocks = re.split(r"\n(?=Configuration|Configuraci[oó]n|Konfiguration|Configurazione|Конфигурация|配置)", out)
+	blocks = re.split(r"\n(?=Configuration|Configuraci[oó]n|Configura[cç][aã]o|Konfiguration|Configurazione|Конфигурация|配置)", out)
 
 	def _parse_block(block):
 		iface_m = rx.RX_NETSH_IF.search(block)
@@ -279,7 +327,7 @@ def get_ip_config(iface=None):
 	# automatica escolher - mesmo que essa interface nao seja a usada
 	# para trafego de saida agora (ex.: o usuario quer configurar um
 	# adaptador que esta conectado mas ocioso no momento).
-	ok, out = run(["netsh", "interface", "ip", "show", "config"], timeout=5)
+	ok, out = _run_cached(["netsh", "interface", "ip", "show", "config"], timeout=5)
 	if not ok or not out.strip():
 		return None
 	non_virtual, virtual = _parse_ip_show_config_blocks(out)
@@ -303,7 +351,7 @@ def get_ip_config(iface=None):
 	# Identifica a interface realmente usada para trafego de saida (a que
 	# o Windows escolhe de fato quando ha mais de um adaptador com IP
 	# configurado, ex.: Ethernet conectado porem ocioso + Wi-Fi ativo).
-	real_ip = local_ip()
+	real_ip = _snap_value("local_ip", local_ip)
 	if real_ip:
 		for parsed in non_virtual + virtual:
 			if parsed["ipv4"] == real_ip:
@@ -332,7 +380,7 @@ def all_ip_configs():
 	Usado pela tela de Status de IP quando ha mais de uma interface ativa
 	na maquina e nenhuma foi escolhida manualmente - nesse caso, mostrar
 	todas em abas e mais util do que adivinhar qual interessa."""
-	ok, out = run(["netsh", "interface", "ip", "show", "config"], timeout=5)
+	ok, out = _run_cached(["netsh", "interface", "ip", "show", "config"], timeout=5)
 	if not ok or not out.strip():
 		return []
 	non_virtual, virtual = _parse_ip_show_config_blocks(out)
@@ -475,8 +523,8 @@ def active_iface():
 	if d and d.get("iface"):
 		return d["iface"]
 	# Fallback: cruza o IP de saida com as interfaces listadas
-	ip = local_ip()
-	ok, out = run(["netsh", "interface", "ipv4", "show", "interfaces"])
+	ip = _snap_value("local_ip", local_ip)
+	ok, out = _run_cached(["netsh", "interface", "ipv4", "show", "interfaces"])
 	names = []
 	if ok:
 		for line in out.splitlines():
@@ -505,7 +553,7 @@ def list_interfaces():
 	Adaptadores fantasmas/ocultos do Windows (WAN Miniport de VPN e
 	afins, sempre nomeados com um asterisco no final) ficam de fora, ja
 	que nunca sao uteis para selecionar manualmente."""
-	ok, out = run(["netsh", "interface", "ipv4", "show", "interfaces"])
+	ok, out = _run_cached(["netsh", "interface", "ipv4", "show", "interfaces"])
 	if not ok:
 		return []
 	result = []
@@ -594,7 +642,7 @@ def get_mac_address(iface):
 	# cabecalho do CSV muda de idioma, mas lemos pela POSICAO da coluna
 	# (1a = nome da conexao, 3a = endereco fisico), entao funciona em
 	# qualquer idioma do Windows.
-	ok, out = run(["getmac", "/fo", "csv", "/v"], timeout=5)
+	ok, out = _run_cached(["getmac", "/fo", "csv", "/v"], timeout=5)
 	if not ok or not out.strip():
 		return None
 	try:
@@ -715,7 +763,7 @@ def _ipv6_addr_list(iface):
 	IPv6 da interface (globais e link-local), sem escolher qual devolver -
 	quem decide isso e get_ipv6()/ipv6_addresses(). Extraida como funcao
 	separada para nao duplicar o parsing entre as duas."""
-	ok, out = run(["netsh", "interface", "ipv6", "show", "address"], timeout=5)
+	ok, out = _run_cached(["netsh", "interface", "ipv6", "show", "address"], timeout=5)
 	if not ok or not out.strip():
 		return []
 	# O cabecalho "Interface N: Nome" fica numa linha, e os enderecos
@@ -1243,15 +1291,29 @@ def tcp_ping(host, port, count=4, timeout_per_conn=3):
 	times = []
 	recv = 0
 	dest_ip = host
+	# O nome e resolvido UMA vez, antes das tentativas: antes cada tentativa
+	# resolvia de novo (create_connection(host, ...) consulta o DNS a cada
+	# chamada), o que gastava tempo, podia dar resultados diferentes entre as
+	# tentativas e somava o tempo do DNS a latencia medida. Agora a latencia
+	# e so a do TCP. Todos os enderecos devolvidos continuam sendo tentados
+	# em ordem (IPv6/IPv4), como create_connection faz.
+	try:
+		destinos = socket.getaddrinfo(host, port, 0, socket.SOCK_STREAM)
+	except OSError:
+		destinos = []
 	for _i in range(count):
 		inicio = time.perf_counter()
-		try:
-			with socket.create_connection((host, port), timeout=timeout_per_conn) as s:
-				dest_ip = s.getpeername()[0]
-			times.append((time.perf_counter() - inicio) * 1000)
-			recv += 1
-		except OSError:
-			pass
+		for familia, tipo, proto, _canon, sockaddr in destinos:
+			try:
+				with socket.socket(familia, tipo, proto) as s:
+					s.settimeout(timeout_per_conn)
+					s.connect(sockaddr)
+					dest_ip = s.getpeername()[0]
+				times.append((time.perf_counter() - inicio) * 1000)
+				recv += 1
+				break
+			except OSError:
+				continue
 	sent = count
 	if recv == 0:
 		return {"avg": None, "loss": 100, "recv": 0, "sent": sent, "dest_ip": dest_ip}

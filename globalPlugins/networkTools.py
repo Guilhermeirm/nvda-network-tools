@@ -421,7 +421,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# de sempre pular para o menu principal.
 		self._return_menu = self._show_menu
 
+		# Lista de interfaces ja lida (ver _interfaces_cached): o menu
+		# principal abre na hora com ela, em vez de esperar um netsh.
+		self._ifaces_cache = None
+		self._ifaces_ts = 0.0
+
 		NVDASettingsDialog.categoryClasses.append(NetworkToolsSettingsPanel)
+		self._prefetch_interfaces()
 		if config.conf["networkTools"]["monitorAutoStart"]:
 			self._monitor_start(announce=False)
 
@@ -487,15 +493,44 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			msg = _("Monitor ativo, ainda aguardando a primeira verificação.")
 		ui.message(msg)
 
+	# Quanto tempo (s) a lista de interfaces guardada ainda vale para abrir o
+	# menu: curto o bastante para um adaptador novo ou um Wi-Fi que ligou/
+	# desligou aparecer logo, longo o bastante para reabrir o menu depois de
+	# uma acao ser instantaneo.
+	_IFACES_MAX_AGE_SECONDS = 15
+
+	def _refresh_interfaces(self):
+		"""Le a lista de interfaces agora (netsh) e guarda. Nao guarda uma
+		leitura vazia (falha do netsh) para nao esconder as interfaces."""
+		lista = net.list_interfaces()
+		if lista:
+			self._ifaces_cache = lista
+			self._ifaces_ts = time.time()
+		return lista
+
+	def _interfaces_cached(self, max_age=None):
+		"""Lista de interfaces: a guardada, se tem menos de max_age segundos;
+		senao le agora."""
+		if max_age is None:
+			max_age = self._IFACES_MAX_AGE_SECONDS
+		if self._ifaces_cache is not None and time.time() - self._ifaces_ts <= max_age:
+			return self._ifaces_cache
+		return self._refresh_interfaces()
+
+	def _prefetch_interfaces(self):
+		"""Atualiza a lista de interfaces em segundo plano, sem travar nada:
+		a proxima abertura do menu ja a encontra pronta."""
+		su.run_bg(self._refresh_interfaces)
+
 	def _show_menu(self):
-		# net.list_interfaces() dispara um netsh (subprocesso) - antes,
-		# _build_iface_tabs() e _menu_items_for_iface() chamavam isso cada
-		# um por conta propria, rodando o MESMO comando duas vezes seguidas
-		# de forma sincrona (bloqueando a tela) toda vez que o menu abria
-		# com a aba "Automatico" selecionada, que e o caso mais comum.
-		# Buscar uma vez so e reaproveitar nos dois corta essa espera pela
-		# metade, sem mudar nada do comportamento.
-		interfaces = net.list_interfaces()
+		# net.list_interfaces() dispara um netsh (subprocesso). O menu usa a
+		# lista guardada (e a atualiza em segundo plano para a proxima vez) e
+		# so le na hora quando nao ha lista ou ela esta velha - antes toda
+		# abertura do menu bloqueava a tela esperando o netsh. Alem disso,
+		# _build_iface_tabs() e _menu_items_for_iface() reaproveitam a MESMA
+		# lista em vez de cada um rodar o comando por conta propria.
+		interfaces = self._interfaces_cached()
+		self._prefetch_interfaces()
 		iface_tabs, initial_idx = self._build_iface_tabs(interfaces)
 		initial_iface = iface_tabs[initial_idx][0] if iface_tabs else None
 		menu_items = self._menu_items_for_iface(initial_iface, interfaces)
@@ -589,7 +624,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		saved = _get_saved_iface()
 		if not saved:
 			return None
-		names = {i["name"] for i in net.list_interfaces()}
+		names = {i["name"] for i in self._interfaces_cached()}
+		if saved not in names:
+			# Pode ser lista guardada velha: confirma com uma leitura nova
+			# antes de apagar a escolha do usuario.
+			names = {i["name"] for i in self._refresh_interfaces()}
 		if saved in names:
 			return saved
 		_set_saved_iface(None)
@@ -912,15 +951,33 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	# --- Modulo A ---
 
+	@staticmethod
+	def _adapter_reads(iface):
+		"""(mac, ipv6, velocidade) de um adaptador. As tres leituras sao
+		independentes (getmac, netsh ipv6, WMI) e rodam AO MESMO TEMPO: o
+		tempo da tela passa a ser o da mais lenta (o WMI), nao a soma das
+		tres."""
+		if not iface:
+			return None, None, None
+		with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+			f_mac = pool.submit(net.get_mac_address, iface)
+			f_ipv6 = pool.submit(net.get_ipv6, iface)
+			f_speed = pool.submit(net.get_link_speed, iface)
+			def _res(f):
+				try:
+					return f.result()
+				except Exception:
+					su.log.debugWarning("Network Tools: adapter read failed", exc_info=True)
+					return None
+			return _res(f_mac), _res(f_ipv6), _res(f_speed)
+
 	def _ip_block_text(self, d, host):
 		"""Formata os dados de UM adaptador (o dict que get_ip_config()/
 		all_ip_configs() devolvem) como o texto mostrado em Status de IP -
 		extraido a parte para ser reaproveitado tanto na visao unica
 		quanto em cada aba, quando ha mais de uma interface ativa."""
 		iface = d.get("iface")
-		mac = net.get_mac_address(iface) if iface else None
-		ipv6 = net.get_ipv6(iface) if iface else None
-		speed = net.get_link_speed(iface) if iface else None
+		mac, ipv6, speed = self._adapter_reads(iface)
 		if d.get("dhcp") is True:
 			modo = _("Dinâmico (DHCP)")
 		elif d.get("dhcp") is False:
@@ -942,64 +999,72 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def _ip_info(self):
 		ui.message(_("Consultando IP, aguarde."))
 		def worker():
-			host = net.hostname()
-			resolved = self._resolve_iface()
-			if not resolved:
-				# Modo automatico: se houver mais de uma interface com IP
-				# valido ao mesmo tempo (ex.: Ethernet conectado e Wi-Fi
-				# ativo simultaneamente), mostra todas em abas em vez de
-				# escolher uma so - nesse caso ha ambiguidade real, e ver
-				# tudo de uma vez e mais util do que adivinhar qual
-				# interessa. Com uma interface so (o caso comum), segue o
-				# fluxo normal abaixo, sem abas.
-				all_configs = net.all_ip_configs()
-				if len(all_configs) > 1:
-					tabs = [(d.get("iface") or _("Interface"), self._ip_block_text(d, host))
-						for d in all_configs]
-					wx.CallAfter(self._show_tabs, _("Status de IP e Gateway"), tabs)
-					return
-			d = net.get_ip_config(resolved)
-			if d and d.get("ipv4"):
-				wx.CallAfter(self._show, _("Status de IP e Gateway"), self._ip_block_text(d, host))
-				return
-			if resolved:
-				# Interface escolhida manualmente nao tem IP valido agora.
-				# NAO cai na reserva de ipconfig abaixo (que nao sabe
-				# filtrar por interface e acabaria rotulando dados de OUTRO
-				# adaptador como se fossem desta) - avisa claramente em vez
-				# de misturar adaptadores diferentes.
-				wx.CallAfter(self._say, _(
-					"A interface selecionada ({iface}) não tem endereço IP configurado no momento."
-				).format(iface=resolved))
-				return
-			# Reserva (so em modo automatico, sem interface escolhida
-			# manualmente): ipconfig por texto (so reconhece ES/EN/PT)
-			ok, out = su.run(["ipconfig", "/all"])
-			if not ok:
-				wx.CallAfter(self._say, _("Erro ao obter IP."))
-				return
-			d = net.parse_ipcfg(out)
-			iface = net.active_iface()
-			mac = net.get_mac_address(iface) if iface else None
-			ipv6 = net.get_ipv6(iface) if iface else None
-			speed = net.get_link_speed(iface) if iface else None
-			wx.CallAfter(self._show, _("Status de IP e Gateway"), su.fmt(
-				(_("Nome do computador"), host),
-				(_("Interface"),     iface),
-				(_("Endereço IPv4"), d["ipv4"] or _("não encontrado")),
-				(_("Máscara"),       d["mask"] or _("não encontrada")),
-				(_("Gateway"),       d["gateway"] or _("não encontrado")),
-				(_("Endereço MAC"),  mac or _("não encontrado")),
-				(_("Endereço IPv6"), ipv6 or _("não encontrado")),
-				(_("Velocidade do adaptador de rede"), speed or _("não detectada")),
-			))
+			# Uma leitura de cada comando do Windows para a tela inteira
+			# (ver net.snapshot): o netsh de configuracao, o getmac e o
+			# netsh de IPv6 antes rodavam de novo a cada chamada.
+			with net.snapshot():
+				self._ip_info_worker()
 		su.run_bg(worker)
+
+	def _ip_info_worker(self):
+		host = net.hostname()
+		resolved = self._resolve_iface()
+		if not resolved:
+			# Modo automatico: se houver mais de uma interface com IP
+			# valido ao mesmo tempo (ex.: Ethernet conectado e Wi-Fi
+			# ativo simultaneamente), mostra todas em abas em vez de
+			# escolher uma so - nesse caso ha ambiguidade real, e ver
+			# tudo de uma vez e mais util do que adivinhar qual
+			# interessa. Com uma interface so (o caso comum), segue o
+			# fluxo normal abaixo, sem abas.
+			all_configs = net.all_ip_configs()
+			if len(all_configs) > 1:
+				# Um bloco por adaptador, todos AO MESMO TEMPO.
+				with concurrent.futures.ThreadPoolExecutor(max_workers=len(all_configs)) as pool:
+					textos = list(pool.map(lambda d: self._ip_block_text(d, host), all_configs))
+				tabs = [(d.get("iface") or _("Interface"), txt) for d, txt in zip(all_configs, textos)]
+				wx.CallAfter(self._show_tabs, _("Status de IP e Gateway"), tabs)
+				return
+		d = net.get_ip_config(resolved)
+		if d and d.get("ipv4"):
+			wx.CallAfter(self._show, _("Status de IP e Gateway"), self._ip_block_text(d, host))
+			return
+		if resolved:
+			# Interface escolhida manualmente nao tem IP valido agora.
+			# NAO cai na reserva de ipconfig abaixo (que nao sabe
+			# filtrar por interface e acabaria rotulando dados de OUTRO
+			# adaptador como se fossem desta) - avisa claramente em vez
+			# de misturar adaptadores diferentes.
+			wx.CallAfter(self._say, _(
+				"A interface selecionada ({iface}) não tem endereço IP configurado no momento."
+			).format(iface=resolved))
+			return
+		# Reserva (so em modo automatico, sem interface escolhida
+		# manualmente): ipconfig por texto (so reconhece ES/EN/PT)
+		ok, out = su.run(["ipconfig", "/all"])
+		if not ok:
+			wx.CallAfter(self._say, _("Erro ao obter IP."))
+			return
+		d = net.parse_ipcfg(out)
+		iface = net.active_iface()
+		mac, ipv6, speed = self._adapter_reads(iface)
+		wx.CallAfter(self._show, _("Status de IP e Gateway"), su.fmt(
+			(_("Nome do computador"), host),
+			(_("Interface"),     iface),
+			(_("Endereço IPv4"), d["ipv4"] or _("não encontrado")),
+			(_("Máscara"),       d["mask"] or _("não encontrada")),
+			(_("Gateway"),       d["gateway"] or _("não encontrado")),
+			(_("Endereço MAC"),  mac or _("não encontrado")),
+			(_("Endereço IPv6"), ipv6 or _("não encontrado")),
+			(_("Velocidade do adaptador de rede"), speed or _("não detectada")),
+		))
 
 	def _dns_view(self):
 		ui.message(_("Consultando DNS, aguarde."))
 		def worker():
-			resolved = self._resolve_iface()
-			d = net.get_ip_config(resolved)
+			with net.snapshot():
+				resolved = self._resolve_iface()
+				d = net.get_ip_config(resolved)
 			dns = d.get("dns") if d else None
 			if not dns and resolved:
 				# Interface escolhida manualmente nao tem IP valido agora -
@@ -1053,8 +1118,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			"sua lista ({n} consultas por servidor), aguarde."
 		).format(n=amostras))
 		def worker():
-			resolved = self._resolve_iface()
-			d = net.get_ip_config(resolved)
+			with net.snapshot():
+				resolved = self._resolve_iface()
+				d = net.get_ip_config(resolved)
 			dns_atual = d.get("dns") if d else None
 			if not dns_atual and resolved:
 				wx.CallAfter(self._say, _(
