@@ -19,3 +19,7 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Arquivos locais do Claude e patches de trabalho
+.claude/
+*.patch
