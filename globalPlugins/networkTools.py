@@ -316,6 +316,18 @@ _MONITOR_OFFLINE_SLOW_CONFIRM_SECONDS = 8.0
 # aviso nao e dado.
 _MONITOR_DISPLAY_OFF_WINDOW_SECONDS = 5
 
+# Uma falha NOVA das sondas (rede que estava boa) so vira "queda" depois
+# deste tempo de falha continua. Quando o Wi-Fi e desligado ou o computador
+# comeca a dormir, as sondas falham 100-300 ms ANTES de o adaptador aparecer
+# como fora do ar; sem esta confirmacao esse instante era contado como queda.
+_MONITOR_DROP_CONFIRM_SECONDS = 1.0
+
+# Rede de seguranca: se uma queda foi contada e o adaptador aparece fora do
+# ar ate este tempo depois (um ciclo de sondas lentas dura ate ~4 s), a
+# queda era so o comeco da transicao - e desfeita (nao entra em "quedas"
+# nem no tempo sem conexao).
+_MONITOR_DROP_ABSORB_SECONDS = 4.0
+
 # Nomes de adaptador que indicam Wi-Fi (reserva para quando o netsh wlan
 # nao lista o adaptador, por exemplo com o radio desligado).
 _RX_NOME_WIFI = re.compile(
@@ -633,6 +645,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				"offline_since": None,
 				"offline_announced": False,
 				"offline_last_ts": 0,
+				"offline_radio_ts": 0.0,
+				"offline_radio_cache": None,
+				"falha_desde": None,
 				"inet_seen_ok": False,
 				"total_down_seconds": 0.0,
 				"total_checks": 0,
@@ -2635,7 +2650,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		comportamento rapido (as outras protecoes - tela apagada e
 		suspensao - continuam valendo)."""
 		if rede["last_scope"] == "adapter_wifi":
-			radio_off = su.wifi_radio_off()
+			# A leitura do radio custa uma chamada ao Windows; o aviso
+			# segurado consulta isto varias vezes por segundo, entao
+			# reaproveita a leitura por um instante.
+			agora_c = time.time()
+			if agora_c - rede.get("offline_radio_ts", 0.0) < 0.8:
+				radio_off = rede.get("offline_radio_cache")
+			else:
+				radio_off = su.wifi_radio_off()
+				rede["offline_radio_ts"] = agora_c
+				rede["offline_radio_cache"] = radio_off
 			if radio_off is True or radio_off is None:
 				return _MONITOR_OFFLINE_CONFIRM_SECONDS, radio_off
 			return _MONITOR_OFFLINE_SLOW_CONFIRM_SECONDS, radio_off
@@ -2815,7 +2839,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			ultimo_awake = su.unbiased_seconds()
 			carencia_ate = 0
 			modo_rapido = True
-			espera_curta = False
+			espera_curta = None
 			# Leitura nativa do estado do adaptador (ver sysutils). So passa
 			# a valer para afirmar "adaptador fora" depois de ter visto o
 			# adaptador "up" ao menos uma vez (prova de que a leitura bate
@@ -2897,7 +2921,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					carencia_ate = t_ret + _MONITOR_RESUME_GRACE_SECONDS
 					su.log.info("Network Tools: monitor resumed after a pause (%d s between checks, ~%d s asleep)",
 						int(gap), int(max(dormiu, 0)))
-				elif su.power.display_on and su.power.last_display_on_ts > ultimo_ciclo_ts:
+				elif (su.power.display_on and su.power.last_display_on_ts > ultimo_ciclo_ts
+						and 0 < su.power.last_display_off_ts <= su.power.last_display_on_ts):
 					# A tela acendeu desde o ultimo ciclo (voltou de uma
 					# suspensao curta, ou so saiu do descanso de tela): o que
 					# estava pendente e so da transicao, e a rede ganha uma
@@ -3051,14 +3076,32 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				reconectando = ((not up) and (not offline) and bool(rede["offline_since"])
 					and agora - rede["offline_last_ts"] < _MONITOR_RECONNECT_GRACE_SECONDS)
 
-				if em_carencia or reconectando:
+				# Falha nova (rede estava boa, nenhuma queda aberta): espera
+				# confirmar antes de contar, para nao contar o instante em que
+				# as sondas falham antes de o adaptador aparecer como fora.
+				confirmando = False
+				if up or offline:
+					rede["falha_desde"] = None
+				elif not (em_carencia or reconectando or rede["down_since"]):
+					if rede["falha_desde"] is None:
+						rede["falha_desde"] = agora
+					confirmando = (agora - rede["falha_desde"]) < _MONITOR_DROP_CONFIRM_SECONDS
+
+				if em_carencia or reconectando or confirmando:
 					pass
 				elif offline:
 					if not rede["offline_since"]:
-						# Se havia uma queda real aberta, ela termina aqui:
+						# Se havia uma queda aberta, ela termina aqui:
 						# dai em diante o adaptador esta fora, nao a rede.
+						# Se foi contada ha instantes, era so o comeco da
+						# transicao: desfaz a contagem.
 						if rede["down_since"]:
-							rede["total_down_seconds"] += agora - rede["down_since"]
+							if agora - rede["down_since"] <= _MONITOR_DROP_ABSORB_SECONDS:
+								rede["drop_count"] = max(0, rede["drop_count"] - 1)
+								su.log.info("Network Tools: drop absorbed (adapter went offline %.1fs after the failure began)",
+									agora - rede["down_since"])
+							else:
+								rede["total_down_seconds"] += agora - rede["down_since"]
 							rede["down_since"] = None
 						rede["offline_since"] = agora
 						rede["offline_announced"] = False
@@ -3131,11 +3174,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				if up:
 					rede["offline_since"] = None
 					rede["offline_announced"] = False
-				if not (em_carencia or reconectando):
+				if not (em_carencia or reconectando or confirmando):
 					was_up = up
 				# Aviso do adaptador ainda segurado: volta a olhar logo, para
 				# soltar (ou descartar) assim que der.
-				espera_curta = bool(rede["offline_since"] and not rede["offline_announced"])
+				espera_curta = None
+				if rede["offline_since"] and not rede["offline_announced"]:
+					espera_curta = _MONITOR_OFFLINE_CONFIRM_SECONDS
+				elif confirmando:
+					espera_curta = 0.5
 				# Estavel = conectado e ja confirmado; qualquer outra situacao
 				# (caiu, reconectando, carencia, ainda sem confirmacao) checa
 				# mais seguido.
@@ -3170,7 +3217,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# Monitor tambem acorda o loop, para ele encerrar na hora.
 				espera = min(intervalo, _MONITOR_FAST_SECONDS) if modo_rapido else intervalo
 				if espera_curta:
-					espera = min(espera, _MONITOR_OFFLINE_CONFIRM_SECONDS)
+					espera = min(espera, espera_curta)
 				try:
 					acordou = esperar(espera)
 				except Exception:
