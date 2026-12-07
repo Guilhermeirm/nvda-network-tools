@@ -15,36 +15,56 @@
 
 import json
 import subprocess
+import threading
+import time
 
-from .sysutils import log
+from .sysutils import log, sys_exe, popen_kwargs
 
-_CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-
-# Cache do resultado de powershell_available() - o teste em si custa os
-# mesmos poucos segundos de inicializacao que estamos tentando poupar do
-# usuario, entao so vale a pena pagar esse preco uma vez por sessao do
-# NVDA, nao a cada vez que uma tela de diagnostico avancado for aberta.
+# Cache do resultado de powershell_available(). Um "sim" vale pela sessao
+# inteira do NVDA (o teste custa os mesmos poucos segundos de inicializacao
+# que estamos tentando poupar). Um "nao" so vale por _RETRY_SECONDS: um
+# unico timeout na primeira chamada (maquina lenta, antivirus varrendo o
+# powershell.exe) nao pode desligar o recurso ate reiniciar o NVDA.
 _available_cache = None
+_unavailable_since = 0.0
+_RETRY_SECONDS = 60.0
+_PROBE_TIMEOUT = 30
+_probe_lock = threading.Lock()
+
+# Forca a saida em UTF-8: o PowerShell 5.1 escreve no stdout redirecionado
+# usando a pagina de codigo OEM do console, e nomes de adaptador com
+# acento ("Conexao local", "Conexion de area local") chegariam corrompidos.
+_UTF8_PREFIX = "try{[Console]::OutputEncoding=[System.Text.Encoding]::UTF8}catch{}; "
+
+
+def _powershell_args(command):
+	return [sys_exe("powershell"), "-NoProfile", "-NonInteractive", "-Command", command]
 
 
 def powershell_available():
-	"""Testa (uma unica vez por sessao do NVDA - resultado fica em cache
-	no modulo) se o PowerShell responde neste computador. False tanto se
+	"""Testa se o PowerShell responde neste computador. False tanto se
 	o executavel nao existe quanto se a politica de execucao/Group
 	Policy bloqueia scripts - quem chama nao precisa (nem consegue)
 	distinguir os dois casos, so sabe que essa funcionalidade nao vai
-	funcionar aqui e deve avisar o usuario com clareza em vez de travar."""
-	global _available_cache
-	if _available_cache is not None:
+	funcionar aqui e deve avisar o usuario com clareza em vez de travar.
+	O resultado positivo fica em cache; o negativo e reavaliado depois de
+	_RETRY_SECONDS."""
+	global _available_cache, _unavailable_since
+	with _probe_lock:
+		if _available_cache is True:
+			return True
+		if _available_cache is False and time.monotonic() - _unavailable_since < _RETRY_SECONDS:
+			return False
+		try:
+			r = subprocess.run(
+				_powershell_args("1"),
+				capture_output=True, timeout=_PROBE_TIMEOUT, **popen_kwargs())
+			_available_cache = (r.returncode == 0)
+		except Exception:
+			_available_cache = False
+		if not _available_cache:
+			_unavailable_since = time.monotonic()
 		return _available_cache
-	try:
-		r = subprocess.run(
-			["powershell", "-NoProfile", "-NonInteractive", "-Command", "1"],
-			capture_output=True, timeout=15, creationflags=_CREATE_NO_WINDOW)
-		_available_cache = (r.returncode == 0)
-	except Exception:
-		_available_cache = False
-	return _available_cache
 
 
 def _ps_escape(value):
@@ -69,18 +89,13 @@ def _run_json(command, timeout=20):
 		return None
 	try:
 		r = subprocess.run(
-			["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
-			capture_output=True, timeout=timeout, creationflags=_CREATE_NO_WINDOW)
+			_powershell_args(_UTF8_PREFIX + command),
+			capture_output=True, timeout=timeout, **popen_kwargs())
 		if r.returncode != 0:
 			return None
-		# Decodificacao best-effort: PowerShell 5.1 x PowerShell 7+ variam
-		# na codificacao padrao de stdout redirecionado (OEM x UTF-8,
-		# dependendo da versao e da regiao do Windows) - UTF-8 com
-		# fallback de substituicao cobre a imensa maioria dos casos sem
-		# precisar detectar a versao instalada, ao custo de podermos
-		# perder algum caractere acentuado raro num nome de interface,
-		# em vez de quebrar a leitura inteira.
-		out = r.stdout.decode("utf-8", errors="replace").strip()
+		# A saida e forcada para UTF-8 por _UTF8_PREFIX; utf-8-sig tolera um
+		# BOM eventual e errors=replace evita quebrar a leitura inteira.
+		out = r.stdout.decode("utf-8-sig", errors="replace").strip()
 		if not out:
 			return None
 		return json.loads(out)

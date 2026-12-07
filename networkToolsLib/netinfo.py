@@ -939,7 +939,10 @@ def arp_table():
 	if ok:
 		for m in re.finditer(rx.IP + r"\s+([0-9a-fA-F]{2}(?:-[0-9a-fA-F]{2}){5})", out):
 			nativa.setdefault(m.group(1), m.group(2).replace("-", ":"))
-	return nativa
+	# Enderecos de grupo (bit menos significativo do 1o byte = 1) sao
+	# broadcast (ff:ff:ff:ff:ff:ff) e multicast (01:00:5e:...) - o "arp -a"
+	# os lista como entradas estaticas, mas nenhum e um dispositivo.
+	return {ip: mac for ip, mac in nativa.items() if not (int(mac[:2], 16) & 1)}
 
 
 def mac_vendor(mac, oui_cache_path=None):

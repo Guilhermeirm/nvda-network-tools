@@ -21,15 +21,22 @@ from .sysutils import run, run_rc
 # primeiro), nao mais para filtrar o que aparece nela.
 RULE_PREFIX = "NetworkTools - "
 
-# Campos na ORDEM FIXA em que "netsh advfirewall firewall show rule"
-# sempre os imprime (Enabled, Direction, Profiles, Grouping, LocalIP,
-# RemoteIP, Protocol, LocalPort, RemotePort, Edge traversal, Action). Os
-# ROTULOS mudam de idioma conforme o Windows, mas a ORDEM nao muda - entao
-# extraimos cada valor pela POSICAO da linha dentro do bloco, nao pelo
-# texto do rotulo (mesma tecnica ja usada em get_mac_address para o CSV
-# do getmac).
-_CAMPOS_REGRA = ["enabled", "direction", "profiles", "grouping", "localip",
-	"remoteip", "protocol", "localport", "remoteport", "edge", "action"]
+# Os 7 primeiros campos de cada regra em "netsh advfirewall firewall show
+# rule" vem sempre nesta ORDEM (Enabled, Direction, Profiles, Grouping,
+# LocalIP, RemoteIP, Protocol). Os ROTULOS mudam de idioma conforme o
+# Windows, mas a ORDEM nao muda - entao extraimos cada valor pela POSICAO
+# da linha dentro do bloco, nao pelo texto do rotulo. Depois do Protocol a
+# estrutura VARIA: regras TCP/UDP trazem LocalPort e RemotePort; regras com
+# Protocol "Any" nao trazem nenhuma das duas; regras ICMP trazem linhas de
+# tipo/codigo. Por isso o fim do bloco e lido de TRAS para frente (a ultima
+# linha e a Action e a anterior e o Edge traversal) - ver _parse_valores.
+_CAMPOS_CABECALHO = ["enabled", "direction", "profiles", "grouping", "localip",
+	"remoteip", "protocol"]
+
+# Protocolos que NAO usam porta (por nome ou numero diferente de 6/17): uma
+# regra assim nunca cobre uma porta TCP/UDP.
+_PROTOCOLOS_SEM_PORTA = ("ICMP", "IGMP", "GRE", "ESP", "AH", "L2TP", "IPV6",
+	"VRRP", "PGM", "SCTP", "OSPF")
 
 
 def _valor_apos_dois_pontos(linha):
@@ -123,10 +130,42 @@ def list_listening_ports():
 # 2) Regras de firewall ativas / listagem interna para remocao
 # ---------------------------------------------------------------------------
 
+def _proto_normalizado(valor):
+	"""Protocolo da regra em maiusculas; os numeros 6 e 17 viram TCP e UDP."""
+	v = (valor or "").strip().upper()
+	return {"6": "TCP", "17": "UDP"}.get(v, v)
+
+
+def _protocolo_sem_porta(proto):
+	return proto.isdigit() or proto.startswith(_PROTOCOLOS_SEM_PORTA)
+
+
+def _parse_valores(valores):
+	"""Converte os valores (na ordem em que aparecem) de UM bloco de regra
+	em um dict, sem depender de a regra ter ou nao as linhas de porta."""
+	d = dict(zip(_CAMPOS_CABECALHO, valores[:7]))
+	resto = list(valores[7:])
+	if resto:
+		d["action"] = resto.pop()
+	if resto:
+		d["edge"] = resto.pop()
+	# Sobraram so as linhas entre Protocol e Edge traversal. Porta so
+	# existe em TCP/UDP; em "Any" nao ha linha nenhuma e em ICMP as linhas
+	# sao de tipo/codigo (nao sao porta).
+	if _proto_normalizado(d.get("protocol")) in ("TCP", "UDP"):
+		if len(resto) >= 1:
+			d["localport"] = resto[0]
+		if len(resto) >= 2:
+			d["remoteport"] = resto[1]
+	return d
+
+
 def list_firewall_rules(direction="in"):
 	"""Le TODAS as regras de firewall na direcao pedida ("in" ou "out"),
 	independente de quem as criou (Windows, outro programa, ou este
-	complemento)."""
+	complemento). Cada dict traz tambem "any_word": a palavra que este
+	Windows usa para "Any" (a mais comum em LocalIP), usada para reconhecer
+	o "Any" de LocalPort em idiomas que nao estejam em rx.ANY_WORDS."""
 	ok, out = run(
 		["netsh", "advfirewall", "firewall", "show", "rule", "name=all", f"dir={direction}"],
 		timeout=20,
@@ -144,10 +183,18 @@ def list_firewall_rules(direction="in"):
 			continue
 		demais = [l for l in linhas[1:] if not re.match(r"^-{3,}\s*$", l.strip())]
 		valores = [_valor_apos_dois_pontos(l) for l in demais]
-		d = dict(zip(_CAMPOS_REGRA, valores))
+		d = _parse_valores(valores)
 		d["nome"] = nome
 		d["ativa"] = d.get("enabled", "").strip().lower() in rx.DHCP_YES_WORDS
 		regras.append(d)
+	contagem = {}
+	for r in regras:
+		v = (r.get("localip") or "").strip().lower()
+		if v:
+			contagem[v] = contagem.get(v, 0) + 1
+	any_word = max(contagem, key=contagem.get) if contagem else ""
+	for r in regras:
+		r["any_word"] = any_word
 	return regras
 
 
@@ -335,22 +382,28 @@ def firewall_profiles_state():
 PORTAS_COMUMENTE_BLOQUEADAS_PELO_PROVEDOR = {25, 135, 137, 138, 139, 445}
 
 
-def _porta_bate_localport(especificacao, porta):
+def _eh_any(texto, any_word=""):
+	t = (texto or "").strip().lower()
+	return t in rx.ANY_WORDS or (bool(any_word) and t == any_word)
+
+
+def _porta_bate_localport(especificacao, porta, any_word=""):
 	"""Confere se `porta` esta coberta pelo campo "LocalPort" de uma regra
 	de firewall, que pode vir como um numero unico ("80"), uma lista
 	("80,443,8080"), um intervalo ("1000-2000"), uma combinacao dos dois,
-	ou a palavra "Any"/"Qualquer"/"Todas" (traduzida conforme o idioma do
-	Windows - assim como "State ON" em firewall_profiles_state, nao ha
-	lista fechada e confiavel de todas as traducoes possiveis). Em vez de
-	tentar reconhecer cada traducao de "Any", usamos um sinal estrutural:
-	se o campo NAO e composto so por digitos/virgulas/hifens/espacos, ele
-	nao pode ser uma lista de portas numerica - logo so pode ser uma
-	palavra como "Any", que sempre significa "todas as portas"."""
+	ou a palavra "Any" traduzida conforme o idioma do Windows (ver
+	rx.ANY_WORDS e o parametro any_word, a traducao que a propria maquina
+	usa). Qualquer OUTRO texto nao numerico ("RPC Dynamic Ports",
+	"IPHTTPS", "Teredo Port"...) e uma porta especial do Windows: nao diz
+	nada sobre a porta pedida, entao NAO conta como cobertura (antes era
+	tratado como "todas as portas" e gerava falso "permitido")."""
 	texto = (especificacao or "").strip()
 	if not texto:
 		return False
-	if not re.fullmatch(r"[\d,\-\s]+", texto):
+	if _eh_any(texto, any_word):
 		return True
+	if not re.fullmatch(r"[\d,\-\s]+", texto):
+		return False
 	for parte in texto.split(","):
 		parte = parte.strip()
 		if not parte:
@@ -362,6 +415,31 @@ def _porta_bate_localport(especificacao, porta):
 		elif parte.isdigit() and int(parte) == porta:
 			return True
 	return False
+
+
+def normalizar_portas(texto):
+	"""Valida e normaliza o campo de porta ao CRIAR uma regra: uma porta
+	("8080"), lista ("80,443") ou intervalo ("5000-5010"), como o netsh
+	aceita. Devolve o texto normalizado (sem espacos) ou None se invalido
+	(porta fora de 1-65535, intervalo invertido, item vazio, mais de 20
+	itens)."""
+	partes = [p.strip() for p in (texto or "").split(",")]
+	if not partes or len(partes) > 20:
+		return None
+	saida = []
+	for p in partes:
+		if re.fullmatch(r"\d{1,5}", p):
+			if not 1 <= int(p) <= 65535:
+				return None
+			saida.append(str(int(p)))
+		elif re.fullmatch(r"\d{1,5}\s*-\s*\d{1,5}", p):
+			ini, fim = (int(x) for x in p.replace(" ", "").split("-"))
+			if not (1 <= ini <= fim <= 65535):
+				return None
+			saida.append(f"{ini}-{fim}")
+		else:
+			return None
+	return ",".join(saida)
 
 
 def find_matching_active_rule(protocolo, porta, direction="in"):
@@ -395,15 +473,19 @@ def find_matching_active_rule(protocolo, porta, direction="in"):
 	for r in list_firewall_rules(direction):
 		if not r.get("ativa"):
 			continue
-		r_proto = (r.get("protocol") or "").strip().upper()
-		# So descarta em caso de incompatibilidade CLARA entre TCP e UDP;
-		# qualquer outro valor (ex.: "Any", ou uma traducao dele) e tratado
-		# como "cobre todos os protocolos", pelo mesmo motivo estrutural
-		# usado em _porta_bate_localport.
-		if r_proto in ("TCP", "UDP") and r_proto != protocolo:
-			continue
+		r_proto = _proto_normalizado(r.get("protocol"))
 		campo_porta = (r.get("localport") or "").strip()
-		if not _porta_bate_localport(campo_porta, porta):
+		if r_proto in ("TCP", "UDP"):
+			if r_proto != protocolo:
+				continue
+		elif _protocolo_sem_porta(r_proto):
+			# ICMP, GRE, ESP... nunca cobrem uma porta TCP/UDP.
+			continue
+		elif not campo_porta:
+			# Protocolo "Any" (qualquer traducao): a regra nao tem linha de
+			# porta e cobre todos os protocolos e todas as portas.
+			campo_porta = "Any"
+		if not _porta_bate_localport(campo_porta, porta, r.get("any_word", "")):
 			continue
 		acao = (r.get("action") or "").strip().lower()
 		if acao not in rx.ALLOW_WORDS:

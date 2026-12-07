@@ -201,3 +201,12 @@ ON_WORDS = {"on", "activado", "activada", "ativado", "activé", "activada",
 # fato PERMITEM a porta (nao as que bloqueiam).
 ALLOW_WORDS = {"allow", "permitir", "autoriser", "zulassen", "consentito",
 	"consenti", "разрешить", "允许"}
+
+# --- netsh advfirewall firewall show rule (valor "Any" de LocalPort/Protocol) ---
+# Palavra que o netsh imprime quando o campo nao restringe nada ("Any" em
+# ingles). Traduzida conforme o idioma do Windows; firewall.py ainda soma a
+# esta lista a palavra que a propria maquina usa em LocalIP (quase toda regra
+# tem LocalIP "Any"), cobrindo idiomas que nao estejam aqui.
+ANY_WORDS = {"any", "*", "cualquiera", "qualquer", "todos", "todas", "tous",
+	"tout", "toutes", "beliebig", "alle", "qualsiasi", "qualunque",
+	"любой", "任何", "任意", "所有"}

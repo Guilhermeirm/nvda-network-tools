@@ -1128,8 +1128,12 @@ msgid "Saída (tráfego saindo)"
 msgstr "Sortie (trafic sortant)"
 
 #: networkToolsLib/dialogs.py:307
-msgid "Porta (se a regra for baseada em porta):"
-msgstr "Port (si la règle est basée sur le port) :"
+msgid ""
+"Porta, lista ou intervalo (ex.: 80, 443 ou 5000-5010) - se a regra for "
+"baseada em porta:"
+msgstr ""
+"Port, liste ou plage (ex. : 80, 443 ou 5000-5010) - si la règle est basée "
+"sur le port :"
 
 #: networkToolsLib/dialogs.py:318
 msgid "Caminho completo do programa (se a regra for baseada em programa):"
@@ -1869,8 +1873,8 @@ msgstr ", gigue {j} ms, perte {p}%"
 msgid "Conexões paralelas no preset &Grande do Teste de Velocidade:"
 msgstr "Connexions parallèles dans le préréglage &Grand du Test de Vitesse :"
 
-msgid "Consultas por servidor na Busca de Melhor D&NS (estabilidade):"
-msgstr "Requêtes par serveur dans la Recherche du Meilleur D&NS (stabilité) :"
+msgid "Consultas por servidor na Busca de Melhor DNS (&estabilidade):"
+msgstr "Requêtes par serveur dans la Recherche du Meilleur DNS (stabi&lité) :"
 
 msgid ""
 "Seu DNS atual ({ip} - {provedor}) já é o mais rápido e estável entre os {n} "
@@ -2028,11 +2032,11 @@ msgstr ""
 msgid "{ip} não respondeu a nenhuma das {n} consultas."
 msgstr "{ip} n'a répondu à aucune des {n} requêtes."
 
-msgid "Consultas no &Teste de um Servidor DNS avulso:"
-msgstr "Requêtes dans le &Test d'un Serveur DNS isolé :"
+msgid "&Consultas no Teste de um Servidor DNS avulso:"
+msgstr "Re&quêtes dans le Test d'un Serveur DNS isolé :"
 
 msgid "Tempo limite no Teste de um Servidor DNS a&vulso (segundos):"
-msgstr "Délai d'attente dans le Test d'un Serveur DNS isolé (&secondes) :"
+msgstr "Délai d'attente dans le Test d'un Serveur DNS isolé (s&econdes) :"
 
 msgid ""
 "Protocolo - digite 4 para IPv4, 6 para IPv6, ou deixe em branco para "
@@ -2146,3 +2150,6 @@ msgstr "Réseau : {rede}"
 
 msgid "Rede: {rede} (varrido: {bloco})"
 msgstr "Réseau : {rede} (analysé : {bloco})"
+
+msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
+msgstr "Une erreur inattendue s'est produite. Détails dans le journal NVDA."

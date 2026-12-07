@@ -26,13 +26,40 @@ except Exception:
 		return texto
 
 
+def _valida_campos(dlg, validate, valores, controles):
+	"""Valida os campos de um dialogo ANTES de fecha-lo. `validate` e um
+	callable opcional que recebe um dict {campo: texto} e devolve None
+	(tudo certo) ou (mensagem, nome_do_campo). Com erro, o dialogo
+	continua aberto: a mensagem aparece numa caixa que o leitor de tela
+	le, e o foco volta ao campo errado - o usuario corrige so aquele
+	campo em vez de perder tudo o que digitou (antes o dialogo fechava,
+	o erro era falado e a pessoa tinha que redigitar tudo). Devolve True
+	se pode fechar."""
+	if validate is None:
+		return True
+	erro = validate(valores)
+	if not erro:
+		return True
+	mensagem, campo = erro
+	wx.MessageBox(mensagem, dlg.GetTitle(), wx.OK | wx.ICON_ERROR, dlg)
+	c = controles.get(campo)
+	if c is not None:
+		c.SetFocus()
+		try:
+			c.SetSelection(-1, -1)
+		except Exception:
+			pass
+	return False
+
+
 class AskDialog(wx.Dialog):
 	"""Dialogo generico de entrada de texto (usado por Ping, Traceroute,
 	Whois etc.)."""
 
-	def __init__(self, parent, title, label, default=""):
+	def __init__(self, parent, title, label, default="", validate=None):
 		super().__init__(parent, title=title)
 		self.value = ""
+		self._validate = validate
 		s = wx.BoxSizer(wx.VERTICAL)
 		s.Add(wx.StaticText(self, label=label), flag=wx.ALL, border=8)
 		self._c = wx.TextCtrl(self, value=default)
@@ -61,7 +88,10 @@ class AskDialog(wx.Dialog):
 			e.Skip()
 
 	def _ok(self, e):
-		self.value = self._c.GetValue().strip()
+		valor = self._c.GetValue().strip()
+		if not _valida_campos(self, self._validate, {"valor": valor}, {"valor": self._c}):
+			return
+		self.value = valor
 		self.EndModal(wx.ID_OK)
 
 
@@ -99,11 +129,8 @@ class EditableListDialog(wx.Dialog):
 		self.Bind(wx.EVT_SHOW, lambda e: self._t.SetFocus() if e.IsShown() else None)
 
 	def _key(self, e):
-		# Escape cancela o dialogo, MAS so quando o foco nao esta dentro
-		# da propria caixa de texto multilinha - dentro dela, Escape e
-		# uma tecla comum de edicao/navegacao (e o Ctrl+Tab entre abas
-		# tambem nao existe aqui, entao nao ha ambiguidade de foco a
-		# resolver como no MenuDialog).
+		# Escape cancela o dialogo (descartando o que foi editado), como em
+		# qualquer outro dialogo do complemento.
 		if e.GetKeyCode() == wx.WXK_ESCAPE:
 			self.EndModal(wx.ID_CANCEL)
 		else:
@@ -268,10 +295,11 @@ class StaticIPDialog(wx.Dialog):
 	digitar tudo do zero. Quando a interface nao tiver nenhum IP
 	configurado ainda, os campos vem em branco."""
 
-	def __init__(self, parent, ip_atual="", mask_atual="", gw_atual=""):
+	def __init__(self, parent, ip_atual="", mask_atual="", gw_atual="", validate=None):
 		# translators: titulo do dialogo de configuracao de IP estatico
 		super().__init__(parent, title=_("Configurar IP Estático"))
 		self.ip = self.mask = self.gateway = ""
+		self._validate = validate
 		s = wx.BoxSizer(wx.VERTICAL)
 		def _f(lbl, val):
 			s.Add(wx.StaticText(self, label=lbl), flag=wx.LEFT|wx.TOP, border=8)
@@ -300,9 +328,14 @@ class StaticIPDialog(wx.Dialog):
 		self.Bind(wx.EVT_SHOW, lambda e: self._ip.SetFocus() if e.IsShown() else None)
 
 	def _ok(self, e):
-		self.ip = self._ip.GetValue().strip()
-		self.mask = self._msk.GetValue().strip()
-		self.gateway = self._gw.GetValue().strip()
+		ip = self._ip.GetValue().strip()
+		mask = self._msk.GetValue().strip()
+		gateway = self._gw.GetValue().strip()
+		if not _valida_campos(self, self._validate,
+				{"ip": ip, "mask": mask, "gateway": gateway},
+				{"ip": self._ip, "mask": self._msk, "gateway": self._gw}):
+			return
+		self.ip, self.mask, self.gateway = ip, mask, gateway
 		self.EndModal(wx.ID_OK)
 
 
@@ -319,10 +352,11 @@ class CustomDNSDialog(wx.Dialog):
 	branco, nenhum secundario e configurado (e o que ja existia continua
 	sendo substituido, como sempre foi o comportamento do netsh)."""
 
-	def __init__(self, parent, title, secundario_atual=""):
+	def __init__(self, parent, title, secundario_atual="", validate=None):
 		super().__init__(parent, title=title)
 		self.primario = ""
 		self.secundario = ""
+		self._validate = validate
 		s = wx.BoxSizer(wx.VERTICAL)
 		def _f(lbl, val):
 			s.Add(wx.StaticText(self, label=lbl), flag=wx.LEFT | wx.TOP, border=8)
@@ -348,8 +382,13 @@ class CustomDNSDialog(wx.Dialog):
 		self.Bind(wx.EVT_SHOW, lambda e: self._pri.SetFocus() if e.IsShown() else None)
 
 	def _ok(self, e):
-		self.primario = self._pri.GetValue().strip()
-		self.secundario = self._sec.GetValue().strip()
+		primario = self._pri.GetValue().strip()
+		secundario = self._sec.GetValue().strip()
+		if not _valida_campos(self, self._validate,
+				{"primario": primario, "secundario": secundario},
+				{"primario": self._pri, "secundario": self._sec}):
+			return
+		self.primario, self.secundario = primario, secundario
 		self.EndModal(wx.ID_OK)
 
 
@@ -358,10 +397,11 @@ class FirewallPortDialog(wx.Dialog):
 	nova" quanto para "Fechar porta" (o titulo passado por quem chama e
 	que diferencia as duas telas para o usuario)."""
 
-	def __init__(self, parent, title):
+	def __init__(self, parent, title, validate=None):
 		super().__init__(parent, title=title)
 		self.porta = ""
 		self.protocolo = "TCP"
+		self._validate = validate
 		s = wx.BoxSizer(wx.VERTICAL)
 		# translators: rotulo do campo de numero da porta
 		s.Add(wx.StaticText(self, label=_("Número da porta (1 a 65535):")),
@@ -394,8 +434,12 @@ class FirewallPortDialog(wx.Dialog):
 			e.Skip()
 
 	def _ok(self, e):
-		self.porta = self._porta.GetValue().strip()
-		self.protocolo = self._proto.GetStringSelection() or "TCP"
+		porta = self._porta.GetValue().strip()
+		protocolo = self._proto.GetStringSelection() or "TCP"
+		if not _valida_campos(self, self._validate,
+				{"porta": porta, "protocolo": protocolo}, {"porta": self._porta}):
+			return
+		self.porta, self.protocolo = porta, protocolo
 		self.EndModal(wx.ID_OK)
 
 
@@ -414,9 +458,10 @@ class FirewallRuleDialog(wx.Dialog):
 	ele significa e globalPlugins/networkTools.py, a mesma divisao de
 	responsabilidade do resto deste arquivo)."""
 
-	def __init__(self, parent, title, nome_sugerido=""):
+	def __init__(self, parent, title, nome_sugerido="", validate=None):
 		super().__init__(parent, title=title,
 			style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+		self._validate = validate
 		self.tipo = 0
 		self.direcao = 0
 		self.porta = ""
@@ -443,7 +488,7 @@ class FirewallRuleDialog(wx.Dialog):
 		s.Add(self._direcao, flag=wx.EXPAND | wx.ALL, border=8)
 
 		# translators: rotulo do campo de porta, preenchido so se o tipo de regra for "baseada em porta"
-		s.Add(wx.StaticText(self, label=_("Porta (se a regra for baseada em porta):")),
+		s.Add(wx.StaticText(self, label=_("Porta, lista ou intervalo (ex.: 80, 443 ou 5000-5010) - se a regra for baseada em porta:")),
 			flag=wx.LEFT | wx.TOP, border=8)
 		self._porta = wx.TextCtrl(self)
 		s.Add(self._porta, flag=wx.EXPAND | wx.LEFT | wx.RIGHT, border=8)
@@ -523,6 +568,12 @@ class FirewallRuleDialog(wx.Dialog):
 			e.Skip()
 
 	def _ok(self, e):
+		if not _valida_campos(self, self._validate, {
+				"tipo": self._tipo.GetSelection(),
+				"porta": self._porta.GetValue().strip(),
+				"programa": self._programa.GetValue().strip(),
+			}, {"porta": self._porta, "programa": self._programa}):
+			return
 		self.tipo = self._tipo.GetSelection()
 		self.direcao = self._direcao.GetSelection()
 		self.porta = self._porta.GetValue().strip()
@@ -556,8 +607,10 @@ class TargetParamDialog(wx.Dialog):
 	sempre foi - self.param2 continua existindo mas fica sempre "", sem
 	nenhum campo extra na tela."""
 
-	def __init__(self, parent, title, target_label, target_default, param_label, param2_label=None):
+	def __init__(self, parent, title, target_label, target_default, param_label, param2_label=None,
+			validate=None):
 		super().__init__(parent, title=title)
+		self._validate = validate
 		self.target = ""
 		self.param = ""
 		self.param2 = ""
@@ -592,10 +645,16 @@ class TargetParamDialog(wx.Dialog):
 			e.Skip()
 
 	def _ok(self, e):
-		self.target = self._target.GetValue().strip()
-		self.param = self._param.GetValue().strip()
+		alvo = self._target.GetValue().strip()
+		param = self._param.GetValue().strip()
+		param2 = self._param2.GetValue().strip() if self._param2 is not None else ""
+		controles = {"alvo": self._target, "param": self._param}
 		if self._param2 is not None:
-			self.param2 = self._param2.GetValue().strip()
+			controles["param2"] = self._param2
+		if not _valida_campos(self, self._validate,
+				{"alvo": alvo, "param": param, "param2": param2}, controles):
+			return
+		self.target, self.param, self.param2 = alvo, param, param2
 		self.EndModal(wx.ID_OK)
 
 
@@ -710,10 +769,11 @@ class MenuDialog(wx.Dialog):
 	def _key(self, e):
 		kc = e.GetKeyCode()
 		if kc in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_SPACE):
-			# So ativa um item da lista se o foco nao estiver na faixa de
-			# abas - senao Enter/Espaco enquanto o usuario esta so
-			# trocando de adaptador dispararia uma acao por engano.
-			if self._nb is not None and self.FindFocus() is self._nb:
+			# So ativa um item da lista se o foco ESTA na lista. Com o foco
+			# na faixa de abas, Enter/Espaco so troca de adaptador; com o
+			# foco no botao "Fechar", Enter/Espaco tem que acionar o botao
+			# (antes ativava o item selecionado da lista por engano).
+			if self.FindFocus() is not self._lb:
 				e.Skip()
 				return
 			idx = self._lb.GetSelection()

@@ -1121,8 +1121,11 @@ msgid "Saída (tráfego saindo)"
 msgstr "Outbound (outgoing traffic)"
 
 #: networkToolsLib/dialogs.py:307
-msgid "Porta (se a regra for baseada em porta):"
-msgstr "Port (if the rule is port-based):"
+msgid ""
+"Porta, lista ou intervalo (ex.: 80, 443 ou 5000-5010) - se a regra for "
+"baseada em porta:"
+msgstr ""
+"Port, list or range (e.g. 80, 443 or 5000-5010) - if the rule is port-based:"
 
 #: networkToolsLib/dialogs.py:318
 msgid "Caminho completo do programa (se a regra for baseada em programa):"
@@ -1847,8 +1850,8 @@ msgstr ", jitter {j} ms, loss {p}%"
 msgid "Conexões paralelas no preset &Grande do Teste de Velocidade:"
 msgstr "Parallel connections in the &Large Speed Test preset:"
 
-msgid "Consultas por servidor na Busca de Melhor D&NS (estabilidade):"
-msgstr "Queries per server in Find Best D&NS (stability):"
+msgid "Consultas por servidor na Busca de Melhor DNS (&estabilidade):"
+msgstr "&Queries per server in Find Best DNS (stability):"
 
 msgid ""
 "Seu DNS atual ({ip} - {provedor}) já é o mais rápido e estável entre os {n} "
@@ -2003,11 +2006,11 @@ msgstr ""
 msgid "{ip} não respondeu a nenhuma das {n} consultas."
 msgstr "{ip} did not respond to any of the {n} queries."
 
-msgid "Consultas no &Teste de um Servidor DNS avulso:"
-msgstr "Queries in single-server DNS &Test:"
+msgid "&Consultas no Teste de um Servidor DNS avulso:"
+msgstr "Queries in sin&gle-server DNS Test:"
 
 msgid "Tempo limite no Teste de um Servidor DNS a&vulso (segundos):"
-msgstr "Timeout in single-server DNS Test (&seconds):"
+msgstr "Timeout in single-server DNS Test (se&conds):"
 
 msgid ""
 "Protocolo - digite 4 para IPv4, 6 para IPv6, ou deixe em branco para "
@@ -2117,3 +2120,6 @@ msgstr "Network: {rede}"
 
 msgid "Rede: {rede} (varrido: {bloco})"
 msgstr "Network: {rede} (scanned: {bloco})"
+
+msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
+msgstr "An unexpected error occurred. Details are in the NVDA log."

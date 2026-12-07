@@ -1105,8 +1105,10 @@ msgid "Saída (tráfego saindo)"
 msgstr "出站(传出流量)"
 
 #: networkToolsLib/dialogs.py:307
-msgid "Porta (se a regra for baseada em porta):"
-msgstr "端口(若规则基于端口):"
+msgid ""
+"Porta, lista ou intervalo (ex.: 80, 443 ou 5000-5010) - se a regra for "
+"baseada em porta:"
+msgstr "端口、列表或范围(例如 80, 443 或 5000-5010)(若规则基于端口):"
 
 #: networkToolsLib/dialogs.py:318
 msgid "Caminho completo do programa (se a regra for baseada em programa):"
@@ -1386,7 +1388,7 @@ msgid " (em uso agora)"
 msgstr "（当前使用中）"
 
 msgid "&Iniciar o Monitor de Conexão automaticamente com o NVDA"
-msgstr "随 NVDA 自动启动连接监视器(&S)"
+msgstr "随 NVDA 自动启动连接监视器(&A)"
 
 msgid "&Não, manter atual"
 msgstr "否，保留当前(&N)"
@@ -1803,7 +1805,7 @@ msgstr "，抖动 {j} 毫秒，丢包 {p}%"
 msgid "Conexões paralelas no preset &Grande do Teste de Velocidade:"
 msgstr "速度测试\"大\"预设中的并行连接数(&G)："
 
-msgid "Consultas por servidor na Busca de Melhor D&NS (estabilidade):"
+msgid "Consultas por servidor na Busca de Melhor DNS (&estabilidade):"
 msgstr "查找最佳 DNS 时每台服务器的查询次数(稳定性)(&N)："
 
 msgid ""
@@ -1938,8 +1940,8 @@ msgstr ""
 msgid "{ip} não respondeu a nenhuma das {n} consultas."
 msgstr "{ip} 未响应 {n} 次查询中的任何一次。"
 
-msgid "Consultas no &Teste de um Servidor DNS avulso:"
-msgstr "单个 DNS 服务器测试的查询次数(&T)："
+msgid "&Consultas no Teste de um Servidor DNS avulso:"
+msgstr "单个 DNS 服务器测试的查询次数(&Q)："
 
 msgid "Tempo limite no Teste de um Servidor DNS a&vulso (segundos):"
 msgstr "单个 DNS 服务器测试的超时时间(秒)(&S)："
@@ -2044,3 +2046,6 @@ msgstr "网络：{rede}"
 
 msgid "Rede: {rede} (varrido: {bloco})"
 msgstr "网络：{rede}（已扫描：{bloco}）"
+
+msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
+msgstr "发生意外错误。详细信息请查看 NVDA 日志。"

@@ -1125,8 +1125,12 @@ msgid "Saída (tráfego saindo)"
 msgstr "Исходящее (исходящий трафик)"
 
 #: networkToolsLib/dialogs.py:307
-msgid "Porta (se a regra for baseada em porta):"
-msgstr "Порт (если правило основано на порте):"
+msgid ""
+"Porta, lista ou intervalo (ex.: 80, 443 ou 5000-5010) - se a regra for "
+"baseada em porta:"
+msgstr ""
+"Порт, список или диапазон (напр.: 80, 443 или 5000-5010) - если правило "
+"основано на порте:"
 
 #: networkToolsLib/dialogs.py:318
 msgid "Caminho completo do programa (se a regra for baseada em programa):"
@@ -1859,8 +1863,8 @@ msgstr ", джиттер {j} мс, потери {p}%"
 msgid "Conexões paralelas no preset &Grande do Teste de Velocidade:"
 msgstr "Параллельные соединения в профиле «&Большой» теста скорости:"
 
-msgid "Consultas por servidor na Busca de Melhor D&NS (estabilidade):"
-msgstr "Запросов на сервер при поиске лучшего D&NS (стабильность):"
+msgid "Consultas por servidor na Busca de Melhor DNS (&estabilidade):"
+msgstr "Запросов на сервер при поиске лучшего DNS (ст&абильность):"
 
 msgid ""
 "Seu DNS atual ({ip} - {provedor}) já é o mais rápido e estável entre os {n} "
@@ -2016,11 +2020,11 @@ msgstr ""
 msgid "{ip} não respondeu a nenhuma das {n} consultas."
 msgstr "{ip} не ответил ни на один из {n} запросов."
 
-msgid "Consultas no &Teste de um Servidor DNS avulso:"
+msgid "&Consultas no Teste de um Servidor DNS avulso:"
 msgstr "Запросов в &тесте одного DNS-сервера:"
 
 msgid "Tempo limite no Teste de um Servidor DNS a&vulso (segundos):"
-msgstr "Тайм-аут в тесте одного DNS-сервера (&секунды):"
+msgstr "Тайм-аут в тесте одного DNS-сервера (се&кунды):"
 
 msgid ""
 "Protocolo - digite 4 para IPv4, 6 para IPv6, ou deixe em branco para "
@@ -2133,3 +2137,6 @@ msgstr "Сеть: {rede}"
 
 msgid "Rede: {rede} (varrido: {bloco})"
 msgstr "Сеть: {rede} (просканировано: {bloco})"
+
+msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
+msgstr "Произошла непредвиденная ошибка. Подробности в журнале NVDA."

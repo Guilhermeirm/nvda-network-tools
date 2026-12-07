@@ -1127,8 +1127,12 @@ msgid "Saída (tráfego saindo)"
 msgstr "Ausgehend (abgehender Datenverkehr)"
 
 #: networkToolsLib/dialogs.py:307
-msgid "Porta (se a regra for baseada em porta):"
-msgstr "Port (falls die Regel portbasiert ist):"
+msgid ""
+"Porta, lista ou intervalo (ex.: 80, 443 ou 5000-5010) - se a regra for "
+"baseada em porta:"
+msgstr ""
+"Port, Liste oder Bereich (z. B. 80, 443 oder 5000-5010) - falls die Regel "
+"portbasiert ist:"
 
 #: networkToolsLib/dialogs.py:318
 msgid "Caminho completo do programa (se a regra for baseada em programa):"
@@ -1423,7 +1427,7 @@ msgid "&Sim, trocar"
 msgstr "&Ja, wechseln"
 
 msgid "&Tamanho padrão do Teste de Velocidade:"
-msgstr "Standard&größe des Geschwindigkeitstests:"
+msgstr "&Standardgröße des Geschwindigkeitstests:"
 
 msgid "Aguardando a primeira verificação..."
 msgstr "Warten auf die erste Prüfung..."
@@ -1864,8 +1868,8 @@ msgstr ""
 "Parallele Verbindungen in der Voreinstellung &Groß des "
 "Geschwindigkeitstests:"
 
-msgid "Consultas por servidor na Busca de Melhor D&NS (estabilidade):"
-msgstr "Abfragen pro Server bei der Suche nach dem besten D&NS (Stabilität):"
+msgid "Consultas por servidor na Busca de Melhor DNS (&estabilidade):"
+msgstr "Abfragen pro Server bei der Suche nach dem besten DNS (Stabi&lität):"
 
 msgid ""
 "Seu DNS atual ({ip} - {provedor}) já é o mais rápido e estável entre os {n} "
@@ -2022,11 +2026,11 @@ msgstr ""
 msgid "{ip} não respondeu a nenhuma das {n} consultas."
 msgstr "{ip} hat auf keine der {n} Abfragen geantwortet."
 
-msgid "Consultas no &Teste de um Servidor DNS avulso:"
+msgid "&Consultas no Teste de um Servidor DNS avulso:"
 msgstr "Abfragen im &Test eines einzelnen DNS-Servers:"
 
 msgid "Tempo limite no Teste de um Servidor DNS a&vulso (segundos):"
-msgstr "Zeitlimit im Test eines einzelnen DNS-Servers (&Sekunden):"
+msgstr "Zeitlimit im Test eines einzelnen DNS-Servers (Se&kunden):"
 
 msgid ""
 "Protocolo - digite 4 para IPv4, 6 para IPv6, ou deixe em branco para "
@@ -2140,3 +2144,7 @@ msgstr "Netzwerk: {rede}"
 
 msgid "Rede: {rede} (varrido: {bloco})"
 msgstr "Netzwerk: {rede} (durchsucht: {bloco})"
+
+msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
+msgstr ""
+"Ein unerwarteter Fehler ist aufgetreten. Details stehen im NVDA-Protokoll."

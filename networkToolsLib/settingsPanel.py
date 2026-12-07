@@ -58,7 +58,7 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 		try:
 			self._speedtestChoice.SetSelection(ids.index(conf["speedtestDefaultSize"]))
 		except ValueError:
-			self._speedtestChoice.SetSelection(1)  # "medium" - preset padrao de fabrica
+			self._speedtestChoice.SetSelection(min(1, len(ids) - 1))  # "medium" - preset padrao de fabrica
 
 		self._speedtestConnections = helper.addLabeledControl(
 			# translators: rotulo do campo de conexoes paralelas do preset Grande do Teste de Velocidade
@@ -86,7 +86,7 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 
 		self._dnsSamples = helper.addLabeledControl(
 			# translators: rotulo do campo de quantidade de consultas por servidor na Busca de Melhor DNS (para medir estabilidade, nao so velocidade)
-			_("Consultas por servidor na Busca de Melhor D&NS (estabilidade):"),
+			_("Consultas por servidor na Busca de Melhor DNS (&estabilidade):"),
 			nvdaControls.SelectOnFocusSpinCtrl,
 			min=1, max=20, initial=conf["dnsBestSamples"])
 
@@ -98,7 +98,7 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 
 		self._dnsTestOneSamples = helper.addLabeledControl(
 			# translators: rotulo do campo de quantidade de consultas no teste avulso de um unico servidor DNS (separado da Busca de Melhor DNS)
-			_("Consultas no &Teste de um Servidor DNS avulso:"),
+			_("&Consultas no Teste de um Servidor DNS avulso:"),
 			nvdaControls.SelectOnFocusSpinCtrl,
 			min=1, max=50, initial=conf["dnsTestOneSamples"])
 
@@ -113,7 +113,10 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 		conf["monitorAutoStart"] = self._autoStart.GetValue()
 		conf["monitorInterval"] = self._interval.GetValue()
 		ids = [sid for sid, _label, _d, _u in self._speedtestSizes]
-		conf["speedtestDefaultSize"] = ids[self._speedtestChoice.GetSelection()]
+		idx = self._speedtestChoice.GetSelection()
+		# wx.NOT_FOUND (-1) nao pode virar "o ultimo item" da lista.
+		if 0 <= idx < len(ids):
+			conf["speedtestDefaultSize"] = ids[idx]
 		conf["speedtestConnections"] = self._speedtestConnections.GetValue()
 		conf["pingDefaultCount"] = self._pingCount.GetValue()
 		conf["tracertDefaultHops"] = self._tracertHops.GetValue()

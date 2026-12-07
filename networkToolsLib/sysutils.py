@@ -4,6 +4,7 @@
 # formatacao. Nao depende de wx/gui/ui do NVDA - so biblioteca padrao -
 # entao pode ser testado isoladamente sem o NVDA rodando.
 
+import os
 import threading
 import time
 import subprocess
@@ -68,34 +69,104 @@ def is_admin():
 		return False
 
 
-def wait_for_network_change():
-	"""Bloqueia a thread chamadora ate o Windows reportar uma mudanca de
-	endereco de rede (adaptador conectado/desconectado, IP mudou, trocou
-	de rede Wi-Fi etc.) - via NotifyAddrChange() da iphlpapi.dll, a MESMA
-	API que o proprio Windows usa internamente pra isso (nada de
-	PowerShell/.NET aqui - e uma chamada nativa direta, sem custo de
-	inicializacao nenhum).
+class _Overlapped(ctypes.Structure):
+	_fields_ = [
+		("Internal", ctypes.c_size_t),
+		("InternalHigh", ctypes.c_size_t),
+		("Offset", ctypes.c_ulong),
+		("OffsetHigh", ctypes.c_ulong),
+		("hEvent", ctypes.c_void_p),
+	]
 
-	Chamada com Handle e Overlapped como NULL, a funcao BLOQUEIA a
-	thread (sem gastar CPU, sem sondagem em loop) ate a proxima mudanca
-	de verdade acontecer - e o proprio kernel do Windows quem avisa, na
-	hora, em vez do addon ficar perguntando de tempos em tempos "mudou
-	alguma coisa?".
+
+_ERROR_IO_PENDING = 997
+_WAIT_OBJECT_0 = 0
+_WAIT_TIMEOUT = 0x102
+
+_net_libs = None
+
+
+def _libs_notificacao():
+	"""kernel32/iphlpapi PROPRIOS deste modulo (ctypes.WinDLL cria objetos
+	novos): definir argtypes/restype em ctypes.windll.kernel32 mexeria nas
+	funcoes compartilhadas com o NVDA e com outros complementos."""
+	global _net_libs
+	if _net_libs is None:
+		k32 = ctypes.WinDLL("kernel32")
+		k32.CreateEventW.restype = ctypes.c_void_p
+		k32.CreateEventW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_wchar_p]
+		k32.WaitForSingleObject.restype = ctypes.c_ulong
+		k32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+		k32.CloseHandle.argtypes = [ctypes.c_void_p]
+		iph = ctypes.WinDLL("iphlpapi")
+		iph.NotifyAddrChange.restype = ctypes.c_ulong
+		iph.NotifyAddrChange.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+		iph.CancelIPChangeNotify.restype = ctypes.c_int
+		iph.CancelIPChangeNotify.argtypes = [ctypes.c_void_p]
+		_net_libs = (k32, iph)
+	return _net_libs
+
+
+def wait_for_network_change(should_stop=None, poll_ms=1000):
+	"""Espera o Windows reportar uma mudanca de endereco de rede (adaptador
+	conectado/desconectado, IP mudou, trocou de rede Wi-Fi etc.) - via
+	NotifyAddrChange() da iphlpapi.dll, a MESMA API que o proprio Windows
+	usa internamente pra isso (chamada nativa direta, sem PowerShell/.NET
+	e sem sondagem em loop).
+
+	should_stop (opcional): callable sem argumentos. Com ele, a espera e
+	feita de forma ASSINCRONA (evento + WaitForSingleObject em fatias de
+	poll_ms) e, quando should_stop() vira True, a notificacao pendente e
+	cancelada (CancelIPChangeNotify) e a funcao retorna False - assim a
+	thread vigia termina logo depois que o Monitor e desligado, em vez de
+	ficar bloqueada ate a proxima mudanca de rede e acumular threads a
+	cada liga/desliga. Sem should_stop, bloqueia como antes.
 
 	Devolve True quando uma mudanca de rede foi detectada; False se a
-	chamada falhar por algum motivo (ambiente sem a DLL, por exemplo -
-	nao deveria acontecer em Windows normal, mas evita derrubar a thread
-	se acontecer; quem chama deve tratar False como "essa forma de
-	deteccao nao esta disponivel, use so a sondagem periodica de
-	reserva")."""
+	chamada falhar ou should_stop() pedir para parar (quem chama deve
+	tratar False como "essa forma de deteccao nao esta disponivel/foi
+	encerrada" e usar so a sondagem periodica de reserva)."""
+	if should_stop is None:
+		try:
+			ret = ctypes.windll.iphlpapi.NotifyAddrChange(None, None)
+			if ret != 0:
+				log.debugWarning("Network Tools: NotifyAddrChange returned %s", ret)
+			return ret == 0
+		except Exception:
+			log.debugWarning("Network Tools: NotifyAddrChange failed", exc_info=True)
+			return False
+	evento = None
+	k32 = None
 	try:
-		ret = ctypes.windll.iphlpapi.NotifyAddrChange(None, None)
-		if ret != 0:
+		k32, iph = _libs_notificacao()
+		evento = k32.CreateEventW(None, 1, 0, None)
+		if not evento:
+			return False
+		ov = _Overlapped()
+		ov.hEvent = evento
+		handle = ctypes.c_void_p()
+		ret = iph.NotifyAddrChange(ctypes.byref(handle), ctypes.byref(ov))
+		if ret not in (0, _ERROR_IO_PENDING):
 			log.debugWarning("Network Tools: NotifyAddrChange returned %s", ret)
-		return ret == 0
+			return False
+		while True:
+			w = k32.WaitForSingleObject(evento, poll_ms)
+			if w == _WAIT_OBJECT_0:
+				return True
+			if w != _WAIT_TIMEOUT:
+				return False
+			if should_stop():
+				iph.CancelIPChangeNotify(ctypes.byref(ov))
+				return False
 	except Exception:
 		log.debugWarning("Network Tools: NotifyAddrChange failed", exc_info=True)
 		return False
+	finally:
+		if evento and k32 is not None:
+			try:
+				k32.CloseHandle(evento)
+			except Exception:
+				pass
 
 
 # --- Ping ICMP nativo (sem spawnar processo) ---
@@ -331,6 +402,8 @@ def arp_table_native():
 		tabela = {}
 		for row in rows:
 			if row.dwPhysAddrLen != 6:
+				continue
+			if row.dwType == 2:  # MIB_IPNET_TYPE_INVALID: entrada expirada/inutilizavel
 				continue
 			mac_bytes = bytes(row.bPhysAddr[:6])
 			if mac_bytes == b"\x00\x00\x00\x00\x00\x00":
@@ -961,14 +1034,73 @@ def _nome_comando(args):
 		return "?"
 
 
-def run(args, timeout=30):
+_SYS_EXE_CACHE = {}
+
+
+def sys_exe(nome):
+	"""Caminho completo de um executavel do Windows (ping, netsh, ipconfig,
+	powershell...) dentro de %SystemRoot%\\System32. Chamar pelo nome puro
+	faz o CreateProcess procurar tambem no diretorio atual e nos da PATH
+	do usuario; o caminho completo elimina essa ambiguidade e deixa o
+	comportamento previsivel. Se nao der pra resolver (fora do Windows, ou
+	o arquivo nao existe), devolve o proprio nome, que e o comportamento
+	de sempre."""
+	if nome in _SYS_EXE_CACHE:
+		return _SYS_EXE_CACHE[nome]
+	res = nome
 	try:
-		p = subprocess.run(
-			args, capture_output=True, timeout=timeout,
-			creationflags=subprocess.CREATE_NO_WINDOW,
-		)
+		if not os.path.dirname(nome):
+			raiz = os.environ.get("SystemRoot") or os.environ.get("windir")
+			if raiz:
+				base = nome if nome.lower().endswith(".exe") else nome + ".exe"
+				if base.lower() == "powershell.exe":
+					cand = os.path.join(raiz, "System32", "WindowsPowerShell", "v1.0", base)
+				else:
+					cand = os.path.join(raiz, "System32", base)
+				if os.path.isfile(cand):
+					res = cand
+	except Exception:
+		res = nome
+	_SYS_EXE_CACHE[nome] = res
+	return res
+
+
+def popen_kwargs():
+	"""Argumentos comuns a todo subprocesso do complemento: sem janela de
+	console e com a entrada padrao ligada a NUL. O NVDA nao tem console;
+	sem stdin valido, alguns comandos falham com "handle invalido"."""
+	return {
+		"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0),
+		"stdin": subprocess.DEVNULL,
+	}
+
+
+def _exec(args, timeout):
+	"""Roda o comando (executavel resolvido por sys_exe) e devolve
+	(returncode, texto). Em caso de erro de saida (returncode != 0) com
+	texto em stdout E em stderr, junta os dois, para a mensagem real do
+	erro nao se perder. Levanta as excecoes do subprocess."""
+	args = list(args)
+	if args and isinstance(args[0], str):
+		args[0] = sys_exe(args[0])
+	p = subprocess.run(args, capture_output=True, timeout=timeout, **popen_kwargs())
+	if p.returncode != 0 and p.stdout and p.stderr:
+		raw = p.stdout + b"\r\n" + p.stderr
+	else:
 		raw = p.stdout or p.stderr
-		return True, decode_console_bytes(raw)
+	return p.returncode, decode_console_bytes(raw)
+
+
+def run(args, timeout=30):
+	"""Roda um comando. Devolve (ok, texto), onde ok significa so "o
+	processo rodou e terminou no prazo" - NAO "o comando teve sucesso":
+	varios comandos de diagnostico (ping, nslookup, arp) usam codigo de
+	saida diferente de zero para resultados normais, e o texto deles e
+	interpretado por quem chama. Para acoes que mudam o sistema, use
+	run_rc() e confira o codigo de saida."""
+	try:
+		_rc, txt = _exec(args, timeout)
+		return True, txt
 	except subprocess.TimeoutExpired:
 		log.debugWarning("Network Tools: command timed out after %ss: %s", timeout, _nome_comando(args))
 		# translators: erro ao expirar o tempo de um comando do sistema
@@ -989,12 +1121,7 @@ def run_rc(args, timeout=30):
 	Devolve (returncode_ou_None, texto_de_saida). returncode e None se o
 	comando nem chegou a rodar (timeout ou erro do proprio Python)."""
 	try:
-		p = subprocess.run(
-			args, capture_output=True, timeout=timeout,
-			creationflags=subprocess.CREATE_NO_WINDOW,
-		)
-		raw = p.stdout or p.stderr
-		return p.returncode, decode_console_bytes(raw)
+		return _exec(args, timeout)
 	except subprocess.TimeoutExpired:
 		log.debugWarning("Network Tools: command timed out after %ss: %s", timeout, _nome_comando(args))
 		return None, _("Tempo esgotado.")
@@ -1003,19 +1130,43 @@ def run_rc(args, timeout=30):
 		return None, str(e)
 
 
+# Chamado (sem argumentos) quando uma tarefa em segundo plano termina com
+# excecao. O plugin define isto para avisar o usuario por voz; fora do
+# NVDA (testes) fica None e so o log registra.
+worker_error_handler = None
+
+
 def run_bg(fn):
-	"""Dispara fn() em uma thread daemon separada. Substitui o padrao
-	repetido "threading.Thread(target=fn, daemon=True).start()" que
-	aparecia em quase todo handler de menu - agora e uma linha so, e
-	qualquer ajuste futuro no jeito de criar threads (nome, prioridade,
-	tratamento de excecao) muda num lugar so."""
-	threading.Thread(target=fn, daemon=True).start()
+	"""Dispara fn() em uma thread daemon separada. Uma excecao nao tratada
+	dentro de fn() deixaria o usuario do leitor de tela em silencio total
+	depois do "aguarde": aqui ela vai para o log do NVDA e o
+	worker_error_handler (se houver) avisa por voz."""
+	def _guard():
+		try:
+			fn()
+		except Exception:
+			log.error("Network Tools: background task failed", exc_info=True)
+			h = worker_error_handler
+			if h is not None:
+				try:
+					h()
+				except Exception:
+					log.debugWarning("Network Tools: worker_error_handler failed", exc_info=True)
+	threading.Thread(target=_guard, daemon=True).start()
 
 
 def run_async(args, cb, timeout=30):
 	def _w():
 		ok, out = run(args, timeout)
 		cb(ok, out)
+	run_bg(_w)
+
+
+def run_rc_async(args, cb, timeout=30):
+	"""Como run_async(), mas entrega cb(returncode, texto) - ver run_rc()."""
+	def _w():
+		rc, out = run_rc(args, timeout)
+		cb(rc, out)
 	run_bg(_w)
 
 

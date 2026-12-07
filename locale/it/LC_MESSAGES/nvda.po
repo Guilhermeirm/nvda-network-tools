@@ -1125,8 +1125,12 @@ msgid "Saída (tráfego saindo)"
 msgstr "Uscita (traffico in uscita)"
 
 #: networkToolsLib/dialogs.py:307
-msgid "Porta (se a regra for baseada em porta):"
-msgstr "Porta (se la regola è basata sulla porta):"
+msgid ""
+"Porta, lista ou intervalo (ex.: 80, 443 ou 5000-5010) - se a regra for "
+"baseada em porta:"
+msgstr ""
+"Porta, elenco o intervallo (es.: 80, 443 o 5000-5010) - se la regola è "
+"basata sulla porta:"
 
 #: networkToolsLib/dialogs.py:318
 msgid "Caminho completo do programa (se a regra for baseada em programa):"
@@ -1860,8 +1864,8 @@ msgstr ", jitter {j} ms, perdita {p}%"
 msgid "Conexões paralelas no preset &Grande do Teste de Velocidade:"
 msgstr "Connessioni parallele nel preset &Grande del Test di Velocità:"
 
-msgid "Consultas por servidor na Busca de Melhor D&NS (estabilidade):"
-msgstr "Query per server nella Ricerca del Miglior D&NS (stabilità):"
+msgid "Consultas por servidor na Busca de Melhor DNS (&estabilidade):"
+msgstr "Query per server nella Ricerca del Miglior DNS (stabi&lità):"
 
 msgid ""
 "Seu DNS atual ({ip} - {provedor}) já é o mais rápido e estável entre os {n} "
@@ -2019,8 +2023,8 @@ msgstr ""
 msgid "{ip} não respondeu a nenhuma das {n} consultas."
 msgstr "{ip} non ha risposto a nessuna delle {n} query."
 
-msgid "Consultas no &Teste de um Servidor DNS avulso:"
-msgstr "Query nel &Test di un Server DNS singolo:"
+msgid "&Consultas no Teste de um Servidor DNS avulso:"
+msgstr "&Query nel Test di un Server DNS singolo:"
 
 msgid "Tempo limite no Teste de um Servidor DNS a&vulso (segundos):"
 msgstr "Timeout nel Test di un Server DNS singolo (&secondi):"
@@ -2136,3 +2140,6 @@ msgstr "Rete: {rede}"
 
 msgid "Rede: {rede} (varrido: {bloco})"
 msgstr "Rete: {rede} (scansionato: {bloco})"
+
+msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
+msgstr "Si è verificato un errore imprevisto. Dettagli nel registro di NVDA."

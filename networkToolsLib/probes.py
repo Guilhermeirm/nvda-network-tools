@@ -25,7 +25,13 @@ from . import regexes as rx
 from . import sysutils as su
 
 INET_ICMP_ALVOS = ("1.1.1.1", "8.8.8.8", "9.9.9.9")
-INET_TCP_ALVOS = (("1.1.1.1", 443), ("8.8.8.8", 443))
+# TCP: 443 e 80 (redes que so liberam web "classica"), de operadores
+# diferentes, mais um alvo IPv6 (redes so IPv6/NAT64 nao alcancam os IPv4;
+# em redes sem IPv6 essa sonda falha na hora e nao atrasa o veredito).
+INET_TCP_ALVOS = (
+	("1.1.1.1", 443), ("8.8.8.8", 443), ("9.9.9.9", 443),
+	("1.1.1.1", 80), ("2606:4700:4700::1111", 443),
+)
 
 # Tempos limite (segundos) - o veredito de falha sai em, no maximo, o maior
 # deles. Uma consulta DNS perdida e repetida uma vez antes de ser dada
@@ -74,6 +80,13 @@ def run_probes(target, gateway, internet=True):
 	A espera pelo DNS e pelo roteador e completa; a da internet termina
 	assim que a PRIMEIRA sonda externa responde."""
 	res = {"gw_ok": None, "gw_ms": None, "dns": None, "inet_ok": None, "inet_ms": None}
+	# Valores iniciais quando a sonda EXISTE: se a thread nao terminar
+	# dentro do prazo, o resultado e "falhou", nunca None - None quer dizer
+	# "nao ha roteador/servidor para testar" e e outra situacao.
+	if gateway:
+		res["gw_ok"] = False
+	if target:
+		res["dns"] = {"ok": False, "rtt_ms": None, "rcode": None, "answers": 0, "reason": "timeout"}
 	essenciais = []  # roteador e DNS: o ciclo espera pelas duas
 	externas = []    # internet: o ciclo para de esperar na primeira que responder
 

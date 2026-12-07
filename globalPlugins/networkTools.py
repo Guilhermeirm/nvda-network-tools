@@ -426,6 +426,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._ifaces_cache = None
 		self._ifaces_ts = 0.0
 
+		# Excecao nao tratada numa tarefa em segundo plano: sem isto o
+		# usuario ficaria em silencio depois do "aguarde" (ver su.run_bg).
+		su.worker_error_handler = lambda: wx.CallAfter(
+			self._say, _("Ocorreu um erro inesperado. Detalhes no log do NVDA."))
+
 		NVDASettingsDialog.categoryClasses.append(NetworkToolsSettingsPanel)
 		self._prefetch_interfaces()
 		if config.conf["networkTools"]["monitorAutoStart"]:
@@ -872,6 +877,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		ou Firewall) - ver comentario de self._return_menu em __init__."""
 		self._return_menu()
 
+	def _back_say(self, txt):
+		"""Volta ao menu de origem E fala `txt`, sem que a troca de foco
+		corte a fala. Falar e abrir o menu em seguida cortava a mensagem
+		no meio (ver o comentario de _say); aqui a fala e agendada para
+		poucas centenas de ms DEPOIS do menu aparecer - o _back() abre o
+		menu de forma modal e so retorna quando ele fecha, por isso o
+		agendamento vem antes dele."""
+		wx.CallLater(400, ui.message, txt)
+		self._back()
+
 	def _say(self, txt):
 		# So fala a mensagem, sem reabrir o menu em seguida. Foi exatamente
 		# essa combinacao (falar + trocar o foco pro menu logo depois) que
@@ -900,15 +915,18 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		gui.mainFrame.postPopup()
 		self._back()
 
-	def _ask(self, title, label, default=""):
+	def _ask(self, title, label, default="", validate=None):
+		"""validate (opcional): ver dialogs._valida_campos - o dialogo so
+		fecha com OK se o valor passar, e o campo e "valor"."""
 		gui.mainFrame.prePopup()
-		with dlg.AskDialog(gui.mainFrame, title, label, default) as d:
+		with dlg.AskDialog(gui.mainFrame, title, label, default, validate=validate) as d:
 			ret = d.ShowModal()
 			val = d.value if ret == wx.ID_OK else None
 		gui.mainFrame.postPopup()
 		return val
 
-	def _ask_target_param(self, title, target_label, target_default, param_label, param2_label=None):
+	def _ask_target_param(self, title, target_label, target_default, param_label, param2_label=None,
+			validate=None):
 		"""Pede um alvo obrigatorio (com valor padrao pre-preenchido, como
 		os outros dialogos ja fazem) mais um ou dois parametros opcionais
 		(campos vazios de proposito). Devolve sempre uma tripla (alvo,
@@ -916,9 +934,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		validar como numero, porque cada chamador sabe qual e o proprio
 		padrao e os proprios limites razoaveis. param2_texto vem "" quando
 		param2_label nao foi pedido (o dialogo nem mostra esse campo nesse
-		caso). Devolve (None, None, None) se o usuario cancelar."""
+		caso). Devolve (None, None, None) se o usuario cancelar.
+
+		validate (opcional): ver dialogs._valida_campos; os campos sao
+		"alvo", "param" e "param2"."""
 		gui.mainFrame.prePopup()
-		with dlg.TargetParamDialog(gui.mainFrame, title, target_label, target_default, param_label, param2_label) as d:
+		with dlg.TargetParamDialog(gui.mainFrame, title, target_label, target_default, param_label, param2_label,
+				validate=validate) as d:
 			ret = d.ShowModal()
 			if ret == wx.ID_OK:
 				target, param, param2 = d.target, d.param, d.param2
@@ -945,8 +967,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		return n
 
 	def _no_admin(self):
-		ui.message(_("Requer NVDA rodando como Administrador."))
-		self._back()
+		self._back_say(_("Requer NVDA rodando como Administrador."))
 		return False
 
 	# --- Modulo A ---
@@ -1262,8 +1283,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		iface = self._resolve_iface() or net.active_iface()
 		if not iface:
-			ui.message(_("Interface não detectada."))
-			self._back()
+			self._back_say(_("Interface não detectada."))
 			return
 		secundario = segundo["ip"] if segundo else None
 		ui.message(_("Aplicando DNS, aguarde."))
@@ -1292,30 +1312,28 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		iface = self._resolve_iface() or net.active_iface()
 		if not iface:
-			ui.message(_("Interface não detectada."))
-			self._back()
+			self._back_say(_("Interface não detectada."))
 			return
 		gui.mainFrame.prePopup()
-		with dlg.CustomDNSDialog(gui.mainFrame, _("Aplicar DNS Personalizado")) as d:
+		def valida(v):
+			if not v["primario"]:
+				return _("Informe o DNS primário."), "primario"
+			for campo, chave in ((_("DNS primário"), "primario"), (_("DNS secundário"), "secundario")):
+				val = v[chave]
+				if not val:
+					continue
+				try:
+					ipaddress.IPv4Address(val)
+				except ValueError:
+					return _("IP inválido em {campo}: {valor}").format(campo=campo, valor=val), chave
+			return None
+		with dlg.CustomDNSDialog(gui.mainFrame, _("Aplicar DNS Personalizado"), validate=valida) as d:
 			ret = d.ShowModal()
 			primario, secundario = d.primario, d.secundario
 		gui.mainFrame.postPopup()
 		if ret != wx.ID_OK:
 			self._back()
 			return
-		if not primario:
-			ui.message(_("Informe o DNS primário."))
-			self._back()
-			return
-		for label, val in ((_("DNS primário"), primario), (_("DNS secundário"), secundario)):
-			if not val:
-				continue
-			try:
-				ipaddress.ip_address(val)
-			except ValueError:
-				ui.message(_("IP inválido em {campo}: {valor}").format(campo=label, valor=val))
-				self._back()
-				return
 
 		# translators: mensagem de progresso do teste previo (sem alterar o sistema) antes de aplicar um DNS personalizado
 		ui.message(_("Testando o servidor DNS {ip}, aguarde.").format(ip=primario))
@@ -1405,17 +1423,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if ok:
 			n = len(net.load_dns_list(caminho))
 			if n == 0:
-				ui.message(_(
+				txt = _(
 					"Lista salva vazia - a Busca de Melhor DNS não vai ter "
 					"nenhum servidor para testar até que você adicione algum aqui."
-				))
+				)
 			else:
-				ui.message(_(
+				txt = _(
 					"Lista salva - {n} servidor(es) DNS."
-				).format(n=n))
+				).format(n=n)
 		else:
-			ui.message(motivo or _("Não foi possível salvar a lista."))
-		self._back()
+			txt = motivo or _("Não foi possível salvar a lista.")
+		self._back_say(txt)
 
 	def _dns_test_one(self):
 		"""Testa UM UNICO servidor DNS avulso, digitado na hora - nao
@@ -1434,14 +1452,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		servidor especifico com mais rigor nao deixa a Busca de Melhor
 		DNS mais lenta (que multiplicaria esse custo por varios
 		finalistas de uma vez)."""
-		ip = self._ask(_("Testar um Servidor DNS"), _("Endereço IPv4 do servidor DNS:"))
+		def valida(v):
+			try:
+				ipaddress.IPv4Address(v["valor"])
+			except ValueError:
+				return _("Endereço IPv4 inválido: {ip}").format(ip=v["valor"]), "valor"
+			return None
+		ip = self._ask(_("Testar um Servidor DNS"), _("Endereço IPv4 do servidor DNS:"),
+			validate=lambda v: valida(v) if v["valor"] else None)
 		if not ip:
-			self._back()
-			return
-		try:
-			ipaddress.IPv4Address(ip)
-		except ValueError:
-			ui.message(_("Endereço IPv4 inválido: {ip}").format(ip=ip))
 			self._back()
 			return
 		amostras = config.conf["networkTools"]["dnsTestOneSamples"]
@@ -1653,6 +1672,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _ping(self):
 		padrao_count = config.conf["networkTools"]["pingDefaultCount"]
+		def valida(v):
+			t = v["alvo"] or "8.8.8.8"
+			if not self._host_seguro(t):
+				return _("Endereço ou host inválido: {host}").format(host=t), "alvo"
+			ptxt = (v["param2"] or "").strip()
+			if ptxt and self._parse_int_or_default(ptxt, default=None, min_v=1, max_v=65535) is None:
+				return _(
+					"Porta inválida - use um número entre 1 e 65535, ou "
+					"deixe o campo em branco para ping ICMP normal."
+				), "param2"
+			return None
 		host, count_txt, porta_txt = self._ask_target_param(
 			_("Ping"),
 			# translators: rotulo do campo de destino do ping
@@ -1661,15 +1691,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			_("Número de pacotes (deixe em branco para usar o padrão: {default}):").format(default=padrao_count),
 			# translators: rotulo do campo opcional de porta TCP - em branco usa ping ICMP normal; preenchido, testa alcance de uma porta especifica em vez de so o host
 			_("Porta TCP (opcional - deixe em branco para ping ICMP normal):"),
+			validate=valida,
 		)
 		if host is None:
 			self._back()
 			return
 		t = host or "8.8.8.8"
-		if not self._host_seguro(t):
-			ui.message(_("Endereço ou host inválido: {host}").format(host=t))
-			self._back()
-			return
 		# Teto alto o suficiente para nao atrapalhar pedidos legitimos
 		# (30, 64, 100...) - o ping.exe em si nao tem um limite baixo de
 		# verdade, o unico limite pratico e o tempo que voce quer esperar.
@@ -1679,13 +1706,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		porta = None
 		if porta_txt:
 			porta = self._parse_int_or_default(porta_txt, default=None, min_v=1, max_v=65535)
-			if porta is None:
-				ui.message(_(
-					"Porta inválida - use um número entre 1 e 65535, ou "
-					"deixe o campo em branco para ping ICMP normal."
-				))
-				self._back()
-				return
 
 		if porta:
 			# Ping "TCP" - mesma apresentacao de resultado do ICMP abaixo
@@ -1870,17 +1890,18 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _tracert(self):
 		padrao_hops = config.conf["networkTools"]["tracertDefaultHops"]
+		def valida(v):
+			if not self._host_seguro(v["alvo"]):
+				return _("Endereço ou host inválido: {host}").format(host=v["alvo"]), "alvo"
+			return None
 		host, hops_txt, proto_txt = self._ask_target_param(
 			_("Traceroute"),
 			_("Endereço de destino:"), "google.com",
 			_("Limite de saltos (deixe em branco para usar o padrão: {default}):").format(default=padrao_hops),
 			_("Protocolo - digite 4 para IPv4, 6 para IPv6, ou deixe em branco para automático:"),
+			validate=valida,
 		)
 		if host is None:
-			self._back()
-			return
-		if not self._host_seguro(host):
-			ui.message(_("Endereço ou host inválido: {host}").format(host=host))
 			self._back()
 			return
 		MAX_HOPS = self._parse_int_or_default(hops_txt, default=padrao_hops, min_v=1, max_v=64)
@@ -1899,7 +1920,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			proto_flag = "-4"
 		elif proto_txt_limpo == "6":
 			proto_flag = "-6"
-		comando = ["tracert", "-h", str(MAX_HOPS)]
+		comando = [su.sys_exe("tracert"), "-h", str(MAX_HOPS)]
 		if proto_flag:
 			comando.append(proto_flag)
 		comando += ["-d", host]
@@ -1919,7 +1940,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					comando,
 					stdout=subprocess.PIPE,
 					stderr=subprocess.STDOUT,
-					creationflags=subprocess.CREATE_NO_WINDOW,
+					**su.popen_kwargs()
 				)
 			except Exception:
 				wx.CallAfter(self._say, _("Erro no traceroute."))
@@ -2371,20 +2392,18 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _whois(self):
 		# translators: titulo do dialogo que pede o IP a consultar
-		ip = self._ask(_("Localizar IP"), _("IP para consultar:"))
+		# Valida o formato ANTES de mandar para o servico externo (senao
+		# qualquer texto digitado seria embutido na URL de consulta) e
+		# DENTRO do dialogo, para o usuario corrigir sem redigitar.
+		def valida(v):
+			try:
+				ipaddress.ip_address(v["valor"])
+			except ValueError:
+				return _("Endereço IP inválido: {ip}").format(ip=v["valor"]), "valor"
+			return None
+		ip = self._ask(_("Localizar IP"), _("IP para consultar:"),
+			validate=lambda v: valida(v) if v["valor"] else None)
 		if not ip:
-			self._back()
-			return
-		# Valida o formato antes de mandar para o servico externo: sem
-		# isso, qualquer texto digitado (ou colado por engano) seria
-		# embutido direto na URL de consulta. Nao e uma falha grave (e
-		# so uma requisicao HTTP GET, sem execucao de codigo), mas
-		# validar aqui evita erros confusos e deixa claro para o usuario
-		# porque a consulta nao foi feita.
-		try:
-			ipaddress.ip_address(ip)
-		except ValueError:
-			ui.message(_("Endereço IP inválido: {ip}").format(ip=ip))
 			self._back()
 			return
 		ui.message(_("Consultando {ip}, aguarde.").format(ip=ip))
@@ -2548,31 +2567,32 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		ip_atual = (cfg_atual or {}).get("ipv4") or ""
 		mask_atual = (cfg_atual or {}).get("mask") or ""
 		gw_atual = (cfg_atual or {}).get("gateway") or ""
+		# Valida os tres campos DENTRO do dialogo, antes de rodar um comando
+		# com privilegio de administrador: um erro de digitacao mantem o
+		# dialogo aberto, com o foco no campo errado, em vez de apagar tudo
+		# o que foi digitado. Nao evita nenhum ataque por si so (o netsh ja
+		# recebe cada valor como argumento separado, sem shell) - mas evita
+		# aplicar uma configuracao de rede claramente invalida. A mascara
+		# tem que ser contigua (255.255.255.0, nao 255.0.255.0).
+		def valida(v):
+			for chave, label in (("ip", _("IP")), ("mask", _("Máscara")), ("gateway", _("Gateway"))):
+				try:
+					ipaddress.IPv4Address(v[chave])
+				except ValueError:
+					return _("Valor inválido em {campo}: {valor}").format(campo=label, valor=v[chave]), chave
+			if net.ipv4_network(v["ip"], v["mask"]) is None:
+				return _("Valor inválido em {campo}: {valor}").format(campo=_("Máscara"), valor=v["mask"]), "mask"
+			return None
 		gui.mainFrame.prePopup()
-		with dlg.StaticIPDialog(gui.mainFrame, ip_atual, mask_atual, gw_atual) as d:
+		with dlg.StaticIPDialog(gui.mainFrame, ip_atual, mask_atual, gw_atual, validate=valida) as d:
 			ret = d.ShowModal()
 			ip, mask, gw = d.ip, d.mask, d.gateway
 		gui.mainFrame.postPopup()
 		if ret != wx.ID_OK:
 			self._back()
 			return
-		# Valida os tres campos antes de rodar um comando com privilegio
-		# de administrador. Nao evita nenhum ataque por si so (o netsh ja
-		# recebe cada valor como argumento separado, sem shell, entao nao
-		# ha risco de injecao de comando aqui) - mas evita aplicar uma
-		# configuracao de rede claramente invalida e mostra um erro
-		# imediato e claro em vez de deixar o netsh falhar de forma
-		# confusa.
-		for label, val in ((_("IP"), ip), (_("Máscara"), mask), (_("Gateway"), gw)):
-			try:
-				ipaddress.ip_address(val)
-			except ValueError:
-				ui.message(_("Valor inválido em {campo}: {valor}").format(campo=label, valor=val))
-				self._back()
-				return
 		if not iface:
-			ui.message(_("Interface não detectada."))
-			self._back()
+			self._back_say(_("Interface não detectada."))
 			return
 		# Mesma ideia do _dhcp(): se o adaptador ja esta parado exatamente
 		# neste IP/mascara/gateway em modo estatico, nao ha necessidade de
@@ -2580,18 +2600,19 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		d = net.get_ip_config(iface)
 		if (d and d.get("iface") == iface and d.get("dhcp") is False
 				and d.get("ipv4") == ip and d.get("mask") == mask and d.get("gateway") == gw):
-			ui.message(_("Este adaptador já está configurado com este IP estático."))
-			self._back()
+			self._back_say(_("Este adaptador já está configurado com este IP estático."))
 			return
 		ui.message(_("Aplicando {ip}, aguarde.").format(ip=ip))
-		def cb(ok, out):
-			if ok and ("Ok" in out or not out.strip()):
+		def cb(rc, out):
+			# Sucesso pelo CODIGO DE SAIDA do netsh, nao pelo texto (que vem
+			# traduzido: "Ok." / "Aceptar." / "Ok." ...).
+			if rc == 0:
 				wx.CallAfter(self._show, _("IP Estático OK"), su.fmt(
 					(_("Interface"), iface), (_("IP"), ip), (_("Máscara"), mask), (_("Gateway"), gw)
 				))
 			else:
 				wx.CallAfter(self._say, _("Erro: {detail}").format(detail=out.strip()[:150]))
-		su.run_async(["netsh","interface","ip","set","address",
+		su.run_rc_async(["netsh","interface","ip","set","address",
 			f"name={iface}","source=static",f"addr={ip}",f"mask={mask}",f"gateway={gw}"], cb, 15)
 
 	def _dhcp(self):
@@ -2600,8 +2621,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		iface = self._resolve_iface() or net.active_iface()
 		if not iface:
-			ui.message(_("Interface não detectada."))
-			self._back()
+			self._back_say(_("Interface não detectada."))
 			return
 		# Evita rodar o comando a toa quando o adaptador ja esta em DHCP -
 		# nao causa dano (o comando e idempotente), mas gera uma pequena
@@ -2609,13 +2629,18 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# OK") mesmo sem nenhuma mudanca real ter acontecido.
 		d = net.get_ip_config(iface)
 		if d and d.get("iface") == iface and d.get("dhcp") is True:
-			ui.message(_("Este adaptador já está em modo dinâmico (DHCP)."))
-			self._back()
+			self._back_say(_("Este adaptador já está em modo dinâmico (DHCP)."))
 			return
 		ui.message(_("Revertendo para DHCP, aguarde."))
 		def w():
-			su.run(["netsh","interface","ip","set","address",f"name={iface}","source=dhcp"], 15)
-			su.run(["netsh","interface","ip","set","dns",f"name={iface}","source=dhcp"], 15)
+			rc_ip, out_ip = su.run_rc(["netsh","interface","ip","set","address",f"name={iface}","source=dhcp"], 15)
+			rc_dns, out_dns = su.run_rc(["netsh","interface","ip","set","dns",f"name={iface}","source=dhcp"], 15)
+			if rc_ip != 0:
+				wx.CallAfter(self._say, _("Erro: {detail}").format(detail=out_ip.strip()[:150]))
+				return
+			if rc_dns != 0:
+				wx.CallAfter(self._say, _("Erro: {detail}").format(detail=out_dns.strip()[:150]))
+				return
 			wx.CallAfter(self._show, _("DHCP OK"), su.fmt((_("Interface"), iface), (_("Status"), _("IP dinâmico ativado"))))
 		su.run_bg(w)
 
@@ -2633,8 +2658,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		def worker():
 			lines = []
 			for cmd, lbl in steps:
-				ok, _out = su.run(cmd, 30)
-				status = _("OK") if ok else _("FALHA")
+				rc, _out = su.run_rc(cmd, 30)
+				status = _("OK") if rc == 0 else _("FALHA")
 				lines.append(f"{status}: {lbl}")
 			wx.CallAfter(self._show, title, "\n".join(lines))
 		su.run_bg(worker)
@@ -2899,8 +2924,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					self._mon_wake.set()
 			su.power.stop()
 			self._mon_on = False
-			ui.message(_("Monitor desativado."))
-			self._back()
+			self._back_say(_("Monitor desativado."))
 			return
 		self._monitor_start()
 		self._back()
@@ -3375,7 +3399,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			su.power.remove_listener(wake)
 
 		def watcher():
-			# Fica bloqueada em wait_for_network_change() (NotifyAddrChange,
+			# Fica esperando em wait_for_network_change() (NotifyAddrChange,
 			# ver sysutils.py) ate o Windows reportar uma mudanca de rede de
 			# verdade, e acorda o loop principal na hora atraves do Event -
 			# so existe pra isso, nao mexe em nenhum outro estado do monitor
@@ -3383,7 +3407,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			# sessao anterior do Monitor mexa na sessao atual (ver comentario
 			# em self._mon_generation, no __init__).
 			while not self._mon_stop and self._mon_generation == minha_geracao:
-				mudou = su.wait_for_network_change()
+				mudou = su.wait_for_network_change(
+					should_stop=lambda: self._mon_stop or self._mon_generation != minha_geracao)
 				if self._mon_stop or self._mon_generation != minha_geracao:
 					return
 				if mudou:
@@ -3549,7 +3574,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		return ret == wx.ID_YES
 
 	def _valida_porta(self, porta):
-		return porta.isdigit() and 1 <= int(porta) <= 65535
+		# isascii(): str.isdigit() aceita tambem "²" e outros digitos que o
+		# int() rejeita com ValueError.
+		return porta.isascii() and porta.isdigit() and 1 <= int(porta) <= 65535
 
 	def _host_seguro(self, host):
 		"""Recusa um endereco/host digitado pelo usuario que comece com
@@ -3607,17 +3634,27 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				(_("Saída ({n})").format(n=len(saida)),
 					_texto(saida, _("Nenhuma regra de saída ativa."))),
 			]
-			ui.message(_("Total: {n} regras ativas ({entrada} de entrada, {saida} de saída)").format(
-				n=len(entrada) + len(saida), entrada=len(entrada), saida=len(saida)))
-			wx.CallAfter(self._show_tabs, _("Regras de Firewall Ativas"), tabs)
+			# O total vai no titulo do dialogo (o NVDA le o titulo ao abrir):
+			# falar daqui, da thread de fundo, seria cortado pela troca de
+			# foco logo em seguida.
+			total = _("Total: {n} regras ativas ({entrada} de entrada, {saida} de saída)").format(
+				n=len(entrada) + len(saida), entrada=len(entrada), saida=len(saida))
+			wx.CallAfter(self._show_tabs, _("Regras de Firewall Ativas") + " - " + total, tabs)
 		su.run_bg(worker)
 
 	def _fw_create(self):
 		if not su.is_admin():
 			self._no_admin()
 			return
+		def valida(v):
+			if v["tipo"] == 1:
+				if not v["programa"]:
+					return _("Informe o caminho do programa."), "programa"
+			elif fw.normalizar_portas(v["porta"]) is None:
+				return _("Porta inválida: {porta}").format(porta=v["porta"]), "porta"
+			return None
 		gui.mainFrame.prePopup()
-		with dlg.FirewallRuleDialog(gui.mainFrame, _("Criar Regra de Firewall")) as d:
+		with dlg.FirewallRuleDialog(gui.mainFrame, _("Criar Regra de Firewall"), validate=valida) as d:
 			ret = d.ShowModal()
 			tipo, direcao_idx = d.tipo, d.direcao
 			porta, protocolo = d.porta, d.protocolo
@@ -3635,17 +3672,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		usa_programa = (tipo == 1)
 
 		if usa_programa:
-			if not programa:
-				ui.message(_("Informe o caminho do programa."))
-				self._back()
-				return
 			protocolo_final, porta_final = None, None
 		else:
-			if not self._valida_porta(porta):
-				ui.message(_("Porta inválida: {porta}").format(porta=porta))
-				self._back()
-				return
-			protocolo_final, porta_final = protocolo, porta
+			# Ja validada no dialogo; aqui so normaliza ("80, 443" -> "80,443").
+			protocolo_final, porta_final = protocolo, fw.normalizar_portas(porta)
 			programa = None
 
 		perfis_legiveis = []
@@ -3781,16 +3811,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		su.run_bg(worker)
 
 	def _fw_local_test(self):
+		def valida(v):
+			if not self._valida_porta(v["porta"]):
+				return _("Porta inválida: {porta}").format(porta=v["porta"]), "porta"
+			return None
 		gui.mainFrame.prePopup()
-		with dlg.FirewallPortDialog(gui.mainFrame, _("Testar Porta Localmente")) as d:
+		with dlg.FirewallPortDialog(gui.mainFrame, _("Testar Porta Localmente"), validate=valida) as d:
 			ret = d.ShowModal()
 			porta, protocolo = d.porta, d.protocolo
 		gui.mainFrame.postPopup()
 		if ret != wx.ID_OK:
-			self._back()
-			return
-		if not self._valida_porta(porta):
-			ui.message(_("Porta inválida: {porta}").format(porta=porta))
 			self._back()
 			return
 		ui.message(_("Testando a porta {porta}/{protocolo} localmente, aguarde.").format(porta=porta, protocolo=protocolo))
@@ -3902,6 +3932,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if self._mon_wake is not None:
 			self._mon_wake.set()
 		su.power.stop()
+		su.worker_error_handler = None
 		if NetworkToolsSettingsPanel in NVDASettingsDialog.categoryClasses:
 			NVDASettingsDialog.categoryClasses.remove(NetworkToolsSettingsPanel)
 		super().terminate()
