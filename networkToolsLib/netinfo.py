@@ -14,6 +14,7 @@ import csv
 import io
 import socket
 import struct
+import ipaddress
 import time
 import random
 import statistics
@@ -421,6 +422,50 @@ def local_ip():
 	except Exception:
 		log.debugWarning("Network Tools: could not determine the local IP", exc_info=True)
 		return None
+
+
+# Maior quantidade de enderecos que a varredura ATIVA (ping+ARP+portas) cobre
+# de uma vez: um /22 (1022 enderecos, cerca de meio minuto). Redes maiores
+# (/16 e semelhantes, com dezenas de milhares de enderecos) nao podem ser
+# varridas por inteiro sem levar dezenas de minutos - nesse caso varre-se o
+# bloco deste tamanho em que o computador esta, e os dispositivos que a tabela
+# ARP do sistema ja conhece em TODA a rede tambem entram no resultado.
+SCAN_MAX_PREFIXLEN = 22
+
+
+def ipv4_network(ip, mask):
+	"""Rede IPv4 (ipaddress.IPv4Network) de um IP e uma mascara no formato
+	pontilhado (255.255.0.0) ou de prefixo (/16, 16). Devolve None se
+	algum valor for invalido ou se a mascara nao for contigua."""
+	try:
+		mask = str(mask or "").strip().lstrip("/")
+		return ipaddress.IPv4Network(f"{ip}/{mask}", strict=False)
+	except (ValueError, TypeError):
+		return None
+
+
+def local_ipv4_network(lip):
+	"""Rede IPv4 REAL (IP + mascara configurados) do adaptador que tem o
+	endereco `lip`, lida da configuracao do Windows. Devolve None quando a
+	mascara nao pode ser lida (quem chama decide a reserva)."""
+	if not lip:
+		return None
+	try:
+		for cfg in all_ip_configs():
+			if cfg.get("ipv4") == lip and cfg.get("mask"):
+				return ipv4_network(lip, cfg["mask"])
+	except Exception:
+		log.debugWarning("Network Tools: could not read the subnet mask", exc_info=True)
+	return None
+
+
+def scan_block(netw, lip):
+	"""Bloco da rede que a varredura ativa cobre: a rede inteira quando ela
+	cabe em SCAN_MAX_PREFIXLEN, senao o bloco desse tamanho que contem o
+	IP local. Devolve (bloco, limitado)."""
+	if netw.prefixlen >= SCAN_MAX_PREFIXLEN:
+		return netw, False
+	return ipaddress.IPv4Network(f"{lip}/{SCAN_MAX_PREFIXLEN}", strict=False), True
 
 
 def active_iface():

@@ -441,13 +441,20 @@ def test_port_local(protocolo, porta, timeout=2):
 	  "escutando": True/False
 	  "processo": nome do processo responsavel (ou None)
 	  "pid": PID do processo (ou None)
-	  "regra_permite": True/False - existe regra de entrada ativa
-	             permitindo esta porta/protocolo
-	  "regra_nome": nome da regra encontrada (ou None)
-	  "regra_especifica": True se a regra encontrada foi feita para esta
-	             porta especificamente; False se foi uma regra generica
-	             de programa ("Any"/qualquer porta) que por acaso tambem
-	             cobre esta porta; None se nenhuma regra foi encontrada
+	  "regra_permite": True/False - existe regra de entrada ativa feita
+	             ESPECIFICAMENTE para esta porta/protocolo. Uma regra
+	             generica de programa (LocalPort "Any") NAO conta: ela
+	             libera qualquer porta para aquele programa e nao diz
+	             nada sobre esta porta - antes ela era mostrada como se
+	             fosse a regra da porta (ex.: "Microsoft Teams" aparecendo
+	             para a porta 2222 de uma VM).
+	  "regra_nome": nome da regra especifica encontrada (ou None). Nunca
+	             o nome de uma regra generica.
+	  "regra_especifica": True quando ha regra especifica; None caso
+	             contrario (mantido por compatibilidade).
+	  "so_regra_generica": True se NAO ha regra especifica mas existe
+	             pelo menos uma regra generica de programa ativa que
+	             cobre a porta (o nome dela de proposito nao e devolvido).
 	  "conexao_local_ok": True/False para TCP; None para UDP (nao testavel)
 	  "porta_comumente_bloqueada_pelo_provedor": True se a porta esta
 	             entre as que provedores costumam bloquear por padrao -
@@ -478,9 +485,10 @@ def test_port_local(protocolo, porta, timeout=2):
 		"escutando": escutando,
 		"processo": processo,
 		"pid": pid,
-		"regra_permite": regra is not None,
-		"regra_nome": regra.get("nome") if regra else None,
-		"regra_especifica": regra_especifica if regra else None,
+		"regra_permite": bool(regra and regra_especifica),
+		"regra_nome": regra.get("nome") if (regra and regra_especifica) else None,
+		"regra_especifica": True if (regra and regra_especifica) else None,
+		"so_regra_generica": bool(regra and not regra_especifica),
 		"conexao_local_ok": conexao_local_ok,
 		"porta_comumente_bloqueada_pelo_provedor": porta_int in PORTAS_COMUMENTE_BLOQUEADAS_PELO_PROVEDOR,
 	}

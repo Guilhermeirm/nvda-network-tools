@@ -1034,10 +1034,6 @@ msgstr "Regeltyp"
 msgid "Específica desta porta"
 msgstr "Spezifisch für diesen Port"
 
-#: globalPlugins/networkTools.py:1229
-msgid "Genérica de programa (libera qualquer porta)"
-msgstr "Generische Programmregel (öffnet jeden Port)"
-
 #: globalPlugins/networkTools.py:1233
 msgid "Conexão local de teste"
 msgstr "Lokale Testverbindung"
@@ -2067,13 +2063,14 @@ msgstr "unbekanntes Netzwerk"
 msgid "{rede} (atual)"
 msgstr "{rede} (aktuell)"
 
-#. translators: aviso falado quando o monitor de conexao falha varias vezes seguidas por erro interno
+#. translators: aviso falado quando o monitor de conexao falha varias vezes
+#. seguidas por erro interno
 msgid ""
 "Atenção: o monitor de conexão está com falhas repetidas e pode não estar "
 "funcionando corretamente."
 msgstr ""
-"Achtung: Der Verbindungsmonitor meldet wiederholt Fehler und "
-"funktioniert möglicherweise nicht richtig."
+"Achtung: Der Verbindungsmonitor meldet wiederholt Fehler und funktioniert "
+"möglicherweise nicht richtig."
 
 #. translators: {motivo} e a causa, ex.: o Wi-Fi esta desligado
 msgid "Atenção: conexão perdida - {motivo}."
@@ -2083,30 +2080,63 @@ msgstr "Achtung: Verbindung verloren - {motivo}."
 msgid "Aviso: sem conexão no momento - {motivo}."
 msgstr "Warnung: derzeit keine Verbindung - {motivo}."
 
-#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia
+#. em minuscula)
 msgid "o Wi-Fi está desligado ou desconectado"
 msgstr "WLAN ist ausgeschaltet oder getrennt"
 
-#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia
+#. em minuscula)
 msgid "o adaptador de rede está desconectado (verifique o cabo)"
 msgstr "der Netzwerkadapter ist getrennt (Kabel prüfen)"
 
-#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em
+#. minuscula)
 msgid "a rede local responde, mas não há acesso à internet"
 msgstr "das lokale Netzwerk antwortet, aber es gibt keinen Internetzugang"
 
-#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em
+#. minuscula)
 msgid "a internet responde, mas o servidor DNS não está resolvendo nomes"
 msgstr "das Internet antwortet, aber der DNS-Server löst keine Namen auf"
 
-#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia
+#. em minuscula)
 msgid "o adaptador de rede está desconectado"
 msgstr "der Netzwerkadapter ist getrennt"
 
-#. translators: o servidor DNS respondeu com um codigo de erro; {codigo} e SERVFAIL, REFUSED etc. (nao traduzir o codigo)
+#. translators: o servidor DNS respondeu com um codigo de erro; {codigo} e
+#. SERVFAIL, REFUSED etc. (nao traduzir o codigo)
 msgid "respondeu com erro {codigo}"
 msgstr "hat mit Fehler {codigo} geantwortet"
 
 #. translators: o servidor DNS respondeu sem erro, mas sem nenhum resultado
 msgid "respondeu, mas sem resultado"
 msgstr "hat geantwortet, aber ohne Ergebnis"
+
+msgid ""
+"A rede {rede} tem {n} endereços, grande demais para varrer inteira. Varrendo"
+" só {bloco}, onde você está; aparelhos já conhecidos da tabela ARP em toda a"
+" rede também entram."
+msgstr ""
+"Das Netzwerk {rede} hat {n} Adressen und ist zu groß, um vollständig "
+"durchsucht zu werden. Es wird nur {bloco} durchsucht, wo Sie sich befinden; "
+"auch Geräte, die die ARP-Tabelle im gesamten Netzwerk bereits kennt, werden "
+"aufgenommen."
+
+msgid ""
+"Existem apenas regras genéricas de programa, que liberam qualquer porta e "
+"não são exclusivas da porta {porta}. Nenhuma regra foi criada "
+"especificamente para ela."
+msgstr ""
+"Es gibt nur generische Programmregeln, die jeden Port erlauben und nicht "
+"speziell für Port {porta} gelten. Für ihn wurde keine eigene Regel erstellt."
+
+msgid "Rede {rede}, {n} endereços."
+msgstr "Netzwerk {rede}, {n} Adressen."
+
+msgid "Rede: {rede}"
+msgstr "Netzwerk: {rede}"
+
+msgid "Rede: {rede} (varrido: {bloco})"
+msgstr "Netzwerk: {rede} (durchsucht: {bloco})"

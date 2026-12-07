@@ -1015,10 +1015,6 @@ msgstr "规则类型"
 msgid "Específica desta porta"
 msgstr "专用于此端口"
 
-#: globalPlugins/networkTools.py:1229
-msgid "Genérica de programa (libera qualquer porta)"
-msgstr "程序通用规则(开放任意端口)"
-
 #: globalPlugins/networkTools.py:1233
 msgid "Conexão local de teste"
 msgstr "本地测试连接"
@@ -1979,12 +1975,12 @@ msgstr "未知网络"
 msgid "{rede} (atual)"
 msgstr "{rede}(当前)"
 
-#. translators: aviso falado quando o monitor de conexao falha varias vezes seguidas por erro interno
+#. translators: aviso falado quando o monitor de conexao falha varias vezes
+#. seguidas por erro interno
 msgid ""
 "Atenção: o monitor de conexão está com falhas repetidas e pode não estar "
 "funcionando corretamente."
-msgstr ""
-"注意：连接监视器反复出错，可能无法正常工作。"
+msgstr "注意：连接监视器反复出错，可能无法正常工作。"
 
 #. translators: {motivo} e a causa, ex.: o Wi-Fi esta desligado
 msgid "Atenção: conexão perdida - {motivo}."
@@ -1994,30 +1990,57 @@ msgstr "注意：连接已断开 - {motivo}。"
 msgid "Aviso: sem conexão no momento - {motivo}."
 msgstr "提示:当前没有连接 - {motivo}。"
 
-#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia
+#. em minuscula)
 msgid "o Wi-Fi está desligado ou desconectado"
 msgstr "Wi-Fi 已关闭或已断开"
 
-#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia
+#. em minuscula)
 msgid "o adaptador de rede está desconectado (verifique o cabo)"
 msgstr "网络适配器已断开（请检查网线）"
 
-#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em
+#. minuscula)
 msgid "a rede local responde, mas não há acesso à internet"
 msgstr "本地网络有响应，但无法访问互联网"
 
-#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em
+#. minuscula)
 msgid "a internet responde, mas o servidor DNS não está resolvendo nomes"
 msgstr "互联网有响应，但 DNS 服务器无法解析域名"
 
-#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia
+#. em minuscula)
 msgid "o adaptador de rede está desconectado"
 msgstr "网络适配器已断开"
 
-#. translators: o servidor DNS respondeu com um codigo de erro; {codigo} e SERVFAIL, REFUSED etc. (nao traduzir o codigo)
+#. translators: o servidor DNS respondeu com um codigo de erro; {codigo} e
+#. SERVFAIL, REFUSED etc. (nao traduzir o codigo)
 msgid "respondeu com erro {codigo}"
 msgstr "返回错误 {codigo}"
 
 #. translators: o servidor DNS respondeu sem erro, mas sem nenhum resultado
 msgid "respondeu, mas sem resultado"
 msgstr "已响应，但没有结果"
+
+msgid ""
+"A rede {rede} tem {n} endereços, grande demais para varrer inteira. Varrendo"
+" só {bloco}, onde você está; aparelhos já conhecidos da tabela ARP em toda a"
+" rede também entram."
+msgstr "网络 {rede} 有 {n} 个地址，太大，无法完整扫描。仅扫描您所在的 {bloco}；整个网络中 ARP 表已知的设备也会包含在内。"
+
+msgid ""
+"Existem apenas regras genéricas de programa, que liberam qualquer porta e "
+"não são exclusivas da porta {porta}. Nenhuma regra foi criada "
+"especificamente para ela."
+msgstr "只存在通用的程序规则，它们允许任何端口，并非专用于端口 {porta}。没有专门为该端口创建规则。"
+
+msgid "Rede {rede}, {n} endereços."
+msgstr "网络 {rede}，{n} 个地址。"
+
+msgid "Rede: {rede}"
+msgstr "网络：{rede}"
+
+msgid "Rede: {rede} (varrido: {bloco})"
+msgstr "网络：{rede}（已扫描：{bloco}）"

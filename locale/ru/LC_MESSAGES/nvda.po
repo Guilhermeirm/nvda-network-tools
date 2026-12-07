@@ -1032,10 +1032,6 @@ msgstr "Тип правила"
 msgid "Específica desta porta"
 msgstr "Специфично для этого порта"
 
-#: globalPlugins/networkTools.py:1229
-msgid "Genérica de programa (libera qualquer porta)"
-msgstr "Общее правило программы (открывает любой порт)"
-
 #: globalPlugins/networkTools.py:1233
 msgid "Conexão local de teste"
 msgstr "Локальное тестовое подключение"
@@ -2061,7 +2057,8 @@ msgstr "неизвестная сеть"
 msgid "{rede} (atual)"
 msgstr "{rede} (текущая)"
 
-#. translators: aviso falado quando o monitor de conexao falha varias vezes seguidas por erro interno
+#. translators: aviso falado quando o monitor de conexao falha varias vezes
+#. seguidas por erro interno
 msgid ""
 "Atenção: o monitor de conexão está com falhas repetidas e pode não estar "
 "funcionando corretamente."
@@ -2077,30 +2074,62 @@ msgstr "Внимание: соединение потеряно - {motivo}."
 msgid "Aviso: sem conexão no momento - {motivo}."
 msgstr "Предупреждение: в данный момент нет соединения - {motivo}."
 
-#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia
+#. em minuscula)
 msgid "o Wi-Fi está desligado ou desconectado"
 msgstr "Wi-Fi выключен или отключён"
 
-#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia
+#. em minuscula)
 msgid "o adaptador de rede está desconectado (verifique o cabo)"
 msgstr "сетевой адаптер отключён (проверьте кабель)"
 
-#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em
+#. minuscula)
 msgid "a rede local responde, mas não há acesso à internet"
 msgstr "локальная сеть отвечает, но нет доступа к интернету"
 
-#. translators: causa medida da queda, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa medida da queda, usada dentro de uma frase (inicia em
+#. minuscula)
 msgid "a internet responde, mas o servidor DNS não está resolvendo nomes"
 msgstr "интернет отвечает, но DNS-сервер не разрешает имена"
 
-#. translators: causa da queda de conexao, usada dentro de uma frase (inicia em minuscula)
+#. translators: causa da queda de conexao, usada dentro de uma frase (inicia
+#. em minuscula)
 msgid "o adaptador de rede está desconectado"
 msgstr "сетевой адаптер отключён"
 
-#. translators: o servidor DNS respondeu com um codigo de erro; {codigo} e SERVFAIL, REFUSED etc. (nao traduzir o codigo)
+#. translators: o servidor DNS respondeu com um codigo de erro; {codigo} e
+#. SERVFAIL, REFUSED etc. (nao traduzir o codigo)
 msgid "respondeu com erro {codigo}"
 msgstr "ответил с ошибкой {codigo}"
 
 #. translators: o servidor DNS respondeu sem erro, mas sem nenhum resultado
 msgid "respondeu, mas sem resultado"
 msgstr "ответил, но без результата"
+
+msgid ""
+"A rede {rede} tem {n} endereços, grande demais para varrer inteira. Varrendo"
+" só {bloco}, onde você está; aparelhos já conhecidos da tabela ARP em toda a"
+" rede também entram."
+msgstr ""
+"В сети {rede} {n} адресов — слишком много, чтобы просканировать её целиком. "
+"Сканируется только {bloco}, где вы находитесь; устройства, уже известные "
+"таблице ARP по всей сети, тоже включаются."
+
+msgid ""
+"Existem apenas regras genéricas de programa, que liberam qualquer porta e "
+"não são exclusivas da porta {porta}. Nenhuma regra foi criada "
+"especificamente para ela."
+msgstr ""
+"Есть только общие правила для программ, которые разрешают любой порт и не "
+"относятся именно к порту {porta}. Отдельного правила для него не создано."
+
+msgid "Rede {rede}, {n} endereços."
+msgstr "Сеть {rede}, адресов: {n}."
+
+msgid "Rede: {rede}"
+msgstr "Сеть: {rede}"
+
+msgid "Rede: {rede} (varrido: {bloco})"
+msgstr "Сеть: {rede} (просканировано: {bloco})"

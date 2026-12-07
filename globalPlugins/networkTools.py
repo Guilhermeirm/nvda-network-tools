@@ -32,6 +32,7 @@ if _ADDON_ROOT not in sys.path:
 	sys.path.insert(0, _ADDON_ROOT)
 
 import threading
+import concurrent.futures
 import subprocess
 import re
 import json
@@ -1962,11 +1963,32 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			lip = net.local_ip()
 			if not lip:
 				raise OSError("sem IP local")
-			p = lip.split(".")
-			netw = ipaddress.IPv4Network(f"{p[0]}.{p[1]}.{p[2]}.0/24", False)
+			ipaddress.IPv4Address(lip)
 		except Exception:
 			wx.CallAfter(self._say, _("Não foi possível detectar a rede local."))
 			return None, None
+		# A mascara vem ANTES de varrer: define quantos enderecos existem e
+		# quais devem ser testados. (Antes era sempre um /24, o que errava
+		# em redes /16, /23, /25 etc.)
+		netw = net.local_ipv4_network(lip)
+		if netw is None:
+			su.log.warning("Network Tools: subnet mask not available for %s, assuming /24", lip)
+			netw = ipaddress.IPv4Network(f"{lip}/24", strict=False)
+		alvo, limitado = net.scan_block(netw, lip)
+		self._scan_rede = (netw, alvo, limitado)
+		total = max(netw.num_addresses - 2, 0)
+		if limitado:
+			# translators: aviso falado antes da varredura quando a rede e grande demais para varrer inteira; {rede} e a rede com prefixo (ex.: 192.168.0.0/16), {n} a quantidade de enderecos, {bloco} o trecho que sera varrido
+			wx.CallAfter(ui.message, _(
+				"A rede {rede} tem {n} endereços, grande demais para varrer "
+				"inteira. Varrendo só {bloco}, onde você está; aparelhos já "
+				"conhecidos da tabela ARP em toda a rede também entram."
+			).format(rede=str(netw), n=total, bloco=str(alvo)))
+		else:
+			# translators: aviso falado antes da varredura; {rede} e a rede com prefixo (ex.: 192.168.1.0/24), {n} a quantidade de enderecos
+			wx.CallAfter(ui.message, _(
+				"Rede {rede}, {n} endereços."
+			).format(rede=str(netw), n=total))
 		found = []
 		# MACs capturados DIRETO da resposta do SendARP - ver o motivo
 		# abaixo, em _one(). Guardado separado de "arp" (a tabela do
@@ -1974,7 +1996,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# chamada devolveu, nao o que o Windows guardou depois.
 		arp_extra = {}
 		lock = threading.Lock()
-		sem  = threading.Semaphore(50)
 		def _portas_em_paralelo(ip, portas=(80, 443, 22, 445, 8080, 139, 5000), timeout=0.3):
 			"""Testa varias portas TCP AO MESMO TEMPO (nao uma atras da
 			outra) e devolve True assim que a primeira responder, ou
@@ -2004,56 +2025,63 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			for t in ts_portas: t.join(timeout=timeout + 0.2)
 			return resultado["ok"]
 		def _one(ip_obj):
-			with sem:
-				ip = str(ip_obj)
-				reachable = False
-				# 1) Ping (ICMP) primeiro - timeout LIMITADO explicitamente
-				# (400 ms via -w), o que importa muito numa varredura de
-				# /24: a grande maioria dos 254 enderecos NAO tem
-				# aparelho nenhum, entao o tempo total da varredura e
-				# dominado pelo caso NEGATIVO (sem resposta), nao pelo
-				# positivo.
-				ok, out = su.run(["ping", "-n", "1", "-w", "400", ip], timeout=2)
-				if ok and rx.RX_PING_TTL.search(out):
+			ip = str(ip_obj)
+			reachable = False
+			# 1) Ping (ICMP) primeiro - timeout LIMITADO explicitamente
+			# (400 ms via -w), o que importa muito numa varredura de
+			# /24: a grande maioria dos 254 enderecos NAO tem
+			# aparelho nenhum, entao o tempo total da varredura e
+			# dominado pelo caso NEGATIVO (sem resposta), nao pelo
+			# positivo.
+			ok, out = su.run(["ping", "-n", "1", "-w", "400", ip], timeout=2)
+			if ok and rx.RX_PING_TTL.search(out):
+				reachable = True
+			if not reachable:
+				# 2) ARP ativo nativo (SendARP) - reserva pros que nao
+				# responderam ping (aparelhos que bloqueiam ICMP mas
+				# ainda assim estao conectados). timeout=1.0 (mais
+				# generoso que o ping) porque alguns aparelhos - IoT
+				# em modo economia de energia, por exemplo - demoram
+				# mais pra "acordar" a placa de rede e responder; um
+				# limite curto demais aqui cortava respostas
+				# legitimas cedo demais (encontrado ao vivo no
+				# hardware do usuario). su.send_arp ja tem o proprio
+				# timeout embutido (a API do Windows nao oferece
+				# essa opcao nativamente).
+				#
+				# IMPORTANTE: guarda o MAC que o PROPRIO SendARP
+				# devolveu (arp_extra), em vez de confiar so na
+				# releitura da tabela ARP do sistema no final - a
+				# chamada ja devolve o MAC de brinde quando encontra
+				# o aparelho, entao usar isso direto e estritamente
+				# melhor que jogar fora e torcer pra ele reaparecer
+				# numa releitura depois (custo zero: nao e uma
+				# chamada extra, so aproveita o que ja veio).
+				mac_arp = su.send_arp(ip, timeout=1.0)
+				if mac_arp is not None:
 					reachable = True
-				if not reachable:
-					# 2) ARP ativo nativo (SendARP) - reserva pros que nao
-					# responderam ping (aparelhos que bloqueiam ICMP mas
-					# ainda assim estao conectados). timeout=1.0 (mais
-					# generoso que o ping) porque alguns aparelhos - IoT
-					# em modo economia de energia, por exemplo - demoram
-					# mais pra "acordar" a placa de rede e responder; um
-					# limite curto demais aqui cortava respostas
-					# legitimas cedo demais (encontrado ao vivo no
-					# hardware do usuario). su.send_arp ja tem o proprio
-					# timeout embutido (a API do Windows nao oferece
-					# essa opcao nativamente).
-					#
-					# IMPORTANTE: guarda o MAC que o PROPRIO SendARP
-					# devolveu (arp_extra), em vez de confiar so na
-					# releitura da tabela ARP do sistema no final - a
-					# chamada ja devolve o MAC de brinde quando encontra
-					# o aparelho, entao usar isso direto e estritamente
-					# melhor que jogar fora e torcer pra ele reaparecer
-					# numa releitura depois (custo zero: nao e uma
-					# chamada extra, so aproveita o que ja veio).
-					mac_arp = su.send_arp(ip, timeout=1.0)
-					if mac_arp is not None:
-						reachable = True
-						with lock:
-							arp_extra[ip] = mac_arp
-				if not reachable:
-					# 3) Ultima reserva: alguns aparelhos bloqueiam ICMP
-					# mas tem servicos abertos - tenta portas comuns, TODAS
-					# em paralelo (ver _portas_em_paralelo acima).
-					if _portas_em_paralelo(ip):
-						reachable = True
-				if reachable:
 					with lock:
-						found.append(ip)
-		ts = [threading.Thread(target=_one, args=(h,), daemon=True) for h in netw.hosts()]
-		for t in ts: t.start()
-		for t in ts: t.join()
+						arp_extra[ip] = mac_arp
+			if not reachable:
+				# 3) Ultima reserva: alguns aparelhos bloqueiam ICMP
+				# mas tem servicos abertos - tenta portas comuns, TODAS
+				# em paralelo (ver _portas_em_paralelo acima).
+				if _portas_em_paralelo(ip):
+					reachable = True
+			if reachable:
+				with lock:
+					found.append(ip)
+		# Conjunto LIMITADO de tarefas (50 ao mesmo tempo) em vez de uma
+		# thread por endereco: numa rede grande isso seriam milhares de
+		# threads criadas de uma vez.
+		def _seguro(ip_obj):
+			# Um erro inesperado num endereco nao pode abortar a varredura.
+			try:
+				_one(ip_obj)
+			except Exception:
+				su.log.debugWarning("Network Tools: scan of %s failed", ip_obj, exc_info=True)
+		with concurrent.futures.ThreadPoolExecutor(max_workers=50) as pool:
+			list(pool.map(_seguro, alvo.hosts()))
 
 		# Verificacao cruzada: le a tabela ARP do SISTEMA (nao a nossa,
 		# a do Windows) depois que a varredura inteira termina. Ela
@@ -2076,9 +2104,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		for ip_extra, mac_extra in arp_extra.items():
 			arp.setdefault(ip_extra, mac_extra)
 		found_set = set(found)
-		for ip_obj in netw.hosts():
-			ip = str(ip_obj)
-			if ip in found_set or ip not in arp:
+		for ip in list(arp):
+			# Qualquer aparelho da rede (nao so do trecho varrido) que a
+			# tabela ARP do sistema ja conhece.
+			try:
+				ip_obj = ipaddress.IPv4Address(ip)
+			except ValueError:
+				continue
+			if (ip_obj not in netw or ip_obj in (netw.network_address, netw.broadcast_address)
+					or ip in found_set):
 				continue
 			found.append(ip)
 			found_set.add(ip)
@@ -2222,8 +2256,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 						lines.append(f"{ip}  ({mac})")
 				else:
 					lines.append(ip)
+			cab = _("Total: {n}").format(n=len(found))
+			rede_info = getattr(self, "_scan_rede", None)
+			if rede_info and rede_info[2]:
+				cab += "\n" + _("Rede: {rede} (varrido: {bloco})").format(
+					rede=str(rede_info[0]), bloco=str(rede_info[1]))
+			elif rede_info:
+				cab += "\n" + _("Rede: {rede}").format(rede=str(rede_info[0]))
 			wx.CallAfter(self._show, _("Dispositivos na Rede"),
-				_("Total: {n}").format(n=len(found)) + "\n\n" + "\n".join(lines))
+				cab + "\n\n" + "\n".join(lines))
 		su.run_bg(worker)
 
 	def _whois(self):
@@ -3665,11 +3706,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			))
 			if r["regra_permite"]:
 				linhas.append((_("Nome da regra"), r["regra_nome"]))
-				linhas.append((
-					_("Tipo de regra"),
-					_("Específica desta porta") if r["regra_especifica"]
-					else _("Genérica de programa (libera qualquer porta)"),
-				))
+				linhas.append((_("Tipo de regra"), _("Específica desta porta")))
+			elif r["so_regra_generica"]:
+				# translators: aviso quando a porta testada so e coberta por regras genericas de programa (LocalPort "Any"), sem regra feita para ela; de proposito nao cita o nome de nenhum programa
+				linhas.append((_("Aviso"), _(
+					"Existem apenas regras genéricas de programa, que liberam "
+					"qualquer porta e não são exclusivas da porta {porta}. "
+					"Nenhuma regra foi criada especificamente para ela."
+				).format(porta=porta)))
 			if r["conexao_local_ok"] is not None:
 				linhas.append((
 					_("Conexão local de teste"),
