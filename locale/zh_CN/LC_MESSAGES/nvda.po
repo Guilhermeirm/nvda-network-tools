@@ -94,10 +94,6 @@ msgstr "打开 Network Tools 菜单"
 msgid "Firewall"
 msgstr "防火墙"
 
-#: globalPlugins/networkTools.py:266
-msgid "Requer NVDA rodando como Administrador."
-msgstr "需要以管理员身份运行 NVDA。"
-
 #: globalPlugins/networkTools.py:273
 msgid "Consultando IP, aguarde."
 msgstr "正在查询 IP,请稍候。"
@@ -2239,3 +2235,17 @@ msgstr "已连接"
 
 msgid "desconectado"
 msgstr "已断开"
+
+msgid ""
+"Esta ação precisa de Administrador. O Windows vai pedir permissão: confirme "
+"na janela que abrir."
+msgstr "此操作需要管理员权限。Windows 将请求权限：请在打开的窗口中确认。"
+
+msgid "Não foi possível pedir Administrador ao Windows (erro {n})."
+msgstr "无法向 Windows 请求管理员权限（错误 {n}）。"
+
+msgid "O comando elevado não devolveu resultado."
+msgstr "提升权限的命令没有返回结果。"
+
+msgid "Pedido de Administrador cancelado."
+msgstr "管理员权限请求已取消。"

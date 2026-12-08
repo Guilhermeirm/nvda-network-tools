@@ -43,7 +43,7 @@ except Exception:
 		return texto
 
 from . import regexes as rx
-from .sysutils import run, run_rc, format_speed, icmp_ping, icmp_available, arp_table_native, log
+from .sysutils import run, run_rc, run_rc_multi, format_speed, icmp_ping, icmp_available, arp_table_native, log
 
 def speedtest_sizes():
 	"""Presets de tamanho do Teste de Velocidade - fonte UNICA de
@@ -1683,12 +1683,18 @@ def apply_dns(iface, primario, secundario=None):
 	saida_secundario_ou_None). Os dois ultimos valores vem como None
 	quando `secundario` nao for informado, ou quando o primario falhar
 	(nao faz sentido tentar o secundario se o primario nem foi aplicado)."""
-	rc, out = run_rc(["netsh", "interface", "ip", "set", "dns",
-		f"name={iface}", "source=static", f"addr={primario}", "register=primary"], timeout=15)
-	if rc != 0 or not secundario:
+	cmds = [["netsh", "interface", "ip", "set", "dns",
+		f"name={iface}", "source=static", f"addr={primario}", "register=primary"]]
+	if secundario:
+		cmds.append(["netsh", "interface", "ip", "add", "dns",
+			f"name={iface}", f"addr={secundario}", "index=2"])
+	# Os dois comandos juntos (um so pedido de permissao quando o NVDA nao
+	# esta elevado); o secundario so roda se o primario deu certo.
+	res = run_rc_multi(cmds, timeout=15, admin=True, stop_on_error=True)
+	rc, out = res[0]
+	if rc != 0 or not secundario or len(res) < 2:
 		return rc, out, None, None
-	rc2, out2 = run_rc(["netsh", "interface", "ip", "add", "dns",
-		f"name={iface}", f"addr={secundario}", "index=2"], timeout=15)
+	rc2, out2 = res[1]
 	return rc, out, rc2, out2
 
 
@@ -1707,7 +1713,7 @@ def enable_doh(ip, template):
 	suporte nativo a DoH", nao como um erro de configuracao do usuario.
 	Devolve (returncode, saida_do_comando)."""
 	return run_rc(["netsh", "dns", "add", "encryption",
-		f"server={ip}", f"dohtemplate={template}", "autoupgrade=yes", "udpfallback=no"], timeout=15)
+		f"server={ip}", f"dohtemplate={template}", "autoupgrade=yes", "udpfallback=no"], timeout=15, admin=True)
 
 
 # Endpoints publicos e gratuitos do Cloudflare que alimentam o speedtest

@@ -329,7 +329,7 @@ def add_custom_rule(nome, direcao, acao, protocolo=None, porta=None,
 		args.append(f"profile={','.join(perfis)}")
 	if descricao:
 		args.append(f"description={descricao}")
-	rc, out = run_rc(args, timeout=15)
+	rc, out = run_rc(args, timeout=15, admin=True)
 	return rc, out, nome
 
 
@@ -346,7 +346,7 @@ def delete_rule(nome, direcao=None):
 	args = ["netsh", "advfirewall", "firewall", "delete", "rule", f"name={nome}"]
 	if direcao:
 		args.append(f"dir={direcao}")
-	return run_rc(args, timeout=15)
+	return run_rc(args, timeout=15, admin=True)
 
 
 def set_rule_enabled(nome, direcao, ativar):
@@ -358,7 +358,7 @@ def set_rule_enabled(nome, direcao, ativar):
 		"netsh", "advfirewall", "firewall", "set", "rule",
 		f"name={nome}", f"dir={direcao}", "new",
 		"enable=" + ("yes" if ativar else "no"),
-	], timeout=15)
+	], timeout=15, admin=True)
 
 
 # ---------------------------------------------------------------------------

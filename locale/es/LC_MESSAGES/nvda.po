@@ -94,10 +94,6 @@ msgstr "Abre el menú de Network Tools"
 msgid "Firewall"
 msgstr "Firewall"
 
-#: globalPlugins/networkTools.py:266
-msgid "Requer NVDA rodando como Administrador."
-msgstr "Requiere que NVDA se ejecute como Administrador."
-
 #: globalPlugins/networkTools.py:273
 msgid "Consultando IP, aguarde."
 msgstr "Consultando IP, espere."
@@ -2348,3 +2344,19 @@ msgstr "conectado"
 
 msgid "desconectado"
 msgstr "desconectado"
+
+msgid ""
+"Esta ação precisa de Administrador. O Windows vai pedir permissão: confirme "
+"na janela que abrir."
+msgstr ""
+"Esta acción necesita Administrador. Windows pedirá permiso: confirme en la "
+"ventana que se abra."
+
+msgid "Não foi possível pedir Administrador ao Windows (erro {n})."
+msgstr "No se pudo solicitar Administrador a Windows (error {n})."
+
+msgid "O comando elevado não devolveu resultado."
+msgstr "El comando elevado no devolvió ningún resultado."
+
+msgid "Pedido de Administrador cancelado."
+msgstr "Solicitud de Administrador cancelada."

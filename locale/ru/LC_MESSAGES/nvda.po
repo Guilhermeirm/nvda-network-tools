@@ -94,10 +94,6 @@ msgstr "Открывает меню Network Tools"
 msgid "Firewall"
 msgstr "Брандмауэр"
 
-#: globalPlugins/networkTools.py:266
-msgid "Requer NVDA rodando como Administrador."
-msgstr "Требуется запуск NVDA от имени администратора."
-
 #: globalPlugins/networkTools.py:273
 msgid "Consultando IP, aguarde."
 msgstr "Проверка IP, подождите."
@@ -2342,3 +2338,19 @@ msgstr "подключён"
 
 msgid "desconectado"
 msgstr "отключён"
+
+msgid ""
+"Esta ação precisa de Administrador. O Windows vai pedir permissão: confirme "
+"na janela que abrir."
+msgstr ""
+"Для этого действия нужны права администратора. Windows запросит разрешение: "
+"подтвердите в открывшемся окне."
+
+msgid "Não foi possível pedir Administrador ao Windows (erro {n})."
+msgstr "Не удалось запросить у Windows права администратора (ошибка {n})."
+
+msgid "O comando elevado não devolveu resultado."
+msgstr "Команда с повышенными правами не вернула результат."
+
+msgid "Pedido de Administrador cancelado."
+msgstr "Запрос прав администратора отменён."

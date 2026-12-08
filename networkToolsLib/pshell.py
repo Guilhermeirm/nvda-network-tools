@@ -18,7 +18,7 @@ import subprocess
 import threading
 import time
 
-from .sysutils import log, sys_exe, popen_kwargs
+from .sysutils import log, sys_exe, popen_kwargs, run_rc
 
 # Cache do resultado de powershell_available(). Um "sim" vale pela sessao
 # inteira do NVDA (o teste custa os mesmos poucos segundos de inicializacao
@@ -177,18 +177,14 @@ def ipv6_bindings():
 
 def set_ipv6_enabled(nome, ativar):
 	"""Liga (ativar=True) ou desliga o IPv6 no adaptador `nome`. Exige
-	Administrador. Devolve (ok, saida): saida e o texto de erro do
-	PowerShell quando falha."""
+	Administrador: com o NVDA sem elevacao, roda elevado (pedido de
+	permissao do Windows - ver sysutils.run_rc). Devolve (ok, saida): saida
+	e o texto de erro do PowerShell quando falha."""
 	if not powershell_available():
 		return False, ""
 	cmd = "%s-NetAdapterBinding -Name '%s' -ComponentID ms_tcpip6 -ErrorAction Stop" % (
 		"Enable" if ativar else "Disable", _ps_escape(nome))
-	try:
-		r = subprocess.run(
-			_powershell_args(_UTF8_PREFIX + cmd),
-			capture_output=True, timeout=40, **popen_kwargs())
-	except Exception:
-		log.debugWarning("Network Tools: could not change the IPv6 binding", exc_info=True)
-		return False, ""
-	saida = (r.stdout + r.stderr).decode("utf-8-sig", errors="replace").strip()
-	return r.returncode == 0, saida
+	rc, saida = run_rc(
+		["powershell", "-NoProfile", "-NonInteractive", "-Command", _UTF8_PREFIX + cmd],
+		timeout=40, admin=True)
+	return rc == 0, (saida or "").strip()

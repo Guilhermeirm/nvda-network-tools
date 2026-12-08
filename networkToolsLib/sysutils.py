@@ -1110,7 +1110,186 @@ def run(args, timeout=30):
 		return False, str(e)
 
 
-def run_rc(args, timeout=30):
+# ---------------------------------------------------------------------------
+# Elevacao sob demanda (UAC)
+# ---------------------------------------------------------------------------
+# Em vez de exigir o NVDA inteiro rodando como Administrador, os comandos que
+# mudam o sistema (run_rc(..., admin=True)) sao executados elevados so quando
+# o NVDA NAO esta elevado: o Windows mostra o pedido de permissao (UAC) e o
+# usuario confirma. Ja elevado, nada muda - o comando roda direto, como antes.
+#
+# Seguranca: o comando segue DENTRO da linha de comando do processo elevado
+# (-EncodedCommand), nunca num arquivo temporario que outro processo pudesse
+# trocar antes da execucao. Cada argumento entra como literal entre aspas
+# simples. O unico arquivo temporario e o de SAIDA (resultado devolvido ao
+# NVDA): nome aleatorio, aberto com CreateNew (falha se alguem o criou antes).
+
+# Chamado (sem argumentos, de uma thread de fundo) logo antes do pedido de
+# permissao. O plugin define isto para avisar o usuario por voz; fora do
+# NVDA (testes) fica None.
+elevation_notice = None
+
+_ERROR_CANCELLED = 1223
+_SEE_MASK_NOCLOSEPROCESS = 0x00000040
+_SEE_MASK_NOASYNC = 0x00000100
+_COINIT_APARTMENTTHREADED = 0x2
+_SW_HIDE = 0
+_WAIT_OBJECT_0 = 0
+
+
+class _SHELLEXECUTEINFOW(ctypes.Structure):
+	_fields_ = [
+		("cbSize", ctypes.wintypes.DWORD),
+		("fMask", ctypes.c_ulong),
+		("hwnd", ctypes.wintypes.HWND),
+		("lpVerb", ctypes.wintypes.LPCWSTR),
+		("lpFile", ctypes.wintypes.LPCWSTR),
+		("lpParameters", ctypes.wintypes.LPCWSTR),
+		("lpDirectory", ctypes.wintypes.LPCWSTR),
+		("nShow", ctypes.c_int),
+		("hInstApp", ctypes.wintypes.HINSTANCE),
+		("lpIDList", ctypes.c_void_p),
+		("lpClass", ctypes.wintypes.LPCWSTR),
+		("hkeyClass", ctypes.wintypes.HKEY),
+		("dwHotKey", ctypes.wintypes.DWORD),
+		("hIcon", ctypes.wintypes.HANDLE),
+		("hProcess", ctypes.wintypes.HANDLE),
+	]
+
+
+def _ps_literal(valor):
+	"""Texto como literal entre aspas simples do PowerShell. Alem da aspa
+	simples comum, o PowerShell trata as aspas tipograficas (U+2018, U+2019,
+	U+201A, U+201B) como aspas simples tambem - todas sao dobradas."""
+	v = str(valor)
+	for ch in "'\u2018\u2019\u201a\u201b":
+		v = v.replace(ch, ch * 2)
+	return "'" + v + "'"
+
+
+def _script_elevado(comandos, parar_no_erro, caminho_saida):
+	"""Script do PowerShell que roda cada comando (lista de argumentos, o
+	primeiro e o executavel), junta (codigo de saida, texto) de cada um e
+	grava tudo, em JSON, em caminho_saida."""
+	linhas = ["$r = New-Object System.Collections.ArrayList", "do {"]
+	for args in comandos:
+		a = list(args)
+		if a and isinstance(a[0], str):
+			a[0] = sys_exe(a[0])
+		linhas.append("$o = (& " + " ".join(_ps_literal(x) for x in a) + " | Out-String); $c = $LASTEXITCODE")
+		linhas.append("[void]$r.Add(@{rc=$c; out=$o})")
+		if parar_no_erro:
+			linhas.append("if ($c -ne 0) { break }")
+	linhas.append("} while ($false)")
+	linhas.append("$j = ConvertTo-Json -InputObject @($r) -Compress -Depth 3")
+	linhas.append("$fs = [System.IO.File]::Open(%s, 'CreateNew', 'Write', 'None')" % _ps_literal(caminho_saida))
+	linhas.append("$b = [System.Text.Encoding]::UTF8.GetBytes($j); $fs.Write($b, 0, $b.Length); $fs.Close()")
+	return "\n".join(linhas)
+
+
+def _run_elevated(comandos, timeout, parar_no_erro=False):
+	"""Roda os comandos num unico processo PowerShell ELEVADO (um so pedido
+	de permissao para todos). Devolve a lista de (returncode, texto), um por
+	comando executado (menos que o total se parar_no_erro interrompeu). Se
+	nao deu para obter o resultado (pedido recusado, timeout, falha), devolve
+	[(None, mensagem)]."""
+	import base64
+	import json
+	import tempfile
+	import uuid
+	saida = os.path.join(tempfile.gettempdir(), "nt_" + uuid.uuid4().hex + ".json")
+	try:
+		script = _script_elevado(comandos, parar_no_erro, saida)
+		params = "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand " + \
+			base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+		k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+		sh32 = ctypes.WinDLL("shell32", use_last_error=True)
+		sh32.ShellExecuteExW.argtypes = [ctypes.POINTER(_SHELLEXECUTEINFOW)]
+		sh32.ShellExecuteExW.restype = ctypes.wintypes.BOOL
+		k32.WaitForSingleObject.argtypes = [ctypes.wintypes.HANDLE, ctypes.wintypes.DWORD]
+		k32.WaitForSingleObject.restype = ctypes.wintypes.DWORD
+		k32.CloseHandle.argtypes = [ctypes.wintypes.HANDLE]
+		k32.CloseHandle.restype = ctypes.wintypes.BOOL
+		info = _SHELLEXECUTEINFOW()
+		info.cbSize = ctypes.sizeof(_SHELLEXECUTEINFOW)
+		# NOASYNC: o ShellExecuteEx termina o trabalho nesta thread de fundo
+		# (sem laco de mensagens) em vez de delegar para outra thread.
+		info.fMask = _SEE_MASK_NOCLOSEPROCESS | _SEE_MASK_NOASYNC
+		info.lpVerb = "runas"
+		info.lpFile = sys_exe("powershell")
+		info.lpParameters = params
+		info.nShow = _SW_HIDE
+		if elevation_notice:
+			try:
+				elevation_notice()
+			except Exception:
+				log.debugWarning("Network Tools: elevation notice failed", exc_info=True)
+		# O ShellExecuteEx pede COM inicializado na thread que chama.
+		ole32 = ctypes.WinDLL("ole32")
+		ole32.CoInitializeEx.argtypes = [ctypes.c_void_p, ctypes.wintypes.DWORD]
+		ole32.CoInitializeEx.restype = ctypes.c_long
+		com_ok = ole32.CoInitializeEx(None, _COINIT_APARTMENTTHREADED) in (0, 1)
+		try:
+			iniciou = sh32.ShellExecuteExW(ctypes.byref(info))
+			erro = ctypes.get_last_error()
+		finally:
+			if com_ok:
+				ole32.CoUninitialize()
+		if not iniciou:
+			if erro == _ERROR_CANCELLED:
+				# translators: o usuario recusou (ou nao respondeu a) o pedido de permissao de Administrador do Windows
+				return [(None, _("Pedido de Administrador cancelado."))]
+			log.debugWarning("Network Tools: ShellExecuteEx runas failed with error %s", erro)
+			# translators: falha ao pedir permissao de Administrador ao Windows; {n} e o codigo do erro
+			return [(None, _("Não foi possível pedir Administrador ao Windows (erro {n}).").format(n=erro))]
+		h = info.hProcess
+		try:
+			if k32.WaitForSingleObject(h, int(timeout * 1000) + 20000) != _WAIT_OBJECT_0:
+				return [(None, _("Tempo esgotado."))]
+		finally:
+			if h:
+				k32.CloseHandle(h)
+		try:
+			with open(saida, "r", encoding="utf-8-sig") as f:
+				dados = json.load(f)
+		except (OSError, ValueError):
+			dados = []
+		resultados = []
+		for d in dados if isinstance(dados, list) else []:
+			rc = d.get("rc") if isinstance(d, dict) else None
+			txt = (d.get("out") or "").strip() if isinstance(d, dict) else ""
+			resultados.append((rc if isinstance(rc, int) else None, txt))
+		if not resultados:
+			# translators: o processo elevado terminou sem devolver o resultado dos comandos
+			return [(None, _("O comando elevado não devolveu resultado."))]
+		return resultados
+	except Exception as e:
+		log.debugWarning("Network Tools: elevated run failed", exc_info=True)
+		return [(None, str(e))]
+	finally:
+		try:
+			os.remove(saida)
+		except OSError:
+			pass
+
+
+def run_rc_multi(comandos, timeout=30, admin=False, stop_on_error=False):
+	"""Roda varios comandos em sequencia e devolve a lista de (rc, texto).
+	Com admin=True e o NVDA sem elevacao, todos rodam num UNICO processo
+	elevado (um so pedido de permissao). stop_on_error interrompe no
+	primeiro comando com codigo de saida diferente de zero."""
+	if admin and not is_admin():
+		return _run_elevated(comandos, timeout, stop_on_error)
+	resultados = []
+	for args in comandos:
+		rc, txt = run_rc(args, timeout)
+		resultados.append((rc, txt))
+		if stop_on_error and rc != 0:
+			break
+	return resultados
+
+
+def run_rc(args, timeout=30, admin=False):
 	"""Como run(), mas devolve tambem o codigo de saida (returncode) do
 	processo, em vez de so True/False. Usado onde precisamos confirmar se um
 	comando teve sucesso de verdade de forma INDEPENDENTE DE IDIOMA: o netsh
@@ -1119,7 +1298,13 @@ def run_rc(args, timeout=30):
 	nao e confiavel. O codigo de saida do proprio processo (0 = sucesso) e
 	o unico sinal que nao muda com o idioma do Windows.
 	Devolve (returncode_ou_None, texto_de_saida). returncode e None se o
-	comando nem chegou a rodar (timeout ou erro do proprio Python)."""
+	comando nem chegou a rodar (timeout ou erro do proprio Python).
+
+	admin=True marca um comando que muda o sistema e exige Administrador:
+	com o NVDA sem elevacao, ele roda elevado (pedido de permissao do
+	Windows - ver _run_elevated); ja elevado, roda direto."""
+	if admin and not is_admin():
+		return _run_elevated([args], timeout)[0]
 	try:
 		return _exec(args, timeout)
 	except subprocess.TimeoutExpired:
@@ -1162,10 +1347,10 @@ def run_async(args, cb, timeout=30):
 	run_bg(_w)
 
 
-def run_rc_async(args, cb, timeout=30):
+def run_rc_async(args, cb, timeout=30, admin=False):
 	"""Como run_async(), mas entrega cb(returncode, texto) - ver run_rc()."""
 	def _w():
-		rc, out = run_rc(args, timeout)
+		rc, out = run_rc(args, timeout, admin)
 		cb(rc, out)
 	run_bg(_w)
 

@@ -431,6 +431,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# usuario ficaria em silencio depois do "aguarde" (ver su.run_bg).
 		su.worker_error_handler = lambda: wx.CallAfter(
 			self._say, _("Ocorreu um erro inesperado. Detalhes no log do NVDA."))
+		# Aviso falado logo antes do pedido de permissao de Administrador
+		# (ver su.run_rc(admin=True)): o Windows mostra o UAC em seguida.
+		su.elevation_notice = lambda: wx.CallAfter(ui.message, _(
+			"Esta ação precisa de Administrador. O Windows vai pedir "
+			"permissão: confirme na janela que abrir."))
 
 		NVDASettingsDialog.categoryClasses.append(NetworkToolsSettingsPanel)
 		self._prefetch_interfaces()
@@ -1108,10 +1113,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return default
 		return n
 
-	def _no_admin(self):
-		self._back_say(_("Requer NVDA rodando como Administrador."))
-		return False
-
 	# --- Modulo A ---
 
 	@staticmethod
@@ -1468,9 +1469,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		"""Aplica `melhor` como DNS primario (e `secundario`, se houver) no
 		adaptador selecionado. Usado tanto pelo "Sim, trocar" (o primeiro
 		colocado) quanto pela acao "Usar este servidor" do ranking."""
-		if not su.is_admin():
-			self._no_admin()
-			return
 		iface = self._resolve_iface() or net.active_iface()
 		if not iface:
 			self._back_say(_("Interface não detectada."))
@@ -1496,9 +1494,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		su.run_bg(worker)
 
 	def _dns_apply(self):
-		if not su.is_admin():
-			self._no_admin()
-			return
 		iface = self._resolve_iface() or net.active_iface()
 		if not iface:
 			self._back_say(_("Interface não detectada."))
@@ -2160,9 +2155,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		ativar = (acao == "ativar")
 		self._return_menu = self._show_v6_list
 		self._acao_na_lista = True
-		if not su.is_admin():
-			self._no_admin()
-			return
 		if not ativar and not self._confirm(
 			_("Confirmar Desativação do IPv6"),
 			_(
@@ -3057,9 +3049,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	# --- Modulo C ---
 
 	def _static_ip(self):
-		if not su.is_admin():
-			self._no_admin()
-			return
 		# Resolve a interface e le a configuracao ATUAL dela ANTES de abrir
 		# o dialogo, pra pre-preencher os campos com o que a interface ja
 		# tem agora (IP, mascara, gateway atuais) em vez de um exemplo fixo
@@ -3116,12 +3105,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			else:
 				wx.CallAfter(self._say, _("Erro: {detail}").format(detail=out.strip()[:150]))
 		su.run_rc_async(["netsh","interface","ip","set","address",
-			f"name={iface}","source=static",f"addr={ip}",f"mask={mask}",f"gateway={gw}"], cb, 15)
+			f"name={iface}","source=static",f"addr={ip}",f"mask={mask}",f"gateway={gw}"], cb, 15, admin=True)
 
 	def _dhcp(self):
-		if not su.is_admin():
-			self._no_admin()
-			return
 		iface = self._resolve_iface() or net.active_iface()
 		if not iface:
 			self._back_say(_("Interface não detectada."))
@@ -3136,8 +3122,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		ui.message(_("Revertendo para DHCP, aguarde."))
 		def w():
-			rc_ip, out_ip = su.run_rc(["netsh","interface","ip","set","address",f"name={iface}","source=dhcp"], 15)
-			rc_dns, out_dns = su.run_rc(["netsh","interface","ip","set","dns",f"name={iface}","source=dhcp"], 15)
+			# Os dois comandos num unico pedido de permissao.
+			(rc_ip, out_ip), (rc_dns, out_dns) = (su.run_rc_multi([
+				["netsh","interface","ip","set","address",f"name={iface}","source=dhcp"],
+				["netsh","interface","ip","set","dns",f"name={iface}","source=dhcp"],
+			], 15, admin=True) + [(None, "")] * 2)[:2]
 			if rc_ip != 0:
 				wx.CallAfter(self._say, _("Erro: {detail}").format(detail=out_ip.strip()[:150]))
 				return
@@ -3154,14 +3143,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		da saida (que vem traduzido). Reaproveitado por todos os itens do
 		submenu de Reparo e Limpeza DNS, de uma etapa isolada ate o
 		"Reparo Completo"."""
-		if not su.is_admin():
-			self._no_admin()
-			return
 		ui.message(_("Executando, aguarde."))
 		def worker():
 			lines = []
-			for cmd, lbl in steps:
-				rc, _out = su.run_rc(cmd, 30)
+			# Todas as etapas num unico pedido de permissao.
+			resultados = su.run_rc_multi([cmd for cmd, _lbl in steps], 30 * len(steps), admin=True)
+			resultados += [(None, "")] * (len(steps) - len(resultados))
+			for (cmd, lbl), (rc, _out) in zip(steps, resultados):
 				status = _("OK") if rc == 0 else _("FALHA")
 				lines.append(f"{status}: {lbl}")
 			wx.CallAfter(self._show, title, "\n".join(lines))
@@ -4302,9 +4290,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		pede confirmacao extra para regra que nao foi criada pelo Network
 		Tools. Se der certo, relê a lista (a regra some ou deixa de ser
 		ativa) falando o resultado."""
-		if not su.is_admin():
-			self._no_admin()
-			return
 		direcao_txt = _("Entrada") if direcao == "in" else _("Saída")
 		proprio = self._fw_eh_propria(nome, direcao)
 		if acao == "remover":
@@ -4357,9 +4342,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		su.run_bg(worker)
 
 	def _fw_create(self):
-		if not su.is_admin():
-			self._no_admin()
-			return
 		def valida(v):
 			if v["tipo"] == 1:
 				if not v["programa"]:
@@ -4597,6 +4579,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self._mon_wake.set()
 		su.power.stop()
 		su.worker_error_handler = None
+		su.elevation_notice = None
 		if NetworkToolsSettingsPanel in NVDASettingsDialog.categoryClasses:
 			NVDASettingsDialog.categoryClasses.remove(NetworkToolsSettingsPanel)
 		super().terminate()
