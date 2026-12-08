@@ -12,13 +12,16 @@ Network Tools centralizes essential network diagnostics and management utilities
 
 - **IP & Gateway Status** — full adapter configuration at a glance, with per-adapter tabs when more than one is active
 - **DNS tools** — view current servers, find the fastest and most stable one from a fully editable server list, apply a custom DNS (with a DNS-over-HTTPS fallback for blocked networks), or test a single server on demand
-- **IPv6 diagnostics** — connectivity, DNS resolution, and a combined diagnosis pinpointing whether the router or the provider is the problem
+- **IPv6 diagnostics** — connectivity, DNS resolution, and a combined diagnosis pinpointing whether the router or the provider is the problem, plus enabling or disabling IPv6 per adapter
 - **Wi-Fi info & password**, public IP lookup, and external IP geolocation
 - **Smart Ping** (ICMP or TCP-port mode) and **Traceroute** (IPv4, IPv6, or automatic)
 - **Device Scan** — discover devices on the local network, with an optional full IEEE MAC-vendor database for manufacturer identification
 - **Internet Speed Test** — download/upload, latency, jitter, and packet loss via Cloudflare's public infrastructure, with parallel connections for accurate results on fast links
 - **Static IP / DHCP**, **DNS repair** (flush, re-register, renew, Winsock/TCP-IP reset), and **Firewall management** (rules, port checks, per-profile status)
-- **Connection Monitor** — background monitoring with live alerts, tracking latency and stability separately per network visited during the session
+- **Connection Monitor** — background monitoring with live alerts, tracking latency and stability separately per network visited during the session, with an event history (drops with the measured cause, disconnected adapter, high latency), an optional high-latency alert, check-now, pause, and statistics reset
+- **Results as lists with actions** — most result screens (device scan, firewall rules, IP status, ports, and more) are lists where Enter opens actions on the selected item: ping it, test the port, copy, activate or remove a rule
+- **Administrator only when needed** — actions that change the system ask Windows for permission on demand (UAC), so NVDA does not have to run elevated
+- **Command Log** — an in-memory list of every command the add-on ran, split into your actions and the add-on's background work, with copy and save-on-request
 - **Advanced Adapter Diagnostics** via PowerShell (MTU, route metric, error counters)
 - A dedicated settings panel inside NVDA's own Preferences, and full menus in **8 languages**: English, Portuguese (Brazil), Spanish, French, Italian, German, Russian, and Simplified Chinese
 
