@@ -2237,3 +2237,15 @@ msgstr ""
 
 msgid "desativada"
 msgstr "disabled"
+
+msgid "Copiar o valor"
+msgstr "Copy the value"
+
+msgid "Pingar este endereço"
+msgstr "Ping this address"
+
+msgid "Testar esta porta localmente"
+msgstr "Test this port locally"
+
+msgid "Valor copiado."
+msgstr "Value copied."

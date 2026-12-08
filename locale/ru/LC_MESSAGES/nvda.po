@@ -2256,3 +2256,15 @@ msgstr ""
 
 msgid "desativada"
 msgstr "отключено"
+
+msgid "Copiar o valor"
+msgstr "Копировать значение"
+
+msgid "Pingar este endereço"
+msgstr "Выполнить ping этого адреса"
+
+msgid "Testar esta porta localmente"
+msgstr "Проверить этот порт локально"
+
+msgid "Valor copiado."
+msgstr "Значение скопировано."

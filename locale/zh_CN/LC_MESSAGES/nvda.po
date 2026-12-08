@@ -2161,3 +2161,15 @@ msgstr "共 {n} 条规则（入站 {entrada} 条，出站 {saida} 条），其�
 
 msgid "desativada"
 msgstr "已停用"
+
+msgid "Copiar o valor"
+msgstr "复制值"
+
+msgid "Pingar este endereço"
+msgstr "对此地址执行 ping"
+
+msgid "Testar esta porta localmente"
+msgstr "在本地测试此端口"
+
+msgid "Valor copiado."
+msgstr "值已复制。"

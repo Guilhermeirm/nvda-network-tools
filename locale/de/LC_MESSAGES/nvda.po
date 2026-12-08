@@ -2265,3 +2265,15 @@ msgstr ""
 
 msgid "desativada"
 msgstr "deaktiviert"
+
+msgid "Copiar o valor"
+msgstr "Wert kopieren"
+
+msgid "Pingar este endereço"
+msgstr "Diese Adresse anpingen"
+
+msgid "Testar esta porta localmente"
+msgstr "Diesen Port lokal testen"
+
+msgid "Valor copiado."
+msgstr "Wert kopiert."

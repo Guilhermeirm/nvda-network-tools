@@ -2269,3 +2269,15 @@ msgstr ""
 
 msgid "desativada"
 msgstr "désactivée"
+
+msgid "Copiar o valor"
+msgstr "Copier la valeur"
+
+msgid "Pingar este endereço"
+msgstr "Envoyer un ping à cette adresse"
+
+msgid "Testar esta porta localmente"
+msgstr "Tester ce port localement"
+
+msgid "Valor copiado."
+msgstr "Valeur copiée."

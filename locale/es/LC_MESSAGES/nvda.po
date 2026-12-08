@@ -2261,3 +2261,15 @@ msgstr ""
 
 msgid "desativada"
 msgstr "desactivada"
+
+msgid "Copiar o valor"
+msgstr "Copiar el valor"
+
+msgid "Pingar este endereço"
+msgstr "Hacer ping a esta dirección"
+
+msgid "Testar esta porta localmente"
+msgstr "Probar este puerto localmente"
+
+msgid "Valor copiado."
+msgstr "Valor copiado."

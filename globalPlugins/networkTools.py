@@ -920,6 +920,140 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		gui.mainFrame.postPopup()
 		self._back()
 
+	# --- Telas de informacao em lista (IP, DNS, IPv6, Wi-Fi, velocidade, portas) ---
+
+	_RX_INFO_IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+	_RX_INFO_PORTA = re.compile(r"^(TCP|UDP)\d*\s+(\d{1,5})\b", re.IGNORECASE)
+
+	@classmethod
+	def _info_linhas(cls, txt):
+		"""Texto de uma tela de resultado (linhas "Rotulo: valor") -> itens
+		da lista: line (a linha), val (o valor), ip (primeiro IPv4 valido do
+		valor, para pingar), proto/porta (linhas de porta em escuta)."""
+		itens = []
+		for ln in (txt or "").splitlines():
+			ln = ln.strip()
+			if not ln:
+				continue
+			rot, sep, val = ln.partition(": ")
+			it = {"line": ln, "val": val.strip() if sep else "", "ip": None, "proto": None, "porta": None}
+			m = cls._RX_INFO_PORTA.match(ln)
+			if m:
+				it["proto"] = "UDP" if m.group(1).upper() == "UDP" else "TCP"
+				it["porta"] = m.group(2)
+				it["val"] = m.group(2)
+			elif sep:
+				for cand in cls._RX_INFO_IPV4.findall(it["val"]):
+					try:
+						ip = ipaddress.ip_address(cand)
+					except ValueError:
+						continue
+					# Mascara (255.x) e 0.0.0.0 nao sao enderecos para pingar.
+					if not cand.startswith("255.") and not ip.is_unspecified:
+						it["ip"] = cand
+						break
+			itens.append(it)
+		return itens
+
+	def _show_info_tabs(self, title, tabs):
+		self._show_info(title, "", tabs=tabs)
+
+	def _show_info(self, title, txt, tabs=None):
+		"""Como _show/_show_tabs, mas o resultado vira uma LISTA (uma linha
+		por dado) com acoes diretas sobre a linha selecionada: copiar o
+		valor ou a linha, pingar um IP, testar uma porta em escuta. Sem
+		nenhuma linha aproveitavel, cai no dialogo de texto de antes."""
+		if tabs and len(tabs) > 1:
+			abas = [(rot, self._info_linhas(t)) for rot, t in tabs]
+			copia = "\n\n".join(rot + "\n\n" + t for rot, t in tabs)
+		else:
+			if tabs:
+				txt = tabs[0][1]
+			abas = [("", self._info_linhas(txt))]
+			copia = txt
+		if not any(itens for _r, itens in abas):
+			if tabs:
+				self._show_tabs(title, tabs)
+			else:
+				self._show(title, txt)
+			return
+		self._inf_titulo = title
+		self._inf_rots = [r for r, _i in abas]
+		self._inf_abas = [i for _r, i in abas]
+		self._inf_copia = copia
+		self._inf_idx = (0, 0) if len(abas) > 1 else 0
+		atual = getattr(self, "_return_menu", self._show_menu)
+		# So na primeira abertura: depois de uma acao, _return_menu ja e a
+		# propria lista, e a origem (o menu de onde veio) nao muda.
+		if atual != self._show_info_list:
+			self._inf_origem = atual
+		self._show_info_list()
+
+	def _show_info_list(self):
+		self._return_menu = self._inf_origem
+		self._acao_na_lista = False
+		gui.mainFrame.prePopup()
+		if len(self._inf_abas) > 1:
+			tabs = [(rot, [i["line"] for i in itens], "-") for rot, itens in zip(self._inf_rots, self._inf_abas)]
+			rotulos = []
+		else:
+			tabs = None
+			rotulos = [i["line"] for i in self._inf_abas[0]]
+		with dlg.ListResultDialog(gui.mainFrame, self._inf_titulo, "", rotulos,
+				self._info_acoes_para, self._info_on_acao,
+				initial_index=self._inf_idx, tabs=tabs) as d:
+			ret = d.ShowModal()
+			escolha = d.chosen
+			self._inf_idx = d.selected_index
+		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and escolha:
+			wx.CallAfter(self._info_executa, escolha[0], escolha[1])
+		else:
+			self._back()
+
+	def _info_item(self, item):
+		if isinstance(item, tuple):
+			return self._inf_abas[item[0]][item[1]]
+		return self._inf_abas[0][item]
+
+	def _info_acoes_para(self, item):
+		it = self._info_item(item)
+		acoes = []
+		if it["ip"]:
+			# translators: acao sobre uma linha de informacao que traz um endereco IP - pinga esse endereco
+			acoes.append(("ping", _("Pingar este endereço")))
+		if it["proto"]:
+			# translators: acao sobre uma porta em escuta - testa a porta localmente
+			acoes.append(("testar", _("Testar esta porta localmente")))
+		if it["val"]:
+			# translators: acao sobre uma linha de informacao - copia so o valor (sem o rotulo) para a area de transferencia
+			acoes.append(("copy_valor", _("Copiar o valor")))
+		acoes.append(("copy_line", _("Copiar a linha inteira")))
+		return acoes
+
+	def _info_on_acao(self, item, acao):
+		if acao == "copy_all":
+			texto, msg = self._inf_copia, _("Lista copiada.")
+		elif acao == "copy_valor":
+			texto, msg = self._info_item(item)["val"], _("Valor copiado.")
+		elif acao == "copy_line":
+			texto, msg = self._info_item(item)["line"], _("Linha copiada.")
+		else:
+			return True
+		self._copiar_falando(texto, msg)
+		return False
+
+	def _info_executa(self, item, acao):
+		it = self._info_item(item)
+		self._return_menu = self._show_info_list
+		self._acao_na_lista = True
+		if acao == "ping" and it["ip"]:
+			self._ping_run(it["ip"], config.conf["networkTools"]["pingDefaultCount"])
+		elif acao == "testar" and it["proto"]:
+			self._fw_local_test_run(it["porta"], it["proto"])
+		else:
+			self._back()
+
 	def _ask(self, title, label, default="", validate=None):
 		"""validate (opcional): ver dialogs._valida_campos - o dialogo so
 		fecha com OK se o valor passar, e o campo e "valor"."""
@@ -1049,11 +1183,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				with concurrent.futures.ThreadPoolExecutor(max_workers=len(all_configs)) as pool:
 					textos = list(pool.map(lambda d: self._ip_block_text(d, host), all_configs))
 				tabs = [(d.get("iface") or _("Interface"), txt) for d, txt in zip(all_configs, textos)]
-				wx.CallAfter(self._show_tabs, _("Status de IP e Gateway"), tabs)
+				wx.CallAfter(self._show_info_tabs, _("Status de IP e Gateway"), tabs)
 				return
 		d = net.get_ip_config(resolved)
 		if d and d.get("ipv4"):
-			wx.CallAfter(self._show, _("Status de IP e Gateway"), self._ip_block_text(d, host))
+			wx.CallAfter(self._show_info, _("Status de IP e Gateway"), self._ip_block_text(d, host))
 			return
 		if resolved:
 			# Interface escolhida manualmente nao tem IP valido agora.
@@ -1074,7 +1208,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		d = net.parse_ipcfg(out)
 		iface = net.active_iface()
 		mac, ipv6, speed = self._adapter_reads(iface)
-		wx.CallAfter(self._show, _("Status de IP e Gateway"), su.fmt(
+		wx.CallAfter(self._show_info, _("Status de IP e Gateway"), su.fmt(
 			(_("Nome do computador"), host),
 			(_("Interface"),     iface),
 			(_("Endereço IPv4"), d["ipv4"] or _("não encontrado")),
@@ -1133,7 +1267,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				)
 				blocks.append(block)
 			txt = "\n\n".join(blocks)
-			wx.CallAfter(self._show, _("Servidores DNS"), txt)
+			wx.CallAfter(self._show_info, _("Servidores DNS"), txt)
 		su.run_bg(worker)
 
 	def _dns_best(self):
@@ -1689,7 +1823,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			rate    = (m := rx.RX_WLAN_RATE.search(block)) and m.group(1).strip()
 			def cb_prof(ok2, out2):
 				pwd = (m := rx.RX_KEY.search(out2)) and m.group(1).strip() if ok2 else None
-				wx.CallAfter(self._show, _("Wi-Fi"), su.fmt(
+				wx.CallAfter(self._show_info, _("Wi-Fi"), su.fmt(
 					(_("Adaptador"),     chosen["name"]),
 					(_("Rede"),          ssid),
 					(_("Sinal"),         sig),
@@ -1709,7 +1843,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			ip = net.public_ip_nslookup()
 			if ip:
 				# translators: {ip} e substituido pelo endereco IP encontrado
-				wx.CallAfter(self._show, _("IP Público"), _("IP Público: {ip}").format(ip=ip))
+				wx.CallAfter(self._show_info, _("IP Público"), _("IP Público: {ip}").format(ip=ip))
 				return
 			for url in ["https://api.ipify.org?format=json","https://checkip.amazonaws.com","https://icanhazip.com"]:
 				ok, body = su.http(url, 8)
@@ -1721,7 +1855,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				except Exception:
 					pass
 				if re.match(r"^\d{1,3}(\.\d{1,3}){3}$", c):
-					wx.CallAfter(self._show, _("IP Público"), _("IP Público: {ip}").format(ip=c))
+					wx.CallAfter(self._show_info, _("IP Público"), _("IP Público: {ip}").format(ip=c))
 					return
 			wx.CallAfter(self._say, _("Não foi possível obter o IP público."))
 		su.run_bg(worker)
@@ -1888,7 +2022,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				resultado = _("IPv6 funcionando: conexão de saída para a internet confirmada.")
 			else:
 				resultado = _("IPv6 presente, mas sem conexão.")
-			wx.CallAfter(self._show, _("Teste de Conectividade IPv6"), su.fmt(
+			wx.CallAfter(self._show_info, _("Teste de Conectividade IPv6"), su.fmt(
 				(_("Endereço IPv6 global"), addrs["global"] or _("nenhum")),
 				(_("Endereço IPv6 local (link-local)"), addrs["link_local"] or _("nenhum")),
 				(_("Testado contra"), provedor or _("nenhum servidor respondeu")),
@@ -1906,7 +2040,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		def worker():
 			r = net.ipv6_dns_test(host)
 			if not r["resolved"]:
-				wx.CallAfter(self._show, _("Teste de DNS IPv6"), su.fmt(
+				wx.CallAfter(self._show_info, _("Teste de DNS IPv6"), su.fmt(
 					(_("Domínio"), host),
 					(_("Resultado"), _("O DNS não retornou nenhum endereço IPv6 (AAAA) para este domínio.")),
 				))
@@ -1915,7 +2049,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				resultado = _("DNS IPv6 ok, conexão IPv6 funcionando.")
 			else:
 				resultado = _("DNS IPv6 ok, conexão IPv6 quebrada.")
-			wx.CallAfter(self._show, _("Teste de DNS IPv6"), su.fmt(
+			wx.CallAfter(self._show_info, _("Teste de DNS IPv6"), su.fmt(
 				(_("Domínio"), host),
 				(_("Endereço IPv6 resolvido"), r["address"]),
 				(_("Resultado"), resultado),
@@ -1944,7 +2078,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# Nenhuma rota, nenhum endereco global: nada na rede local
 				# esta anunciando IPv6 utilizavel.
 				conclusao = _("Provedor não oferece IPv6.")
-			wx.CallAfter(self._show, _("Diagnóstico IPv6 Completo"), su.fmt(
+			wx.CallAfter(self._show_info, _("Diagnóstico IPv6 Completo"), su.fmt(
 				(_("Endereço IPv6 global"), addrs["global"] or _("nenhum")),
 				(_("Endereço IPv6 local (link-local)"), addrs["link_local"] or _("nenhum")),
 				(_("Rota padrão IPv6 na rede"), _("sim") if has_gw else _("não")),
@@ -2815,7 +2949,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					"online, mesmo com download/upload rápidos."
 				).format(motivos=" e ".join(motivos))))
 
-			wx.CallAfter(self._show, _("Teste de Velocidade da Internet"), su.fmt(*linhas))
+			wx.CallAfter(self._show_info, _("Teste de Velocidade da Internet"), su.fmt(*linhas))
 		su.run_bg(worker)
 
 	# --- Modulo C ---
@@ -3873,7 +4007,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				for it in itens
 			]
 			txt = _("Total: {n} portas em escuta").format(n=len(itens)) + "\n\n" + "\n".join(linhas)
-			wx.CallAfter(self._show, _("Portas em Escuta"), txt)
+			wx.CallAfter(self._show_info, _("Portas em Escuta"), txt)
 		su.run_bg(worker)
 
 	def _fw_rules(self, aviso=None):
