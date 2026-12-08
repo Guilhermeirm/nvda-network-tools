@@ -43,7 +43,7 @@ except Exception:
 		return texto
 
 from . import regexes as rx
-from .sysutils import run, run_rc, run_rc_multi, format_speed, icmp_ping, icmp_available, arp_table_native, log
+from .sysutils import run, run_rc, run_rc_multi, format_speed, icmp_ping, icmp_available, arp_table_native, native_adapter_info, log
 
 def speedtest_sizes():
 	"""Presets de tamanho do Teste de Velocidade - fonte UNICA de
@@ -481,12 +481,33 @@ def local_ip():
 SCAN_MAX_PREFIXLEN = 22
 
 
+def is_ipv4(texto):
+	"""True so para um IPv4 pontilhado COMPLETO e valido (quatro numeros de
+	0 a 255, sem zeros a esquerda). socket.inet_aton nao serve para validar
+	entrada do usuario: aceita formas abreviadas como "1", "127.1" ou
+	"1.2.3", que o Windows interpretaria de outro jeito."""
+	try:
+		ipaddress.IPv4Address(str(texto).strip())
+		return True
+	except ValueError:
+		return False
+
+
 def ipv4_network(ip, mask):
 	"""Rede IPv4 (ipaddress.IPv4Network) de um IP e uma mascara no formato
 	pontilhado (255.255.0.0) ou de prefixo (/16, 16). Devolve None se
 	algum valor for invalido ou se a mascara nao for contigua."""
 	try:
 		mask = str(mask or "").strip().lstrip("/")
+		if "." in mask:
+			# ipaddress aceita tambem mascara "invertida" (wildcard, como
+			# 0.255.255.255) e a le como host mask - para o Windows isso e
+			# uma mascara invalida. So vale: bits 1 seguidos de bits 0.
+			m = int(ipaddress.IPv4Address(mask))
+			inv = (~m) & 0xFFFFFFFF
+			if inv & (inv + 1):
+				return None
+			mask = str(bin(m).count("1"))
 		return ipaddress.IPv4Network(f"{ip}/{mask}", strict=False)
 	except (ValueError, TypeError):
 		return None
@@ -566,7 +587,19 @@ def list_interfaces():
 			continue
 		if rx.RX_HIDDEN_IFACE.search(name):
 			continue
-		result.append({"name": name, "connected": bool(rx.RX_IFACE.search(line))})
+		# Estado pela API nativa do Windows (independe do idioma); so se ela
+		# nao souber responder cai na palavra "Conectado"/"Connected"/...
+		# do texto do netsh (rx.RX_IFACE, varios idiomas).
+		conectado = None
+		try:
+			nat = native_adapter_info(name)
+			if nat and nat.get("state") in ("up", "down"):
+				conectado = nat["state"] == "up"
+		except Exception:
+			log.debugWarning("Network Tools: native adapter state failed", exc_info=True)
+		if conectado is None:
+			conectado = bool(rx.RX_IFACE.search(line))
+		result.append({"name": name, "connected": conectado})
 	return result
 
 
@@ -1175,11 +1208,8 @@ def load_dns_list(path):
 		ip = linha.strip()
 		if not ip:
 			continue
-		try:
-			socket.inet_aton(ip)
+		if is_ipv4(ip):
 			ips.append(ip)
-		except OSError:
-			continue
 	return ips
 
 
@@ -1205,7 +1235,8 @@ def save_dns_list(path, texto):
 		if not ip:
 			continue
 		try:
-			socket.inet_aton(ip)
+			if not is_ipv4(ip):
+				raise OSError(ip)
 		except OSError:
 			return False, _("\"{ip}\" não é um endereço IPv4 válido.").format(ip=ip)
 		if ip in vistos:
@@ -1222,6 +1253,61 @@ def save_dns_list(path, texto):
 	except Exception:
 		return False, None
 	return True, None
+
+
+def latency_stats(times, sent):
+	"""Estatisticas de uma serie de latencias (ms) de `sent` tentativas, a
+	UNICA implementacao usada por ping ICMP, ping TCP e teste de perda do
+	Teste de Velocidade (antes havia tres copias que podiam dessincronizar).
+	`times` so tem as respostas recebidas. Devolve um dict com avg, min,
+	max (inteiros arredondados), jitter (media da variacao absoluta entre
+	respostas consecutivas, 1 casa), std (desvio padrao amostral, 1 casa),
+	loss (% arredondada), recv, sent e status ("excellent", "stable" ou
+	"unstable": qualquer perda ja e instavel; sem perda, jitter ate 15 ms
+	excelente e ate 40 ms estavel). Sem nenhuma resposta: avg/min/max
+	None e loss 100."""
+	recv = len(times)
+	sent = max(int(sent), recv, 1)
+	if recv == 0:
+		return {"avg": None, "min": None, "max": None, "jitter": None, "std": None,
+			"loss": 100, "recv": 0, "sent": sent, "status": "unstable"}
+	avg = round(sum(times) / recv)
+	loss = round(((sent - recv) / sent) * 100)
+	if recv >= 2:
+		deltas = [abs(times[i] - times[i - 1]) for i in range(1, recv)]
+		jitter = round(sum(deltas) / len(deltas), 1)
+		std = round(statistics.stdev(times), 1)
+	else:
+		jitter = 0
+		std = 0.0
+	if loss > 0:
+		status = "unstable"
+	elif jitter <= 15:
+		status = "excellent"
+	elif jitter <= 40:
+		status = "stable"
+	else:
+		status = "unstable"
+	return {"avg": avg, "min": round(min(times)), "max": round(max(times)), "jitter": jitter,
+		"std": std, "loss": loss, "recv": recv, "sent": sent, "status": status}
+
+
+def ipv6_verdict(conectividade_ok, tem_global, tem_link_local, tem_rota, adaptador_conhecido=True):
+	"""Heuristica do Diagnostico IPv6 Completo, em funcao pura. Devolve uma
+	chave: "working" (IPv6 funcionando), "no_internet" (tem endereco global
+	mas nao chega na internet), "disabled" (nem link-local: protocolo
+	desativado no adaptador), "router_no_ipv6" (ha rota padrao IPv6 mas o
+	aparelho nao recebeu endereco global) ou "provider_no_ipv6" (nada na
+	rede anuncia IPv6)."""
+	if conectividade_ok:
+		return "working"
+	if tem_global:
+		return "no_internet"
+	if adaptador_conhecido and not tem_link_local:
+		return "disabled"
+	if tem_rota:
+		return "router_no_ipv6"
+	return "provider_no_ipv6"
 
 
 def ping_parse(host, count=4, timeout=15):
@@ -1246,33 +1332,12 @@ def ping_parse(host, count=4, timeout=15):
 	sent = int(summary_m.group(1)) if summary_m else count
 	if recv == 0:
 		return {"avg": None, "loss": 100, "recv": 0, "sent": sent, "dest_ip": dest_ip}
-	avg  = round(sum(times) / recv)
-	loss = round(((count - recv) / count) * 100)
-	mn = min(times)
-	mx = max(times)
-	# Jitter: media da variacao absoluta entre respostas consecutivas
-	if recv >= 2:
-		deltas = [abs(times[i] - times[i-1]) for i in range(1, recv)]
-		jitter = round(sum(deltas) / len(deltas), 1)
-		std = round(statistics.stdev(times), 1)
-	else:
-		jitter = 0
-		std = 0.0
+	st = latency_stats(times, count)
 	ttls = [int(t) for t in rx.RX_PING_TTL.findall(out)]
 	ttl = ttls[0] if ttls else None
-	# Veredito geral: perda de pacotes pesa mais que jitter (qualquer
-	# perda ja torna a conexao pouco confiavel para uso em tempo real,
-	# independente de quao estavel for a latencia quando ha resposta).
-	if loss > 0:
-		status = "unstable"
-	elif jitter <= 15:
-		status = "excellent"
-	elif jitter <= 40:
-		status = "stable"
-	else:
-		status = "unstable"
-	return {"avg": avg, "loss": loss, "recv": recv, "sent": sent, "dest_ip": dest_ip,
-		"min": mn, "max": mx, "jitter": jitter, "std": std, "ttl": ttl, "status": status}
+	return {"avg": st["avg"], "loss": st["loss"], "recv": recv, "sent": sent, "dest_ip": dest_ip,
+		"min": st["min"], "max": st["max"], "jitter": st["jitter"], "std": st["std"],
+		"ttl": ttl, "status": st["status"]}
 
 
 def tcp_ping(host, port, count=4, timeout_per_conn=3):
@@ -1320,27 +1385,10 @@ def tcp_ping(host, port, count=4, timeout_per_conn=3):
 	sent = count
 	if recv == 0:
 		return {"avg": None, "loss": 100, "recv": 0, "sent": sent, "dest_ip": dest_ip}
-	avg = round(sum(times) / recv)
-	loss = round(((sent - recv) / sent) * 100)
-	mn = round(min(times))
-	mx = round(max(times))
-	if recv >= 2:
-		deltas = [abs(times[i] - times[i - 1]) for i in range(1, recv)]
-		jitter = round(sum(deltas) / len(deltas), 1)
-		std = round(statistics.stdev(times), 1)
-	else:
-		jitter = 0
-		std = 0.0
-	if loss > 0:
-		status = "unstable"
-	elif jitter <= 15:
-		status = "excellent"
-	elif jitter <= 40:
-		status = "stable"
-	else:
-		status = "unstable"
-	return {"avg": avg, "loss": loss, "recv": recv, "sent": sent, "dest_ip": dest_ip,
-		"min": mn, "max": mx, "jitter": jitter, "std": std, "ttl": None, "status": status}
+	st = latency_stats(times, sent)
+	return {"avg": st["avg"], "loss": st["loss"], "recv": recv, "sent": sent, "dest_ip": dest_ip,
+		"min": st["min"], "max": st["max"], "jitter": st["jitter"], "std": st["std"],
+		"ttl": None, "status": st["status"]}
 
 
 def _build_dns_query(domain):
@@ -1753,7 +1801,60 @@ _CF_REFERER = "https://speed.cloudflare.com/"
 _CF_META_URL = "https://speed.cloudflare.com/meta"
 
 
-def _speedtest_download_mbps(num_bytes=25_000_000, timeout=20, connections=1):
+def classify_http_failure(detail):
+	"""Classifica o texto de erro de uma falha HTTP/HTTPS (como o que
+	_speedtest_* e speedtest_meta devolvem: "NomeDaExcecao: mensagem") em
+	uma categoria: "proxy" (proxy corporativo exigindo autenticacao ou
+	recusando o tunel), "ssl" (certificado nao confiavel - tipico de
+	inspecao SSL/TLS de firewall corporativo - ou erro de handshake),
+	"blocked" (conexao recusada/redefinida/negada, 403/451 - firewall ou
+	filtro), "dns" (nome nao resolvido), "timeout" ou None (desconhecido).
+	Usa nomes de excecao, codigos HTTP/Winsock e identificadores tecnicos
+	em ingles, que nao mudam com o idioma do Windows; frases traduzidas
+	nao sao usadas."""
+	t = (detail or "").lower()
+	if not t:
+		return None
+	if ("proxyerror" in t or "http error 407" in t or "tunnel connection failed" in t
+			or "proxy authentication" in t):
+		return "proxy"
+	if ("sslerror" in t or "certificate_verify_failed" in t or "certificateerror" in t
+			or "ssl:" in t or "tlsv1" in t or "wrong_version_number" in t
+			or "handshake" in t):
+		return "ssl"
+	if "http error 403" in t or "http error 451" in t or "http error 401" in t:
+		return "blocked"
+	if ("winerror 10061" in t or "winerror 10054" in t or "winerror 10013" in t
+			or "connectionrefused" in t or "connectionreset" in t or "errno 111" in t
+			or "errno 104" in t):
+		return "blocked"
+	if ("getaddrinfo" in t or "gaierror" in t or "winerror 11001" in t
+			or "name or service not known" in t):
+		return "dns"
+	if "timed out" in t or "timeout" in t or "winerror 10060" in t:
+		return "timeout"
+	return None
+
+
+def explain_http_failure(detail):
+	"""Frase falada (traduzida) que explica, em linguagem simples, o que
+	provavelmente barrou o acesso aos servidores do teste, ou "" quando a
+	causa nao for reconhecida (quem chama entao mostra so o detalhe tecnico)."""
+	kind = classify_http_failure(detail)
+	if kind == "proxy":
+		return _("Parece haver um proxy exigindo autenticação ou barrando a conexão. Em redes corporativas, peça ao administrador para liberar o acesso à internet ou configure o proxy do Windows.")
+	if kind == "ssl":
+		return _("A conexão segura (SSL/TLS) foi recusada. Isso costuma ocorrer quando um firewall corporativo inspeciona o tráfego com um certificado próprio, ou quando a data e hora do computador estão erradas.")
+	if kind == "blocked":
+		return _("A conexão foi recusada ou bloqueada, provavelmente por um firewall ou filtro da rede. Peça ao administrador para liberar os endereços do Cloudflare usados no teste (speed.cloudflare.com).")
+	if kind == "dns":
+		return _("Não foi possível resolver o nome do servidor do teste. Verifique o DNS e a conexão com a internet.")
+	if kind == "timeout":
+		return _("O servidor do teste não respondeu a tempo. A conexão pode estar muito lenta ou um firewall pode estar descartando o tráfego.")
+	return ""
+
+
+def _speedtest_download_mbps(num_bytes=25_000_000, timeout=20, connections=1, cancel=None, progress=None):
 	"""Baixa um bloco de tamanho conhecido e cronometra apenas o tempo de
 	transferencia (sem contar o tempo de montagem da requisicao).
 
@@ -1790,6 +1891,10 @@ def _speedtest_download_mbps(num_bytes=25_000_000, timeout=20, connections=1):
 					if not chunk:
 						break
 					total += len(chunk)
+					if progress is not None:
+						progress.tick(len(chunk))
+					if cancel is not None and cancel.is_set():
+						return None, "cancelado"
 			elapsed = time.perf_counter() - start
 			if elapsed <= 0 or total == 0:
 				return None, "resposta vazia do servidor"
@@ -1827,6 +1932,12 @@ def _speedtest_download_mbps(num_bytes=25_000_000, timeout=20, connections=1):
 					if not chunk:
 						break
 					recebido += len(chunk)
+					if progress is not None:
+						progress.tick(len(chunk))
+					if cancel is not None and cancel.is_set():
+						with total_lock:
+							estado["erro"] = estado["erro"] or "cancelado"
+						return
 			with total_lock:
 				estado["total"] += recebido
 				if recebido < por_conexao:
@@ -1847,7 +1958,7 @@ def _speedtest_download_mbps(num_bytes=25_000_000, timeout=20, connections=1):
 	return (estado["total"] * 8) / elapsed / 1_000_000, None
 
 
-def _speedtest_upload_mbps(num_bytes=5_000_000, timeout=20, connections=1):
+def _speedtest_upload_mbps(num_bytes=5_000_000, timeout=20, connections=1, cancel=None, progress=None):
 	"""Envia um bloco de bytes irrelevantes (o conteudo nao importa, so o
 	tamanho) via POST e cronometra o tempo ate a resposta do servidor.
 	connections>1: mesma ideia do download em paralelo (ver
@@ -1855,6 +1966,8 @@ def _speedtest_upload_mbps(num_bytes=5_000_000, timeout=20, connections=1):
 	throughput agregado, pra nao ficar limitado pelo slow start de uma
 	unica conexao TCP em links rapidos. Devolve (mbps, erro) pelo mesmo
 	motivo do download acima."""
+	if cancel is not None and cancel.is_set():
+		return None, "cancelado"
 	if connections <= 1:
 		try:
 			data = b"0" * num_bytes
@@ -1869,6 +1982,8 @@ def _speedtest_upload_mbps(num_bytes=5_000_000, timeout=20, connections=1):
 			start = time.perf_counter()
 			with urllib.request.urlopen(req, timeout=timeout) as r:
 				r.read()
+			if progress is not None:
+				progress.tick(num_bytes)
 			elapsed = time.perf_counter() - start
 			if elapsed <= 0:
 				return None, "resposta vazia do servidor"
@@ -1892,6 +2007,8 @@ def _speedtest_upload_mbps(num_bytes=5_000_000, timeout=20, connections=1):
 			)
 			with urllib.request.urlopen(req, timeout=timeout) as r:
 				r.read()
+			if progress is not None:
+				progress.tick(por_conexao)
 			with total_lock:
 				estado["ok_count"] += 1
 		except Exception as e:
@@ -1909,7 +2026,7 @@ def _speedtest_upload_mbps(num_bytes=5_000_000, timeout=20, connections=1):
 	return (total_enviado * 8) / elapsed / 1_000_000, None
 
 
-def _speedtest_latency_ms(samples=3, timeout=10):
+def _speedtest_latency_ms(samples=3, timeout=10, cancel=None):
 	# Mede a latencia ate o servidor do Cloudflare usado no teste de
 	# velocidade, pedindo um "download" de 0 bytes (so o cabecalho de
 	# resposta, sem corpo relevante) e cronometrando o tempo de ida e
@@ -1917,6 +2034,8 @@ def _speedtest_latency_ms(samples=3, timeout=10):
 	# Ping Inteligente faz com o ICMP, para suavizar picos isolados.
 	times = []
 	for _ in range(samples):
+		if cancel is not None and cancel.is_set():
+			break
 		try:
 			req = urllib.request.Request(
 				_CF_DOWN_URL.format(n=0),
@@ -1992,23 +2111,16 @@ def _packet_loss_test(host, count=20, timeout_ms=1000):
 		sent = count
 		if recv == 0:
 			return {"avg": None, "loss": 100, "recv": 0, "sent": sent}
-		avg = round(sum(times) / recv)
-		loss = round(((sent - recv) / sent) * 100)
-		if recv >= 2:
-			deltas = [abs(times[i] - times[i - 1]) for i in range(1, recv)]
-			jitter = round(sum(deltas) / len(deltas), 1)
-			std = round(statistics.stdev(times), 1)
-		else:
-			jitter = 0
-			std = 0.0
-		return {"avg": avg, "loss": loss, "recv": recv, "sent": sent, "jitter": jitter, "std": std}
+		st = latency_stats(times, sent)
+		return {"avg": st["avg"], "loss": st["loss"], "recv": recv, "sent": sent,
+			"jitter": st["jitter"], "std": st["std"]}
 	# Reserva: ping.exe por texto, mais lento (~1s por pacote) mas
 	# funciona em qualquer Windows.
 	return ping_parse(host, count=count, timeout=max(15, count * 2))
 
 
 def internet_speed_test(download_bytes=25_000_000, upload_bytes=5_000_000,
-		loss_host="1.1.1.1", loss_count=20, connections=1):
+		loss_host="1.1.1.1", loss_count=20, connections=1, cancel=None, on_stage=None, progress=None):
 	"""Executa um teste de velocidade de internet real (latencia,
 	download e upload), usando os endpoints publicos e gratuitos do
 	Cloudflare. download_bytes/upload_bytes controlam o tamanho dos
@@ -2041,6 +2153,17 @@ def internet_speed_test(download_bytes=25_000_000, upload_bytes=5_000_000,
 	confira "meta_erro" pra saber se falhou), "packet_loss_pct" (0-100
 	ou None) e "jitter_ms"/"jitter_std_ms" (ou None) do teste de
 	perda."""
+	# cancel: threading.Event opcional; quando acionado, o download para na
+	# proxima leitura de bloco e o upload nao chega a comecar (um upload ja
+	# em andamento termina, limitado pelo tempo limite). on_stage(nome):
+	# callback opcional chamado com "latency", "download" e "upload" ao
+	# iniciar cada etapa - usado para o aviso falado de progresso.
+	def _stage(nome):
+		if on_stage:
+			try:
+				on_stage(nome)
+			except Exception:
+				log.debugWarning("Network Tools: speed test stage callback failed", exc_info=True)
 	down_timeout = max(20, download_bytes // 1_000_000)
 	up_timeout = max(20, upload_bytes // 1_000_000)
 
@@ -2051,11 +2174,16 @@ def internet_speed_test(download_bytes=25_000_000, upload_bytes=5_000_000,
 	extras_thread = threading.Thread(target=_extras_worker, daemon=True)
 	extras_thread.start()
 
-	latency_ms = _speedtest_latency_ms()
+	_stage("latency")
+	latency_ms = _speedtest_latency_ms(cancel=cancel)
+	_stage("download")
 	down_mbps, down_err = _speedtest_download_mbps(
-		num_bytes=download_bytes, timeout=down_timeout, connections=connections)
+		num_bytes=download_bytes, timeout=down_timeout, connections=connections, cancel=cancel,
+		progress=progress)
+	_stage("upload")
 	up_mbps, up_err = _speedtest_upload_mbps(
-		num_bytes=upload_bytes, timeout=up_timeout, connections=connections)
+		num_bytes=upload_bytes, timeout=up_timeout, connections=connections, cancel=cancel,
+		progress=progress)
 
 	# Da uma folga extra pros metadados+perda terminarem, caso
 	# download+upload tenham ido mais rapido (conexao muito rapida com
@@ -2072,6 +2200,7 @@ def internet_speed_test(download_bytes=25_000_000, upload_bytes=5_000_000,
 		"latency_ms": latency_ms, "download": download, "upload": upload,
 		"download_mbps": down_mbps, "upload_mbps": up_mbps,
 		"download_error": down_err, "upload_error": up_err,
+		"cancelled": bool(cancel is not None and cancel.is_set()),
 		"meta": meta,
 		"packet_loss_pct": loss_dados.get("loss") if loss_dados else None,
 		"jitter_ms": loss_dados.get("jitter") if loss_dados else None,

@@ -362,6 +362,38 @@ def set_rule_enabled(nome, direcao, ativar):
 
 
 # ---------------------------------------------------------------------------
+# 6b) O servico do Firewall esta funcionando?
+# ---------------------------------------------------------------------------
+
+_RX_SC_STATE = re.compile(
+	r":\s*(\d)\s+(STOPPED|START_PENDING|STOP_PENDING|RUNNING|CONTINUE_PENDING|PAUSE_PENDING|PAUSED)\b")
+
+
+def service_state():
+	"""Estado do servico "Windows Defender Firewall" (MpsSvc), via
+	"sc query MpsSvc". Devolve "running", "stopped", "pending", "missing"
+	(servico inexistente - sc sai com 1060), "denied" (acesso negado, sc
+	sai com 5, ex.: bloqueio por GPO) ou None se nao deu para saber (nunca
+	assume que esta parado sem certeza). Reconhece o estado pelas
+	constantes (RUNNING/STOPPED...) e pelos codigos de saida, que sao os
+	mesmos em qualquer idioma do Windows - nao por frases traduzidas."""
+	rc, out = run_rc(["sc", "query", "MpsSvc"], timeout=8)
+	if rc == 1060:
+		return "missing"
+	if rc == 5:
+		return "denied"
+	m = _RX_SC_STATE.search(out or "")
+	if not m:
+		return None
+	estado = m.group(2)
+	if estado == "RUNNING":
+		return "running"
+	if estado == "STOPPED":
+		return "stopped"
+	return "pending"
+
+
+# ---------------------------------------------------------------------------
 # 7) Status do firewall por perfil
 # ---------------------------------------------------------------------------
 

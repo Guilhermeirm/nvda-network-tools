@@ -96,6 +96,9 @@ config.conf.spec["networkTools"] = {
 	"dnsBestFinalists":    "integer(default=8,min=1,max=20)",
 	"dnsTestOneSamples":   "integer(default=10,min=1,max=50)",
 	"dnsTestOneTimeout":   "integer(default=2,min=1,max=10)",
+	"soundProgressBeeps":  "boolean(default=true)",
+	"soundProgressSpeech": "boolean(default=true)",
+	"soundTracertBeep":    "boolean(default=true)",
 }
 
 
@@ -408,6 +411,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
+		# Tarefa longa em andamento (su.Progress) - enquanto existir, o
+		# Escape fica ligado ao cancelamento (ver _task_start).
+		self._task = None
 		self._mon = None
 		self._mon_on = False
 		self._mon_wake = None
@@ -489,6 +495,57 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	)
 	def script_connectionStatus(self, gesture):
 		wx.CallAfter(self._speak_connection_status)
+
+	def _task_start(self, total=0, beeps=False, rotulo=None, tick_beeps=True):
+		"""Registra uma tarefa longa com avisos de progresso discretos e
+		liga o Escape ao cancelamento ENQUANTO ela durar (so durante a
+		tarefa: depois o Escape volta a funcionar normalmente nos outros
+		programas). Pode ser chamado de qualquer thread. Os bips e a fala
+		do percentual respeitam o grupo "Sons" das Configuracoes."""
+		conf = config.conf["networkTools"]
+		def anuncia(pct):
+			wx.CallAfter(ui.message, _("{pct}% concluído.").format(pct=pct))
+		def bip(pct):
+			wx.CallAfter(tones.beep, 400 + int(pct) * 5, 20)
+		prog = su.Progress(
+			total,
+			announce=anuncia if conf["soundProgressSpeech"] else None,
+			beep=bip if conf["soundProgressBeeps"] else None,
+			tick_beeps=tick_beeps)
+		self._task = prog
+		wx.CallAfter(self._task_bind_escape)
+		if beeps:
+			prog.start_beeps(3.0)
+		return prog
+
+	def _task_bind_escape(self):
+		if self._task is None:
+			return
+		try:
+			self.bindGesture("kb:escape", "cancelTask")
+		except Exception:
+			su.log.debugWarning("Network Tools: could not bind Escape for cancel", exc_info=True)
+
+	def _task_end(self, prog):
+		prog.finish()
+		wx.CallAfter(self._task_end_main, prog)
+
+	def _task_end_main(self, prog):
+		if self._task is prog:
+			self._task = None
+			try:
+				self.removeGestureBinding("kb:escape")
+			except Exception:
+				su.log.debugWarning("Network Tools: could not unbind Escape", exc_info=True)
+
+	def script_cancelTask(self, gesture):
+		prog = self._task
+		if prog is None or prog.cancelled:
+			# Sem tarefa para cancelar: o Escape segue para o programa.
+			gesture.send()
+			return
+		prog.cancel()
+		ui.message(_("Cancelando."))
 
 	def _speak_connection_status(self):
 		"""Atalho pensado pra situacao em que o usuario esta lendo algo
@@ -1011,8 +1068,47 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		else:
 			wx.CallAfter(self._show_menu)
 
+	def _fw_service_message(self):
+		"""Mensagem falada quando o servico do Firewall do Windows (MpsSvc)
+		esta parado, inexistente ou inacessivel (ex.: bloqueado por Group
+		Policy) - nesses casos o netsh falha de um jeito que, sem isto,
+		pareceria "nenhuma regra". Devolve None se o servico esta ok ou se
+		nao deu para saber (nesse caso segue o fluxo normal)."""
+		estado = fw.service_state()
+		if estado == "stopped":
+			return _(
+				"O serviço do Firewall do Windows (Windows Defender Firewall) "
+				"está parado. Inicie o serviço no gerenciador de serviços do "
+				"Windows ou peça ao administrador; em redes corporativas ele "
+				"pode estar desativado por política de grupo."
+			)
+		if estado == "missing":
+			return _(
+				"O serviço do Firewall do Windows não existe neste "
+				"computador. Pode haver outro firewall instalado ou o serviço "
+				"foi removido por política do sistema."
+			)
+		if estado == "denied":
+			return _(
+				"O acesso ao serviço do Firewall do Windows foi negado, "
+				"provavelmente por política de grupo. Peça ao administrador "
+				"do computador."
+			)
+		return None
+
+	def _fw_guard(self):
+		"""True se o Firewall esta utilizavel; senao fala o motivo e volta
+		ao menu de origem (False)."""
+		msg = self._fw_service_message()
+		if msg:
+			self._back_say(msg)
+			return False
+		return True
+
 	def _dispatch_firewall(self, choice):
 		self._return_menu = self._show_firewall_menu
+		if choice in ("fw_rules", "fw_create", "fw_profiles") and not self._fw_guard():
+			return
 		{
 			"fw_listen":     self._fw_listen,
 			"fw_rules":      self._fw_rules,
@@ -2208,30 +2304,26 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			addrs = net.ipv6_addresses(iface) if iface else {"global": None, "link_local": None}
 			has_gw, gw_addr = net.ipv6_default_route()
 			ok, provedor = net.ipv6_connectivity_test()
-			if ok:
-				conclusao = _("IPv6 funcionando.")
-			elif addrs["global"]:
-				# Tem endereco global (ou seja, recebeu prefixo do roteador),
-				# mas mesmo assim nao chega na internet.
-				conclusao = _("IPv6 presente, mas sem internet.")
-			elif iface and not addrs["link_local"]:
-				# Nem o endereco link-local (fe80::), que todo adaptador com
-				# IPv6 ligado tem mesmo sem provedor: o protocolo esta
-				# DESATIVADO neste adaptador - dizer "provedor nao oferece"
-				# seria enganoso, o computador nem pediu IPv6 ao roteador.
-				conclusao = _(
+			veredito = net.ipv6_verdict(ok, addrs["global"], addrs["link_local"], has_gw,
+				adaptador_conhecido=bool(iface))
+			conclusao = {
+				"working": _("IPv6 funcionando."),
+				# Tem endereco global (recebeu prefixo do roteador), mas mesmo
+				# assim nao chega na internet.
+				"no_internet": _("IPv6 presente, mas sem internet."),
+				# Nem o link-local (fe80::), que todo adaptador com IPv6 ligado
+				# tem: o protocolo esta DESATIVADO neste adaptador - dizer
+				# "provedor nao oferece" seria enganoso.
+				"disabled": _(
 					"IPv6 parece estar desativado neste adaptador. Use "
 					"\"Ativar ou Desativar IPv6 no Adaptador\" no menu IPv6."
-				)
-			elif has_gw:
-				# Existe uma rota padrao IPv6 anunciada na rede (o roteador
-				# sabe encaminhar para fora), mas este dispositivo nao
-				# recebeu um endereco global proprio.
-				conclusao = _("Roteador não entrega IPv6.")
-			else:
-				# Nenhuma rota, nenhum endereco global: nada na rede local
-				# esta anunciando IPv6 utilizavel.
-				conclusao = _("Provedor não oferece IPv6.")
+				),
+				# Ha rota padrao IPv6 anunciada, mas este aparelho nao recebeu
+				# endereco global proprio.
+				"router_no_ipv6": _("Roteador não entrega IPv6."),
+				# Nenhuma rota, nenhum endereco global.
+				"provider_no_ipv6": _("Provedor não oferece IPv6."),
+			}[veredito]
 			wx.CallAfter(self._show_info, _("Diagnóstico IPv6 Completo"), su.fmt(
 				(_("Endereço IPv6 global"), addrs["global"] or _("nenhum")),
 				(_("Endereço IPv6 local (link-local)"), addrs["link_local"] or _("nenhum")),
@@ -2241,6 +2333,24 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			))
 		su.run_bg(worker)
 
+	@staticmethod
+	def _ps_indisponivel_msg():
+		"""Mensagem falada quando o PowerShell nao responde, escolhida pelo
+		motivo detectado em psh.failure_kind() (ver pshell.py)."""
+		motivo = psh.failure_kind()
+		if motivo == "missing":
+			return _("O PowerShell não foi encontrado neste computador. Este recurso precisa dele; o restante do Network Tools continua funcionando.")
+		if motivo == "blocked":
+			return _("O PowerShell está bloqueado neste computador (política de execução, AppLocker ou política de grupo). Este recurso precisa dele; peça ao administrador para liberar ou use as demais ferramentas do Network Tools.")
+		if motivo == "timeout":
+			return _("O PowerShell demorou demais para responder (máquina lenta ou antivírus verificando). Tente novamente em alguns instantes.")
+		return _(
+			"Não foi possível consultar. O PowerShell pode não estar disponível "
+			"neste computador (às vezes bloqueado por política do sistema) ou a "
+			"consulta falhou. O restante do Network Tools continua funcionando "
+			"normalmente sem ele."
+		)
+
 	def _ipv6_toggle(self):
 		"""Lista os adaptadores com o estado do IPv6 em cada um e deixa
 		ligar/desligar (ver psh.ipv6_bindings / psh.set_ipv6_enabled)."""
@@ -2248,11 +2358,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		def worker():
 			dados = psh.ipv6_bindings()
 			if dados is None:
-				wx.CallAfter(self._say, _(
-					"Não foi possível consultar os adaptadores. O PowerShell "
-					"pode não estar disponível neste computador (às vezes "
-					"bloqueado por política do sistema) ou a consulta falhou."
-				))
+				wx.CallAfter(self._say, self._ps_indisponivel_msg())
 				return
 			if not dados:
 				wx.CallAfter(self._say, _("Nenhum adaptador com IPv6 encontrado."))
@@ -2325,7 +2431,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					msg = _("IPv6 desativado em {nome}.").format(nome=nome)
 				wx.CallAfter(self._back_say, msg)
 			else:
-				wx.CallAfter(self._say, _("Erro ao alterar o IPv6: {detail}").format(detail=(saida or "").strip()[:150]))
+				if not saida and not psh.powershell_available():
+					wx.CallAfter(self._say, self._ps_indisponivel_msg())
+				else:
+					wx.CallAfter(self._say, _("Erro ao alterar o IPv6: {detail}").format(detail=(saida or "").strip()[:150]))
 		su.run_bg(worker)
 
 	# --- Registro de Comandos ---
@@ -2568,7 +2677,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 							# por isso registramos so como "sem resposta",
 							# sem inventar um endereco.
 							hops.append({"n": n, "ip": None, "ms": None})
-						wx.CallAfter(tones.beep, 880, 60)
+						if config.conf["networkTools"]["soundTracertBeep"]:
+							wx.CallAfter(tones.beep, 880, 60)
 				# O tempo limite do processo precisa crescer com o limite de
 				# saltos, senao pedir mais saltos do que o padrao corta o
 				# traceroute no meio antes de terminar.
@@ -2697,6 +2807,18 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self._back()
 
 	def _discover_devices(self):
+		"""Descobre os aparelhos da rede local (ver _discover_devices_impl),
+		com aviso de progresso e Escape para cancelar. Devolve (None, None)
+		se algo impediu a varredura OU se foi cancelada (a mensagem ja foi
+		falada)."""
+		holder = {}
+		try:
+			return self._discover_devices_impl(holder)
+		finally:
+			if holder.get("prog") is not None:
+				self._task_end(holder["prog"])
+
+	def _discover_devices_impl(self, holder):
 		"""Descoberta de dispositivos na rede local (ping+ARP+portas, com
 		verificacao cruzada contra a tabela ARP do sistema no final).
 
@@ -2746,6 +2868,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			wx.CallAfter(ui.message, _(
 				"Rede {rede}, {n} endereços."
 			).format(rede=str(netw), n=total))
+		# O total do progresso e o que VAI ser varrido (alvo), nao o tamanho da
+		# rede inteira: numa /16 ou /23 limitada a um trecho, usar a rede toda
+		# deixava o percentual sempre perto de zero e nenhuma faixa era dita.
+		prog = holder["prog"] = self._task_start(max(sum(1 for _h in alvo.hosts()), 1))
+		# translators: dica falada no inicio de uma tarefa longa
+		wx.CallAfter(ui.message, _("Pressione Escape para cancelar."))
 		found = []
 		# MACs capturados DIRETO da resposta do SendARP - ver o motivo
 		# abaixo, em _one(). Guardado separado de "arp" (a tabela do
@@ -2842,12 +2970,19 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# threads criadas de uma vez.
 		def _seguro(ip_obj):
 			# Um erro inesperado num endereco nao pode abortar a varredura.
+			if prog.cancelled:
+				return
 			try:
 				_one(ip_obj)
 			except Exception:
 				su.log.debugWarning("Network Tools: scan of %s failed", ip_obj, exc_info=True)
+			finally:
+				prog.tick()
 		with concurrent.futures.ThreadPoolExecutor(max_workers=50) as pool:
 			list(pool.map(_seguro, alvo.hosts()))
+		if prog.cancelled:
+			wx.CallAfter(self._say, _("Varredura cancelada."))
+			return None, None
 
 		# Segunda passada, so por ARP e so nos enderecos que ficaram sem
 		# resposta: aparelhos em economia de energia (celular, TV, IoT no
@@ -2858,6 +2993,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		pendentes = [h for h in alvo.hosts() if str(h) not in found_set]
 		def _arp_2a(ip_obj):
 			ip = str(ip_obj)
+			if prog.cancelled:
+				return
 			try:
 				mac_arp = su.send_arp(ip, timeout=0.6)
 			except Exception:
@@ -2870,6 +3007,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					por_metodo["arp_2a_passada"] += 1
 		with concurrent.futures.ThreadPoolExecutor(max_workers=50) as pool:
 			list(pool.map(_arp_2a, pendentes))
+		if prog.cancelled:
+			wx.CallAfter(self._say, _("Varredura cancelada."))
+			return None, None
 
 		# Verificacao cruzada: le a tabela ARP do SISTEMA (nao a nossa,
 		# a do Windows) depois que a varredura inteira termina. Ela
@@ -2969,9 +3109,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		sempre, e nunca seria semeado. Um nome de arquivo novo garante
 		que a semeadura aconteca do zero, sem depender de detectar/migrar
 		o arquivo antigo."""
-		pasta = os.path.join(globalVars.appArgs.configPath, "networkTools")
-		os.makedirs(pasta, exist_ok=True)
-		return os.path.join(pasta, "dns_servers.txt")
+		from networkToolsLib.settingsPanel import dns_list_path
+		return dns_list_path()
 
 	def _update_oui_database(self):
 		"""Baixa a base COMPLETA de fabricantes por MAC da IEEE (~3 MB,
@@ -3259,17 +3398,37 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		conexoes = config.conf["networkTools"]["speedtestConnections"] if preset_id == "large" else 1
 		# translators: mensagem falada enquanto o teste de velocidade roda em segundo plano
 		ui.message(_("Testando velocidade da internet, isso pode levar alguns segundos."))
+		# Progresso real em bytes (download + upload de todas as conexoes);
+		# o bip fica por conta do bip periodico, ja que antes de o download
+		# comecar (latencia, metadados) nao ha bytes para contar.
+		prog = self._task_start((down_bytes + up_bytes) * conexoes, beeps=True, tick_beeps=False)
+		# translators: dica falada no inicio de uma tarefa longa
+		ui.message(_("Pressione Escape para cancelar."))
+		def on_stage(nome):
+			if nome == "download":
+				wx.CallAfter(ui.message, _("Medindo download."))
+			elif nome == "upload":
+				wx.CallAfter(ui.message, _("Medindo upload."))
 		def worker():
-			result = net.internet_speed_test(down_bytes, up_bytes, connections=conexoes)
+			try:
+				result = net.internet_speed_test(down_bytes, up_bytes, connections=conexoes,
+					cancel=prog.cancel_event, on_stage=on_stage, progress=prog)
+			finally:
+				self._task_end(prog)
+			if result.get("cancelled"):
+				wx.CallAfter(self._say, _("Teste de velocidade cancelado."))
+				return
 			latency_ms = result.get("latency_ms")
 			download = result.get("download")
 			upload = result.get("upload")
 			if not download and not upload:
 				# translators: mostra o motivo real da falha (ex.: erro de rede) em vez de so dizer que falhou, para dar uma pista do que investigar
 				detalhe = result.get("download_error") or result.get("upload_error") or _("motivo desconhecido")
-				wx.CallAfter(self._say, _(
-					"Não foi possível medir a velocidade da internet ({detail})."
-				).format(detail=detalhe))
+				explicacao = net.explain_http_failure(detalhe)
+				msg = _("Não foi possível medir a velocidade da internet ({detail}).").format(detail=detalhe)
+				if explicacao:
+					msg = explicacao + " " + msg
+				wx.CallAfter(self._say, msg)
 				return
 			latency_txt = _("{ms} ms").format(ms=latency_ms) if latency_ms is not None else _("sem resposta")
 			download_txt = download or _("falhou ({detail})").format(detail=result.get("download_error") or _("motivo desconhecido"))
@@ -3316,6 +3475,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			else:
 				linhas.append((_("Metadados do Cloudflare"), _("não disponíveis ({detail})").format(
 					detail=meta.get("error") or _("motivo desconhecido"))))
+				_expl = net.explain_http_failure(meta.get("error"))
+				if _expl:
+					linhas.append((_("Observação"), _expl))
 
 			# Diagnostico inteligente: velocidade de download/upload alta
 			# sozinha nao garante uma conexao BOA pra tempo real (chamada
@@ -4731,7 +4893,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self._fw_dados = (entrada, saida)
 			self._fw_aviso = aviso
 			if not entrada and not saida:
-				wx.CallAfter(self._say, _("Nenhuma regra de firewall ativa encontrada."))
+				wx.CallAfter(self._say, self._fw_service_message() or _("Nenhuma regra de firewall ativa encontrada."))
 				return
 			wx.CallAfter(self._show_fw_list)
 		su.run_bg(worker)
@@ -5052,7 +5214,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		def worker():
 			perfis = fw.firewall_profiles_state()
 			if not perfis:
-				wx.CallAfter(self._say, _("Não foi possível consultar o status do firewall."))
+				wx.CallAfter(self._say, self._fw_service_message() or _(
+					"Não foi possível consultar o status do firewall. Ele pode estar "
+					"bloqueado por política de grupo ou o serviço pode não estar respondendo."))
 				return
 			linhas = [
 				_("{perfil}: {status}").format(
@@ -5142,13 +5306,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				return
 			dados = psh.adapter_rich_diagnostics(iface)
 			if dados is None:
-				wx.CallAfter(self._say, _(
-					"Não foi possível obter o diagnóstico avançado. O "
-					"PowerShell pode não estar disponível neste computador "
-					"(às vezes bloqueado por política do sistema) ou a "
-					"consulta falhou. O restante do Network Tools continua "
-					"funcionando normalmente sem ele."
-				))
+				wx.CallAfter(self._say, self._ps_indisponivel_msg())
 				return
 			# DNS Servers vem como lista, misturando IPv4/IPv6 sem ordem -
 			# agrupa IPv4 primeiro (mais lido no dia a dia), depois IPv6,

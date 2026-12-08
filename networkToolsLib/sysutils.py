@@ -1454,6 +1454,95 @@ def run_rc(args, timeout=30, admin=False):
 		return None, str(e)
 
 
+class Progress:
+	"""Acompanhamento de uma tarefa longa (varredura, teste de velocidade)
+	para quem usa leitor de tela: avisos falados POUCOS e espacados (em
+	faixas de porcentagem, com intervalo minimo entre eles - nunca uma
+	fala por item, o que inundaria a fila de fala do NVDA), mais um bip
+	curto e discreto de vez em quando (tom que sobe com o progresso) e um
+	sinal de cancelamento (threading.Event) que a tarefa consulta. Nao
+	conhece wx/ui/tones: quem usa passa as funcoes `announce(pct)` e
+	`beep(pct)` (ver globalPlugins/networkTools.py).
+	"""
+
+	def __init__(self, total=0, announce=None, beep=None, pct_step=25,
+			min_announce_interval=4.0, min_beep_interval=2.0, tick_beeps=True):
+		self.total = max(int(total), 0)
+		self.done = 0
+		self.cancel_event = threading.Event()
+		self._announce = announce
+		self._beep = beep
+		self._pct_step = max(int(pct_step), 1)
+		self._min_announce = float(min_announce_interval)
+		self._min_beep = float(min_beep_interval)
+		# tick_beeps=False: o bip vem so de start_beeps() (periodico), nao a cada tick.
+		self._tick_beeps = tick_beeps
+		self._next_pct = self._pct_step
+		self._last_announce = time.monotonic()
+		self._last_beep = 0.0
+		self._lock = threading.Lock()
+		self._ticker = None
+		self._ticker_stop = threading.Event()
+
+	@property
+	def cancelled(self):
+		return self.cancel_event.is_set()
+
+	def cancel(self):
+		self.cancel_event.set()
+
+	def percent(self):
+		if not self.total:
+			return 0
+		return min(100, int(self.done * 100 / self.total))
+
+	def tick(self, n=1):
+		"""Conta n itens concluidos e, se for hora, avisa/da o bip."""
+		with self._lock:
+			self.done += n
+			pct = self.percent()
+			agora = time.monotonic()
+			falar = None
+			bipar = None
+			if self._beep and self._tick_beeps and agora - self._last_beep >= self._min_beep:
+				self._last_beep = agora
+				bipar = pct
+			# So avisa quando passa da proxima faixa E ja passou o
+			# intervalo minimo; faixas puladas viram UM aviso so (o da
+			# porcentagem atual), nunca varios de uma vez. 100% nao e
+			# avisado aqui (o resultado final ja fala).
+			if (self._announce and pct >= self._next_pct and pct < 100
+					and agora - self._last_announce >= self._min_announce):
+				falar = pct
+				self._next_pct = (pct // self._pct_step + 1) * self._pct_step
+				self._last_announce = agora
+		if bipar is not None:
+			self._safe(self._beep, bipar)
+		if falar is not None:
+			self._safe(self._announce, falar)
+
+	def start_beeps(self, interval=3.0):
+		"""Para tarefas sem contagem de itens: bip periodico em thread
+		propria ate finish()."""
+		if not self._beep or self._ticker is not None:
+			return
+		def _loop():
+			while not self._ticker_stop.wait(interval):
+				self._safe(self._beep, self.percent())
+		self._ticker = threading.Thread(target=_loop, daemon=True)
+		self._ticker.start()
+
+	def finish(self):
+		self._ticker_stop.set()
+
+	@staticmethod
+	def _safe(fn, *args):
+		try:
+			fn(*args)
+		except Exception:
+			log.debugWarning("Network Tools: progress callback failed", exc_info=True)
+
+
 # Chamado (sem argumentos) quando uma tarefa em segundo plano termina com
 # excecao. O plugin define isto para avisar o usuario por voz; fora do
 # NVDA (testes) fica None e so o log registra.

@@ -925,10 +925,6 @@ msgstr "删除规则时出错：{detail}"
 msgid "Consultando status do firewall, aguarde."
 msgstr "正在查询防火墙状态，请稍候。"
 
-#: globalPlugins/networkTools.py:1187
-msgid "Não foi possível consultar o status do firewall."
-msgstr "无法查询防火墙状态。"
-
 #: globalPlugins/networkTools.py:1190
 #, python-brace-format
 msgid "{perfil}: {status}"
@@ -1654,15 +1650,6 @@ msgstr "正在通过 PowerShell 查询高级诊断，请稍候(首次可能需�
 msgid "Estado da conexão"
 msgstr "连接状态"
 
-msgid ""
-"Não foi possível obter o diagnóstico avançado. O PowerShell pode não estar "
-"disponível neste computador (às vezes bloqueado por política do sistema) ou "
-"a consulta falhou. O restante do Network Tools continua funcionando "
-"normalmente sem ele."
-msgstr ""
-"无法获取高级诊断。此计算机上可能没有 PowerShell(有时会被系统策略阻止)，或查询失败。Network Tools "
-"的其余功能在没有它的情况下仍可正常运行。"
-
 msgid "Descrição do adaptador"
 msgstr "适配器描述"
 
@@ -2224,12 +2211,6 @@ msgstr "此适配器上的 IPv6 似乎已停用。请使用 IPv6 菜单中的“
 msgid "Nenhum adaptador com IPv6 encontrado."
 msgstr "未找到支持 IPv6 的适配器。"
 
-msgid ""
-"Não foi possível consultar os adaptadores. O PowerShell pode não estar "
-"disponível neste computador (às vezes bloqueado por política do sistema) ou "
-"a consulta falhou."
-msgstr "无法查询适配器。此计算机上的 PowerShell 可能不可用（有时被系统策略阻止），或查询失败。"
-
 msgid "conectado"
 msgstr "已连接"
 
@@ -2471,3 +2452,154 @@ msgstr "{hora} - 延迟过高（{dur}，峰值 {ms} 毫秒）"
 
 msgid "{hora} - Queda ({dur}) - {motivo}"
 msgstr "{hora} - 中断（{dur}）- {motivo}"
+
+msgid ""
+"A conexão foi recusada ou bloqueada, provavelmente por um firewall ou filtro"
+" da rede. Peça ao administrador para liberar os endereços do Cloudflare "
+"usados no teste (speed.cloudflare.com)."
+msgstr ""
+"连接被拒绝或被阻止，可能是防火墙或网络过滤器所致。请管理员放行测试所用的 Cloudflare 地址 (speed.cloudflare.com)。"
+
+msgid ""
+"A conexão segura (SSL/TLS) foi recusada. Isso costuma ocorrer quando um "
+"firewall corporativo inspeciona o tráfego com um certificado próprio, ou "
+"quando a data e hora do computador estão erradas."
+msgstr "安全连接 (SSL/TLS) 被拒绝。通常是企业防火墙用自己的证书检查流量，或计算机的日期和时间不正确所致。"
+
+msgid "Cancelando."
+msgstr "正在取消。"
+
+msgid "Diagnóstico de Rede"
+msgstr "网络诊断"
+
+msgid "Medindo download."
+msgstr "正在测量下载速度。"
+
+msgid "Medindo upload."
+msgstr "正在测量上传速度。"
+
+msgid ""
+"Não foi possível consultar o status do firewall. Ele pode estar bloqueado "
+"por política de grupo ou o serviço pode não estar respondendo."
+msgstr "无法查询防火墙状态。可能被组策略阻止，或服务没有响应。"
+
+msgid ""
+"Não foi possível consultar. O PowerShell pode não estar disponível neste "
+"computador (às vezes bloqueado por política do sistema) ou a consulta "
+"falhou. O restante do Network Tools continua funcionando normalmente sem "
+"ele."
+msgstr ""
+"无法查询。此计算机上的 PowerShell 可能不可用（有时被系统策略阻止），或查询失败。没有它，Network Tools 的其余功能仍可正常使用。"
+
+msgid ""
+"Não foi possível resolver o nome do servidor do teste. Verifique o DNS e a "
+"conexão com a internet."
+msgstr "无法解析测试服务器的名称。请检查 DNS 和互联网连接。"
+
+msgid ""
+"O PowerShell demorou demais para responder (máquina lenta ou antivírus "
+"verificando). Tente novamente em alguns instantes."
+msgstr "PowerShell 响应时间过长（计算机较慢或杀毒软件正在扫描）。请稍后再试。"
+
+msgid ""
+"O PowerShell está bloqueado neste computador (política de execução, "
+"AppLocker ou política de grupo). Este recurso precisa dele; peça ao "
+"administrador para liberar ou use as demais ferramentas do Network Tools."
+msgstr ""
+"此计算机上的 PowerShell 被阻止（执行策略、AppLocker 或组策略）。此功能需要它；请管理员放行，或使用 Network Tools "
+"的其他功能。"
+
+msgid ""
+"O PowerShell não foi encontrado neste computador. Este recurso precisa dele;"
+" o restante do Network Tools continua funcionando."
+msgstr "在此计算机上找不到 PowerShell。此功能需要它；Network Tools 的其余功能仍可使用。"
+
+msgid ""
+"O acesso ao serviço do Firewall do Windows foi negado, provavelmente por "
+"política de grupo. Peça ao administrador do computador."
+msgstr "访问 Windows 防火墙服务被拒绝，可能是组策略所致。请联系计算机管理员。"
+
+msgid ""
+"O servidor do teste não respondeu a tempo. A conexão pode estar muito lenta "
+"ou um firewall pode estar descartando o tráfego."
+msgstr "测试服务器未及时响应。可能是连接非常慢，或防火墙丢弃了流量。"
+
+msgid ""
+"O serviço do Firewall do Windows (Windows Defender Firewall) está parado. "
+"Inicie o serviço no gerenciador de serviços do Windows ou peça ao "
+"administrador; em redes corporativas ele pode estar desativado por política "
+"de grupo."
+msgstr ""
+"Windows 防火墙服务 (Windows Defender Firewall) 已停止。请在 Windows "
+"服务中启动它或联系管理员；在企业网络中它可能被组策略禁用。"
+
+msgid ""
+"O serviço do Firewall do Windows não existe neste computador. Pode haver "
+"outro firewall instalado ou o serviço foi removido por política do sistema."
+msgstr "此计算机上不存在 Windows 防火墙服务。可能安装了其他防火墙，或服务已被系统策略删除。"
+
+msgid "Observação"
+msgstr "说明"
+
+msgid ""
+"Parece haver um proxy exigindo autenticação ou barrando a conexão. Em redes "
+"corporativas, peça ao administrador para liberar o acesso à internet ou "
+"configure o proxy do Windows."
+msgstr "似乎有代理要求身份验证或阻止了连接。在企业网络中，请管理员放行互联网访问，或配置 Windows 代理。"
+
+msgid ""
+"Parâmetros e lista de servidores DNS restaurados para os valores de fábrica."
+msgstr "参数和 DNS 服务器列表已恢复为出厂值。"
+
+msgid ""
+"Parâmetros restaurados para os valores de fábrica. A lista de servidores DNS"
+" foi mantida."
+msgstr "参数已恢复为出厂值。DNS 服务器列表已保留。"
+
+msgid ""
+"Parâmetros restaurados, mas não foi possível restaurar a lista de servidores"
+" DNS."
+msgstr "参数已恢复，但无法恢复 DNS 服务器列表。"
+
+msgid "Pressione Escape para cancelar."
+msgstr "按 Esc 键取消。"
+
+msgid "Rest&aurar padrões"
+msgstr "恢复默认值(&A)"
+
+msgid "Restaurar padrões"
+msgstr "恢复默认值"
+
+msgid ""
+"Restaurar também a lista de servidores DNS para a lista padrão? Os "
+"servidores que você adicionou ou removeu serão perdidos."
+msgstr "是否同时将 DNS 服务器列表恢复为默认列表？您添加或删除的服务器将丢失。"
+
+msgid ""
+"Restaurar todos os parâmetros do Network Tools para os valores de fábrica? "
+"Sua lista personalizada de servidores DNS não será alterada."
+msgstr "是否将 Network Tools 的所有参数恢复为出厂值？您的自定义 DNS 服务器列表不会改变。"
+
+msgid "Teste de Velocidade"
+msgstr "速度测试"
+
+msgid "Teste de velocidade cancelado."
+msgstr "速度测试已取消。"
+
+msgid "Varredura cancelada."
+msgstr "扫描已取消。"
+
+msgid "{pct}% concluído."
+msgstr "已完成 {pct}%。"
+
+msgid "Sons"
+msgstr "声音"
+
+msgid "&Bip durante tarefas longas (varredura e teste de velocidade)"
+msgstr "长时间任务期间发出提示音(&B)（扫描和速度测试）"
+
+msgid "Falar a porcentagem de pr&ogresso nas tarefas longas"
+msgstr "在长时间任务中朗读进度百分比(&O)"
+
+msgid "Bip a cada salto (&hop) do Rastreio de Rota"
+msgstr "路由跟踪每一跳发出提示音 (&hop)"

@@ -62,7 +62,7 @@ RX_PING_TTL = re.compile(r"TTL[=:]\s*(\d+)", re.I)
 # "Perdidos" em 7 idiomas, aproveitamos que a ORDEM e o FORMATO ("=N" tres
 # vezes seguido de "(N%") sao sempre os mesmos em qualquer idioma do
 # Windows - deteccao estrutural, mais robusta que rotulos traduzidos.
-RX_PING_SUMMARY = re.compile(r"=\s*(\d+)[^=\n]*=\s*(\d+)[^=\n]*=\s*(\d+)[^=\n]*\(\s*(\d+)\s*%")
+RX_PING_SUMMARY = re.compile(r"=\s*(\d+)[^=\n]*=\s*(\d+)[^=\n]*=\s*(\d+)[^=\n]*\([^\d)\n]*(\d+)\s*%")
 # IP resolvido mostrado entre colchetes na primeira linha do ping (ex.:
 # "Disparando google.com [142.250.72.14] com 32 bytes..."). Tambem
 # independe de idioma - so aparece quando o destino e um nome, nao um IP.

@@ -937,10 +937,6 @@ msgstr "Error removing the rule: {detail}"
 msgid "Consultando status do firewall, aguarde."
 msgstr "Checking firewall status, please wait."
 
-#: globalPlugins/networkTools.py:1187
-msgid "Não foi possível consultar o status do firewall."
-msgstr "Could not check the firewall status."
-
 #: globalPlugins/networkTools.py:1190
 #, python-brace-format
 msgid "{perfil}: {status}"
@@ -1683,16 +1679,6 @@ msgstr ""
 msgid "Estado da conexão"
 msgstr "Connection state"
 
-msgid ""
-"Não foi possível obter o diagnóstico avançado. O PowerShell pode não estar "
-"disponível neste computador (às vezes bloqueado por política do sistema) ou "
-"a consulta falhou. O restante do Network Tools continua funcionando "
-"normalmente sem ele."
-msgstr ""
-"Could not get the advanced diagnostics. PowerShell may not be available on "
-"this computer (sometimes blocked by system policy) or the query failed. The "
-"rest of Network Tools continues to work normally without it."
-
 msgid "Descrição do adaptador"
 msgstr "Adapter description"
 
@@ -2305,14 +2291,6 @@ msgstr ""
 msgid "Nenhum adaptador com IPv6 encontrado."
 msgstr "No adapter with IPv6 found."
 
-msgid ""
-"Não foi possível consultar os adaptadores. O PowerShell pode não estar "
-"disponível neste computador (às vezes bloqueado por política do sistema) ou "
-"a consulta falhou."
-msgstr ""
-"Could not query the adapters. PowerShell may not be available on this "
-"computer (sometimes blocked by system policy) or the query failed."
-
 msgid "conectado"
 msgstr "connected"
 
@@ -2558,3 +2536,184 @@ msgstr "{hora} - High latency ({dur}, peak of {ms} ms)"
 
 msgid "{hora} - Queda ({dur}) - {motivo}"
 msgstr "{hora} - Drop ({dur}) - {motivo}"
+
+msgid ""
+"A conexão foi recusada ou bloqueada, provavelmente por um firewall ou filtro"
+" da rede. Peça ao administrador para liberar os endereços do Cloudflare "
+"usados no teste (speed.cloudflare.com)."
+msgstr ""
+"The connection was refused or blocked, probably by a firewall or network "
+"filter. Ask the administrator to allow the Cloudflare addresses used by the "
+"test (speed.cloudflare.com)."
+
+msgid ""
+"A conexão segura (SSL/TLS) foi recusada. Isso costuma ocorrer quando um "
+"firewall corporativo inspeciona o tráfego com um certificado próprio, ou "
+"quando a data e hora do computador estão erradas."
+msgstr ""
+"The secure connection (SSL/TLS) was refused. This usually happens when a "
+"corporate firewall inspects traffic with its own certificate, or when the "
+"computer's date and time are wrong."
+
+msgid "Cancelando."
+msgstr "Cancelling."
+
+msgid "Diagnóstico de Rede"
+msgstr "Network Diagnostics"
+
+msgid "Medindo download."
+msgstr "Measuring download."
+
+msgid "Medindo upload."
+msgstr "Measuring upload."
+
+msgid ""
+"Não foi possível consultar o status do firewall. Ele pode estar bloqueado "
+"por política de grupo ou o serviço pode não estar respondendo."
+msgstr ""
+"Could not query the firewall status. It may be blocked by group policy, or "
+"the service may not be responding."
+
+msgid ""
+"Não foi possível consultar. O PowerShell pode não estar disponível neste "
+"computador (às vezes bloqueado por política do sistema) ou a consulta "
+"falhou. O restante do Network Tools continua funcionando normalmente sem "
+"ele."
+msgstr ""
+"Could not query. PowerShell may not be available on this computer (sometimes"
+" blocked by system policy), or the query failed. The rest of Network Tools "
+"keeps working normally without it."
+
+msgid ""
+"Não foi possível resolver o nome do servidor do teste. Verifique o DNS e a "
+"conexão com a internet."
+msgstr ""
+"Could not resolve the test server's name. Check the DNS and the internet "
+"connection."
+
+msgid ""
+"O PowerShell demorou demais para responder (máquina lenta ou antivírus "
+"verificando). Tente novamente em alguns instantes."
+msgstr ""
+"PowerShell took too long to respond (slow machine or antivirus scanning). "
+"Try again in a few moments."
+
+msgid ""
+"O PowerShell está bloqueado neste computador (política de execução, "
+"AppLocker ou política de grupo). Este recurso precisa dele; peça ao "
+"administrador para liberar ou use as demais ferramentas do Network Tools."
+msgstr ""
+"PowerShell is blocked on this computer (execution policy, AppLocker or group"
+" policy). This feature needs it; ask the administrator to allow it, or use "
+"the other Network Tools features."
+
+msgid ""
+"O PowerShell não foi encontrado neste computador. Este recurso precisa dele;"
+" o restante do Network Tools continua funcionando."
+msgstr ""
+"PowerShell was not found on this computer. This feature needs it; the rest "
+"of Network Tools keeps working."
+
+msgid ""
+"O acesso ao serviço do Firewall do Windows foi negado, provavelmente por "
+"política de grupo. Peça ao administrador do computador."
+msgstr ""
+"Access to the Windows Firewall service was denied, probably by group policy."
+" Ask the computer's administrator."
+
+msgid ""
+"O servidor do teste não respondeu a tempo. A conexão pode estar muito lenta "
+"ou um firewall pode estar descartando o tráfego."
+msgstr ""
+"The test server did not respond in time. The connection may be very slow, or"
+" a firewall may be dropping the traffic."
+
+msgid ""
+"O serviço do Firewall do Windows (Windows Defender Firewall) está parado. "
+"Inicie o serviço no gerenciador de serviços do Windows ou peça ao "
+"administrador; em redes corporativas ele pode estar desativado por política "
+"de grupo."
+msgstr ""
+"The Windows Firewall service (Windows Defender Firewall) is stopped. Start "
+"the service in Windows Services or ask the administrator; on corporate "
+"networks it may be disabled by group policy."
+
+msgid ""
+"O serviço do Firewall do Windows não existe neste computador. Pode haver "
+"outro firewall instalado ou o serviço foi removido por política do sistema."
+msgstr ""
+"The Windows Firewall service does not exist on this computer. Another "
+"firewall may be installed, or the service was removed by system policy."
+
+msgid "Observação"
+msgstr "Note"
+
+msgid ""
+"Parece haver um proxy exigindo autenticação ou barrando a conexão. Em redes "
+"corporativas, peça ao administrador para liberar o acesso à internet ou "
+"configure o proxy do Windows."
+msgstr ""
+"There seems to be a proxy requiring authentication or blocking the "
+"connection. On corporate networks, ask the administrator to allow internet "
+"access or set up the Windows proxy."
+
+msgid ""
+"Parâmetros e lista de servidores DNS restaurados para os valores de fábrica."
+msgstr "Parameters and DNS server list restored to factory values."
+
+msgid ""
+"Parâmetros restaurados para os valores de fábrica. A lista de servidores DNS"
+" foi mantida."
+msgstr "Parameters restored to factory values. The DNS server list was kept."
+
+msgid ""
+"Parâmetros restaurados, mas não foi possível restaurar a lista de servidores"
+" DNS."
+msgstr "Parameters restored, but the DNS server list could not be restored."
+
+msgid "Pressione Escape para cancelar."
+msgstr "Press Escape to cancel."
+
+msgid "Rest&aurar padrões"
+msgstr "Rest&ore defaults"
+
+msgid "Restaurar padrões"
+msgstr "Restore defaults"
+
+msgid ""
+"Restaurar também a lista de servidores DNS para a lista padrão? Os "
+"servidores que você adicionou ou removeu serão perdidos."
+msgstr ""
+"Also restore the DNS server list to the default list? Servers you added or "
+"removed will be lost."
+
+msgid ""
+"Restaurar todos os parâmetros do Network Tools para os valores de fábrica? "
+"Sua lista personalizada de servidores DNS não será alterada."
+msgstr ""
+"Restore all Network Tools parameters to factory values? Your custom DNS "
+"server list will not be changed."
+
+msgid "Teste de Velocidade"
+msgstr "Speed Test"
+
+msgid "Teste de velocidade cancelado."
+msgstr "Speed test cancelled."
+
+msgid "Varredura cancelada."
+msgstr "Scan cancelled."
+
+msgid "{pct}% concluído."
+msgstr "{pct}% done."
+
+msgid "Sons"
+msgstr "Sounds"
+
+msgid "&Bip durante tarefas longas (varredura e teste de velocidade)"
+msgstr "&Beep during long tasks (scan and speed test)"
+
+msgid "Falar a porcentagem de pr&ogresso nas tarefas longas"
+msgstr "Speak the percentage of pr&ogress in long tasks"
+
+msgid "Bip a cada salto (&hop) do Rastreio de Rota"
+msgstr "Beep at each hop (&hop) of the Traceroute"

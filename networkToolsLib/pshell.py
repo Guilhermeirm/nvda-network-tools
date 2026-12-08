@@ -30,6 +30,16 @@ _unavailable_since = 0.0
 _RETRY_SECONDS = 60.0
 _PROBE_TIMEOUT = 30
 _probe_lock = threading.Lock()
+# Motivo da ultima falha do teste de disponibilidade: "missing" (executavel
+# nao existe), "blocked" (politica de execucao/AppLocker/Group Policy ou
+# acesso negado ao iniciar o processo), "timeout" (nao respondeu a tempo -
+# maquina lenta, antivirus varrendo) ou "failed" (outro erro). Detectado por
+# TIPO de excecao e por identificadores de erro do proprio PowerShell
+# ("UnauthorizedAccess", "PSSecurityException"), que nao sao traduzidos -
+# nao por frases do idioma do Windows.
+_failure_kind = None
+_BLOCK_MARKERS = (b"unauthorizedaccess", b"pssecurityexception", b"executionpolicy",
+	b"applocker", b"constrainedlanguage")
 
 # Forca a saida em UTF-8: o PowerShell 5.1 escreve no stdout redirecionado
 # usando a pagina de codigo OEM do console, e nomes de adaptador com
@@ -49,7 +59,7 @@ def powershell_available():
 	funcionar aqui e deve avisar o usuario com clareza em vez de travar.
 	O resultado positivo fica em cache; o negativo e reavaliado depois de
 	_RETRY_SECONDS."""
-	global _available_cache, _unavailable_since
+	global _available_cache, _unavailable_since, _failure_kind
 	with _probe_lock:
 		if _available_cache is True:
 			return True
@@ -60,11 +70,33 @@ def powershell_available():
 				_powershell_args("1"),
 				capture_output=True, timeout=_PROBE_TIMEOUT, **popen_kwargs())
 			_available_cache = (r.returncode == 0)
+			if not _available_cache:
+				bruto = ((r.stderr or b"") + (r.stdout or b"")).lower().replace(b" ", b"")
+				_failure_kind = "blocked" if any(m in bruto for m in _BLOCK_MARKERS) else "failed"
+		except FileNotFoundError:
+			_available_cache = False
+			_failure_kind = "missing"
+		except PermissionError:
+			_available_cache = False
+			_failure_kind = "blocked"
+		except subprocess.TimeoutExpired:
+			_available_cache = False
+			_failure_kind = "timeout"
 		except Exception:
 			_available_cache = False
-		if not _available_cache:
+			_failure_kind = "failed"
+		if _available_cache:
+			_failure_kind = None
+		else:
 			_unavailable_since = time.monotonic()
 		return _available_cache
+
+
+def failure_kind():
+	"""Por que o PowerShell nao esta disponivel ("missing", "blocked",
+	"timeout", "failed") ou None se esta disponivel / ainda nao testado.
+	Serve so para escolher a mensagem falada mais util para a pessoa."""
+	return _failure_kind
 
 
 def _ps_escape(value):

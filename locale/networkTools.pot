@@ -1,0 +1,2188 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: networkTools 1.2.0\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid " (e {ip} como secundário)"
+msgstr ""
+
+msgid " (em uso agora)"
+msgstr ""
+
+msgid " - {n} vezes"
+msgstr ""
+
+msgid "\"{ip}\" está duplicado - apareceu mais de uma vez na lista."
+msgstr ""
+
+msgid "\"{ip}\" não é um endereço IPv4 válido."
+msgstr ""
+
+msgid "&Aplicar"
+msgstr ""
+
+msgid "&Ações"
+msgstr ""
+
+msgid "&Bip durante tarefas longas (varredura e teste de velocidade)"
+msgstr ""
+
+msgid "&Confirmar"
+msgstr ""
+
+msgid "&Consultas no Teste de um Servidor DNS avulso:"
+msgstr ""
+
+msgid "&Fechar"
+msgstr ""
+
+msgid "&Iniciar o Monitor de Conexão automaticamente com o NVDA"
+msgstr ""
+
+msgid "&Não, manter atual"
+msgstr ""
+
+msgid "&Salvar"
+msgstr ""
+
+msgid "&Sim, trocar"
+msgstr ""
+
+msgid "&Tamanho padrão do Teste de Velocidade:"
+msgstr ""
+
+msgid "(resposta oculta: pode conter dados sensíveis)"
+msgstr ""
+
+msgid ", jitter {j} ms, perda {p}%"
+msgstr ""
+
+msgid ""
+"A base de fabricantes já estava atualizada - não foi necessário baixar de "
+"novo."
+msgstr ""
+
+msgid ""
+"A conexão foi recusada ou bloqueada, provavelmente por um firewall ou filtro"
+" da rede. Peça ao administrador para liberar os endereços do Cloudflare "
+"usados no teste (speed.cloudflare.com)."
+msgstr ""
+
+msgid ""
+"A conexão segura (SSL/TLS) foi recusada. Isso costuma ocorrer quando um "
+"firewall corporativo inspeciona o tráfego com um certificado próprio, ou "
+"quando a data e hora do computador estão erradas."
+msgstr ""
+
+msgid ""
+"A interface selecionada ({iface}) não tem endereço IP configurado no "
+"momento."
+msgstr ""
+
+msgid "A interface selecionada ({iface}) não é um adaptador Wi-Fi."
+msgstr ""
+
+msgid ""
+"A porta {porta} está entre as que a maioria dos provedores de internet "
+"bloqueia por padrão, independente de qualquer configuração sua. Mesmo um "
+"resultado local positivo aqui não garante acesso vindo de fora da sua rede."
+msgstr ""
+
+msgid ""
+"A rede {rede} tem {n} endereços, grande demais para varrer inteira. Varrendo"
+" só {bloco}, onde você está; aparelhos já conhecidos da tabela ARP em toda a"
+" rede também entram."
+msgstr ""
+
+msgid ""
+"A regra \"{nome}\" ({direcao}) não foi criada pelo Network Tools - desativá-"
+"la pode afetar outro programa ou uma exceção do sistema. Continuar mesmo "
+"assim?"
+msgstr ""
+
+msgid ""
+"A regra \"{nome}\" ({direcao}) não foi criada pelo Network Tools - removê-la"
+" pode afetar outro programa ou uma exceção do sistema. Continuar mesmo "
+"assim?"
+msgstr ""
+
+msgid "ASN"
+msgstr ""
+
+msgid "Abre o menu do Network Tools"
+msgstr ""
+
+msgid "Abrindo {ip} no navegador."
+msgstr ""
+
+msgid "Abrir no navegador"
+msgstr ""
+
+msgid "Adaptador"
+msgstr ""
+
+msgid "Adaptador desconectado"
+msgstr ""
+
+msgid "Aguardando a primeira verificação..."
+msgstr ""
+
+msgid "Ainda não existe nenhuma base local baixada."
+msgstr ""
+
+msgid "Algo escutando agora"
+msgstr ""
+
+msgid ""
+"Apagar todas as estatísticas e o histórico de eventos do Monitor? Ele "
+"continua ligado e recomeça a contar agora."
+msgstr ""
+
+msgid ""
+"Apesar da velocidade medida ser boa, sua conexão parece instável ({motivos})"
+" - isso pode causar travamentos em chamadas de voz/vídeo e jogos online, "
+"mesmo com download/upload rápidos."
+msgstr ""
+
+msgid "Aplicando DNS, aguarde."
+msgstr ""
+
+msgid "Aplicando {ip}, aguarde."
+msgstr ""
+
+msgid "Aplicar DNS Personalizado"
+msgstr ""
+
+msgid "Aplicar DNS Personalizado (Admin)"
+msgstr ""
+
+msgid "Arquivo de texto (*.txt)|*.txt"
+msgstr ""
+
+msgid "Atenção: conexão de rede perdida."
+msgstr ""
+
+msgid ""
+"Atenção: conexão perdida - o roteador também não está respondendo (parece "
+"ser um problema na rede local)."
+msgstr ""
+
+msgid "Atenção: conexão perdida - {motivo}."
+msgstr ""
+
+msgid "Atenção: latência alta - {ms} ms (limite: {limite} ms)."
+msgstr ""
+
+msgid ""
+"Atenção: o monitor de conexão está com falhas repetidas e pode não estar "
+"funcionando corretamente."
+msgstr ""
+
+msgid "Ativando o IPv6, aguarde."
+msgstr ""
+
+msgid "Ativando regra, aguarde."
+msgstr ""
+
+msgid "Ativar a regra (Admin)"
+msgstr ""
+
+msgid "Ativar o IPv6 neste adaptador (Admin)"
+msgstr ""
+
+msgid "Ativar ou Desativar IPv6 no Adaptador (Admin)"
+msgstr ""
+
+msgid "Atualizar Base de Fabricantes Completa"
+msgstr ""
+
+msgid "Autenticação"
+msgstr ""
+
+msgid "Automático"
+msgstr ""
+
+msgid "Avisar quando a &latência do Monitor passar de (ms; 0 = não avisar):"
+msgstr ""
+
+msgid "Aviso"
+msgstr ""
+
+msgid ""
+"Aviso: sem conexão no momento - o roteador também não está respondendo "
+"(parece ser um problema na rede local)."
+msgstr ""
+
+msgid "Aviso: sem conexão no momento - {motivo}."
+msgstr ""
+
+msgid "Aviso: sem conexão no momento."
+msgstr ""
+
+msgid "Ação"
+msgstr ""
+
+msgid "BSSID (roteador)"
+msgstr ""
+
+msgid ""
+"Base de fabricantes atualizada com sucesso - {n} fabricantes disponíveis. A "
+"Varredura de Dispositivos já vai usar ela a partir de agora."
+msgstr ""
+
+msgid "Baseada em Porta"
+msgstr ""
+
+msgid "Baseada em Programa"
+msgstr ""
+
+msgid "Bem-sucedida"
+msgstr ""
+
+msgid "Bip a cada salto (&hop) do Rastreio de Rota"
+msgstr ""
+
+msgid "Bloquear"
+msgstr ""
+
+msgid "Buscando IP público, aguarde."
+msgstr ""
+
+msgid ""
+"Buscando o DNS mais rápido e estável entre os servidores da sua lista ({n} "
+"consultas por servidor), aguarde."
+msgstr ""
+
+msgid "Buscar Melhor DNS"
+msgstr ""
+
+msgid "Bytes enviados"
+msgstr ""
+
+msgid "Bytes recebidos"
+msgstr ""
+
+msgid "Cache DNS limpo"
+msgstr ""
+
+msgid "Caminho completo do programa (se a regra for baseada em programa):"
+msgstr ""
+
+msgid "Canal"
+msgstr ""
+
+msgid "Cancelando."
+msgstr ""
+
+msgid "Cancelar"
+msgstr ""
+
+msgid "Causa"
+msgstr ""
+
+msgid "Cidade"
+msgstr ""
+
+msgid "Comando"
+msgstr ""
+
+msgid "Comando copiado."
+msgstr ""
+
+msgid "Conclusão"
+msgstr ""
+
+msgid "Conectado ({ms} ms de latência do DNS/internet na última verificação)"
+msgstr ""
+
+msgid ""
+"Conectado via cabo Ethernet (adaptador: {iface}). Nenhuma rede Wi-Fi ativa "
+"no momento."
+msgstr ""
+
+msgid ""
+"Conectado. Latência média de {iface}: {gw} ms. Latência média do "
+"DNS/internet: {dns} ms."
+msgstr ""
+
+msgid "Conectado. Latência média do DNS/internet: {ms} ms."
+msgstr ""
+
+msgid "Conectividade de saída"
+msgstr ""
+
+msgid "Conexão"
+msgstr ""
+
+msgid "Conexão de rede perdida (há {dur})."
+msgstr ""
+
+msgid "Conexão local de teste"
+msgstr ""
+
+msgid "Conexão restabelecida após {dur} sem conexão."
+msgstr ""
+
+msgid "Conexão restabelecida."
+msgstr ""
+
+msgid "Conexões paralelas no preset &Grande do Teste de Velocidade:"
+msgstr ""
+
+msgid "Conexões paralelas usadas"
+msgstr ""
+
+msgid "Configurar IP Estático"
+msgstr ""
+
+msgid "Confirmar Desativação de Regra do Sistema"
+msgstr ""
+
+msgid "Confirmar Desativação do IPv6"
+msgstr ""
+
+msgid "Confirmar Regra de Entrada"
+msgstr ""
+
+msgid "Confirmar Remoção de Regra do Sistema"
+msgstr ""
+
+msgid "Consultando DNS, aguarde."
+msgstr ""
+
+msgid "Consultando IP, aguarde."
+msgstr ""
+
+msgid "Consultando Wi-Fi, aguarde."
+msgstr ""
+
+msgid ""
+"Consultando diagnóstico avançado via PowerShell, aguarde (pode levar alguns "
+"segundos na primeira vez)."
+msgstr ""
+
+msgid "Consultando o IPv6 nos adaptadores, aguarde."
+msgstr ""
+
+msgid "Consultando portas em escuta, aguarde."
+msgstr ""
+
+msgid "Consultando regras de firewall ativas, aguarde."
+msgstr ""
+
+msgid "Consultando status do firewall, aguarde."
+msgstr ""
+
+msgid "Consultando {ip}, aguarde."
+msgstr ""
+
+msgid "Consultar o Whois deste salto"
+msgstr ""
+
+msgid "Consultas por servidor na Busca de Melhor DNS (&estabilidade):"
+msgstr ""
+
+msgid "Copiar &tudo"
+msgstr ""
+
+msgid "Copiar a linha inteira"
+msgstr ""
+
+msgid "Copiar a resposta"
+msgstr ""
+
+msgid "Copiar o IP"
+msgstr ""
+
+msgid "Copiar o MAC"
+msgstr ""
+
+msgid "Copiar o comando"
+msgstr ""
+
+msgid "Copiar o nome da regra"
+msgstr ""
+
+msgid "Copiar o valor"
+msgstr ""
+
+msgid "Copiar os detalhes da regra"
+msgstr ""
+
+msgid "Copiar os detalhes do evento"
+msgstr ""
+
+msgid "Criando regra de firewall, aguarde."
+msgstr ""
+
+msgid "Criar Regra de Firewall"
+msgstr ""
+
+msgid "Criar Regra de Firewall (Admin)"
+msgstr ""
+
+msgid "Código de saída"
+msgstr ""
+
+msgid "DHCP OK"
+msgstr ""
+
+msgid "DNS"
+msgstr ""
+
+msgid "DNS (submenu)"
+msgstr ""
+
+msgid "DNS IPv6 ok, conexão IPv6 funcionando."
+msgstr ""
+
+msgid "DNS IPv6 ok, conexão IPv6 quebrada."
+msgstr ""
+
+msgid "DNS Personalizado Aplicado"
+msgstr ""
+
+msgid "DNS primário"
+msgstr ""
+
+msgid "DNS primário:"
+msgstr ""
+
+msgid "DNS registrado novamente"
+msgstr ""
+
+msgid "DNS secundário"
+msgstr ""
+
+msgid "DNS secundário (opcional):"
+msgstr ""
+
+msgid "DNS via HTTPS (DoH)"
+msgstr ""
+
+msgid ""
+"DNS {ip} não respondeu pela porta 53 (provável bloqueio do roteador ou "
+"provedor). Ativar Modo Seguro (DNS via HTTPS, porta 443)?"
+msgstr ""
+
+msgid "Dados solicitados no teste (download / upload)"
+msgstr ""
+
+msgid "Datacenter do teste"
+msgstr ""
+
+msgid "Definir IP Estático (Admin)"
+msgstr ""
+
+msgid "Desativando o IPv6, aguarde."
+msgstr ""
+
+msgid "Desativando regra, aguarde."
+msgstr ""
+
+msgid "Desativar a regra (Admin)"
+msgstr ""
+
+msgid ""
+"Desativar o IPv6 em \"{nome}\" pode afetar VPN, Hyper-V e outros programas "
+"que dependem dele. Continuar?"
+msgstr ""
+
+msgid "Desativar o IPv6 neste adaptador (Admin)"
+msgstr ""
+
+msgid "Descobrir IP Público"
+msgstr ""
+
+msgid "Descrição (opcional):"
+msgstr ""
+
+msgid "Descrição do adaptador"
+msgstr ""
+
+msgid ""
+"Deseja definir {ip_melhor} ({provedor}) como seu novo servidor DNS "
+"primário{sec_txt}?"
+msgstr ""
+
+msgid "Desligado"
+msgstr ""
+
+msgid "Desligar Monitor de Conexão (está ativo)"
+msgstr ""
+
+msgid "Destino"
+msgstr ""
+
+msgid "Destino alcançado no salto {n}."
+msgstr ""
+
+msgid "Destino não alcançado dentro do limite de saltos."
+msgstr ""
+
+msgid "Destino não alcançado: os últimos {n} saltos não responderam."
+msgstr ""
+
+msgid "Desvio padrão"
+msgstr ""
+
+msgid "Detalhes copiados."
+msgstr ""
+
+msgid "Diagnóstico"
+msgstr ""
+
+msgid "Diagnóstico Avançado do Adaptador"
+msgstr ""
+
+msgid "Diagnóstico Avançado do Adaptador (PowerShell)"
+msgstr ""
+
+msgid "Diagnóstico IPv6 Completo"
+msgstr ""
+
+msgid "Diagnóstico de Rede"
+msgstr ""
+
+msgid "Digite um número de minutos entre 1 e {max}."
+msgstr ""
+
+msgid "Dinâmico (DHCP)"
+msgstr ""
+
+msgid "Direção"
+msgstr ""
+
+msgid "Disponibilidade nesta rede"
+msgstr ""
+
+msgid "Dispositivos na Rede"
+msgstr ""
+
+msgid "Domínio"
+msgstr ""
+
+msgid "Domínio para testar:"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Duração"
+msgstr ""
+
+msgid "Elevado"
+msgstr ""
+
+msgid "Endereço IP inválido: {ip}"
+msgstr ""
+
+msgid "Endereço IPv4"
+msgstr ""
+
+msgid "Endereço IPv4 do servidor DNS:"
+msgstr ""
+
+msgid "Endereço IPv4 inválido: {ip}"
+msgstr ""
+
+msgid "Endereço IPv4:"
+msgstr ""
+
+msgid "Endereço IPv6"
+msgstr ""
+
+msgid "Endereço IPv6 global"
+msgstr ""
+
+msgid "Endereço IPv6 local (link-local)"
+msgstr ""
+
+msgid "Endereço IPv6 resolvido"
+msgstr ""
+
+msgid "Endereço MAC"
+msgstr ""
+
+msgid "Endereço de destino:"
+msgstr ""
+
+msgid "Endereço ou IP para pingar:"
+msgstr ""
+
+msgid "Endereço ou host inválido: {host}"
+msgstr ""
+
+msgid "Endereços IP remotos (opcional, ex.: 192.168.1.10 ou 10.0.0.0/24):"
+msgstr ""
+
+msgid "Entrada"
+msgstr ""
+
+msgid "Entrada (tráfego chegando)"
+msgstr ""
+
+msgid "Entrada ({n})"
+msgstr ""
+
+msgid "Erro ao alterar o IPv6: {detail}"
+msgstr ""
+
+msgid "Erro ao aplicar a configuração: {detail}"
+msgstr ""
+
+msgid "Erro ao aplicar o DNS: {detail}"
+msgstr ""
+
+msgid "Erro ao ativar a regra: {detail}"
+msgstr ""
+
+msgid "Erro ao consultar {ip}."
+msgstr ""
+
+msgid "Erro ao criar a regra: {detail}"
+msgstr ""
+
+msgid "Erro ao desativar a regra: {detail}"
+msgstr ""
+
+msgid "Erro ao obter DNS."
+msgstr ""
+
+msgid "Erro ao obter IP."
+msgstr ""
+
+msgid "Erro ao pingar {host}."
+msgstr ""
+
+msgid "Erro ao remover a regra: {detail}"
+msgstr ""
+
+msgid "Erro no traceroute."
+msgstr ""
+
+msgid "Erro: {detail}"
+msgstr ""
+
+msgid "Específica desta porta"
+msgstr ""
+
+msgid ""
+"Esta ação precisa de Administrador. O Windows vai pedir permissão: confirme "
+"na janela que abrir."
+msgstr ""
+
+msgid "Estado"
+msgstr ""
+
+msgid "Estado da conexão"
+msgstr ""
+
+msgid "Estatísticas do Monitor zeradas."
+msgstr ""
+
+msgid "Este adaptador já está configurado com este IP estático."
+msgstr ""
+
+msgid "Este adaptador já está em modo dinâmico (DHCP)."
+msgstr ""
+
+msgid "Estável"
+msgstr ""
+
+msgid "Ethernet ({iface}, roteador {mac})"
+msgstr ""
+
+msgid "Excelente"
+msgstr ""
+
+msgid "Executando diagnóstico completo de IPv6, aguarde."
+msgstr ""
+
+msgid "Executando, aguarde."
+msgstr ""
+
+msgid "Execuções"
+msgstr ""
+
+msgid ""
+"Existem apenas regras genéricas de programa, que liberam qualquer porta e "
+"não são exclusivas da porta {porta}. Nenhuma regra foi criada "
+"especificamente para ela."
+msgstr ""
+
+msgid "FALHA"
+msgstr ""
+
+msgid "Fala o estado atual da conexão de internet"
+msgstr ""
+
+msgid "Falar a porcentagem de pr&ogresso nas tarefas longas"
+msgstr ""
+
+msgid "Falhou"
+msgstr ""
+
+msgid "Fim"
+msgstr ""
+
+msgid "Firewall"
+msgstr ""
+
+msgid "Firewall (submenu)"
+msgstr ""
+
+msgid "Fixo (Estático)"
+msgstr ""
+
+msgid "Fuso horário"
+msgstr ""
+
+msgid "Gateway"
+msgstr ""
+
+msgid "Gateway Padrão:"
+msgstr ""
+
+msgid "Gerenciar Servidores DNS"
+msgstr ""
+
+msgid ""
+"Grande, mais preciso em conexões rápidas - 200 MB download, 80 MB upload (4 "
+"conexões paralelas)"
+msgstr ""
+
+msgid "Histórico de eventos"
+msgstr ""
+
+msgid "Histórico do Monitor de Conexão"
+msgstr ""
+
+msgid "Histórico do Monitor de Conexão - {n} eventos"
+msgstr ""
+
+msgid "Hora"
+msgstr ""
+
+msgid "I&ntervalo de verificação do Monitor (segundos):"
+msgstr ""
+
+msgid "IP"
+msgstr ""
+
+msgid "IP Estático OK"
+msgstr ""
+
+msgid "IP Público"
+msgstr ""
+
+msgid "IP Público: {ip}"
+msgstr ""
+
+msgid "IP copiado."
+msgstr ""
+
+msgid "IP de destino"
+msgstr ""
+
+msgid "IP dinâmico ativado"
+msgstr ""
+
+msgid "IP inválido em {campo}: {valor}"
+msgstr ""
+
+msgid "IP liberado"
+msgstr ""
+
+msgid "IP para consultar:"
+msgstr ""
+
+msgid "IP público usado no teste"
+msgstr ""
+
+msgid "IP remoto"
+msgstr ""
+
+msgid "IP {ip} não encontrado ou privado."
+msgstr ""
+
+msgid "IPv6"
+msgstr ""
+
+msgid "IPv6 (submenu)"
+msgstr ""
+
+msgid "IPv6 ativado"
+msgstr ""
+
+msgid ""
+"IPv6 ativado em {nome}. Aguarde cerca de 20 segundos antes de rodar o "
+"diagnóstico."
+msgstr ""
+
+msgid "IPv6 desativado"
+msgstr ""
+
+msgid "IPv6 desativado em {nome}."
+msgstr ""
+
+msgid "IPv6 funcionando."
+msgstr ""
+
+msgid "IPv6 funcionando: conexão de saída para a internet confirmada."
+msgstr ""
+
+msgid "IPv6 nos Adaptadores"
+msgstr ""
+
+msgid ""
+"IPv6 parece estar desativado neste adaptador. Use \"Ativar ou Desativar IPv6"
+" no Adaptador\" no menu IPv6."
+msgstr ""
+
+msgid "IPv6 presente, mas sem conexão."
+msgstr ""
+
+msgid "IPv6 presente, mas sem internet."
+msgstr ""
+
+msgid "Informações e Senha Wi-Fi"
+msgstr ""
+
+msgid "Informe o DNS primário."
+msgstr ""
+
+msgid "Informe o caminho do programa."
+msgstr ""
+
+msgid "Instável"
+msgstr ""
+
+msgid "Interface"
+msgstr ""
+
+msgid "Interface de Rede (Ctrl+Tab para alternar):"
+msgstr ""
+
+msgid "Interface de rede definida como automática."
+msgstr ""
+
+msgid "Interface de rede definida como {name}."
+msgstr ""
+
+msgid "Interface não detectada."
+msgstr ""
+
+msgid "Início"
+msgstr ""
+
+msgid "Jitter"
+msgstr ""
+
+msgid "Jitter (DNS/internet)"
+msgstr ""
+
+msgid "Jitter ({iface})"
+msgstr ""
+
+msgid "Jitter: {j} ms"
+msgstr ""
+
+msgid "Já existe uma base local, baixada em {data}, com {n} fabricantes."
+msgstr ""
+
+msgid "Latência"
+msgstr ""
+
+msgid "Latência alta"
+msgstr ""
+
+msgid "Latência do teste"
+msgstr ""
+
+msgid "Latência máxima"
+msgstr ""
+
+msgid "Latência média"
+msgstr ""
+
+msgid "Latência média (DNS/internet)"
+msgstr ""
+
+msgid "Latência média ({iface} - roteador)"
+msgstr ""
+
+msgid "Latência média: {ms} ms"
+msgstr ""
+
+msgid "Latência mínima"
+msgstr ""
+
+msgid "Latência mínima / máxima (DNS/internet)"
+msgstr ""
+
+msgid "Latência mínima / máxima ({iface})"
+msgstr ""
+
+msgid "Latência normalizada: {ms} ms."
+msgstr ""
+
+msgid "Ligado"
+msgstr ""
+
+msgid "Ligar Monitor de Conexão (está desligado)"
+msgstr ""
+
+msgid "Limite de saltos (deixe em branco para usar o padrão: {default}):"
+msgstr ""
+
+msgid "Limite padrão de &saltos do Traceroute:"
+msgstr ""
+
+msgid "Limpar Cache DNS"
+msgstr ""
+
+msgid "Limpar Cache DNS (Admin)"
+msgstr ""
+
+msgid "Limpar as duas abas"
+msgstr ""
+
+msgid "Limpar esta aba"
+msgstr ""
+
+msgid "Linha copiada."
+msgstr ""
+
+msgid "Lista copiada."
+msgstr ""
+
+msgid "Lista salva - {n} servidor(es) DNS."
+msgstr ""
+
+msgid ""
+"Lista salva vazia - a Busca de Melhor DNS não vai ter nenhum servidor para "
+"testar até que você adicione algum aqui."
+msgstr ""
+
+msgid "Localizar IP"
+msgstr ""
+
+msgid "Localizar IP Externo"
+msgstr ""
+
+msgid "MAC copiado."
+msgstr ""
+
+msgid "MTU"
+msgstr ""
+
+msgid "Medindo download."
+msgstr ""
+
+msgid "Medindo upload."
+msgstr ""
+
+msgid "Melhor DNS Aplicado"
+msgstr ""
+
+msgid "Melhor DNS Encontrado"
+msgstr ""
+
+msgid "Metadados do Cloudflare"
+msgstr ""
+
+msgid "Minhas ações ({n})"
+msgstr ""
+
+msgid "Modo"
+msgstr ""
+
+msgid "Modo Seguro Ativo"
+msgstr ""
+
+msgid "Modo de IP"
+msgstr ""
+
+msgid "Monitor ativado. NVDA avisará sobre quedas de rede."
+msgstr ""
+
+msgid ""
+"Monitor ativo (ligado há {dur} no total). {n} rede(s) visitada(s) nesta "
+"sessão."
+msgstr ""
+
+msgid "Monitor ativo, ainda aguardando a primeira verificação."
+msgstr ""
+
+msgid "Monitor de Conexão"
+msgstr ""
+
+msgid "Monitor de Conexão (submenu)"
+msgstr ""
+
+msgid "Monitor desativado."
+msgstr ""
+
+msgid "Monitor pausado até {hora}."
+msgstr ""
+
+msgid "Monitor pausado por {min} min, até {hora}."
+msgstr ""
+
+msgid "Monitor retomado."
+msgstr ""
+
+msgid "Monitorando esta rede há"
+msgstr ""
+
+msgid "Máscara"
+msgstr ""
+
+msgid "Máscara Sub-rede:"
+msgstr ""
+
+msgid "Máxima: {ms} ms"
+msgstr ""
+
+msgid "Médio, padrão - 25 MB download, 5 MB upload"
+msgstr ""
+
+msgid "Métrica de rota"
+msgstr ""
+
+msgid "Mínima: {ms} ms"
+msgstr ""
+
+msgid "Nenhum DNS encontrado."
+msgstr ""
+
+msgid "Nenhum adaptador com IPv6 encontrado."
+msgstr ""
+
+msgid "Nenhum comando do add-on registrado ainda."
+msgstr ""
+
+msgid "Nenhum comando registrado ainda."
+msgstr ""
+
+msgid "Nenhum comando registrado."
+msgstr ""
+
+msgid "Nenhum comando seu registrado ainda."
+msgstr ""
+
+msgid "Nenhum dispositivo encontrado."
+msgstr ""
+
+msgid ""
+"Nenhum dos servidores DNS testados respondeu. Verifique sua conexão com a "
+"internet."
+msgstr ""
+
+msgid "Nenhum endereço IPv6 encontrado nesta interface."
+msgstr ""
+
+msgid "Nenhum evento do Monitor registrado ainda."
+msgstr ""
+
+msgid "Nenhum evento registrado nesta rede."
+msgstr ""
+
+msgid "Nenhum salto encontrado."
+msgstr ""
+
+msgid "Nenhuma porta em escuta encontrada."
+msgstr ""
+
+msgid "Nenhuma rede Wi-Fi conectada no momento."
+msgstr ""
+
+msgid "Nenhuma rede Wi-Fi."
+msgstr ""
+
+msgid "Nenhuma regra de entrada ativa."
+msgstr ""
+
+msgid "Nenhuma regra de firewall ativa encontrada."
+msgstr ""
+
+msgid "Nenhuma regra de saída ativa."
+msgstr ""
+
+msgid "Network Tools"
+msgstr ""
+
+msgid "Nome"
+msgstr ""
+
+msgid "Nome copiado."
+msgstr ""
+
+msgid "Nome da regra"
+msgstr ""
+
+msgid "Nome da regra:"
+msgstr ""
+
+msgid "Nome do computador"
+msgstr ""
+
+msgid "Novo IP solicitado"
+msgstr ""
+
+msgid "Não"
+msgstr ""
+
+msgid "Não encontrada"
+msgstr ""
+
+msgid "Não foi possível abrir o navegador."
+msgstr ""
+
+msgid "Não foi possível baixar a base de fabricantes ({erro})."
+msgstr ""
+
+msgid "Não foi possível configurar o DNS secundário: {detail}"
+msgstr ""
+
+msgid ""
+"Não foi possível confirmar o DNS {ip} pela porta 53 (isso costuma indicar "
+"bloqueio pelo roteador ou pelo provedor de internet). O Modo Seguro (DNS via"
+" HTTPS) não está disponível para este servidor, porque ele não é um provedor"
+" público com suporte documentado a DNS criptografado. Tente novamente com um"
+" provedor como Google (8.8.8.8), Cloudflare (1.1.1.1) ou Quad9 (9.9.9.9)."
+msgstr ""
+
+msgid ""
+"Não foi possível consultar o status do firewall. Ele pode estar bloqueado "
+"por política de grupo ou o serviço pode não estar respondendo."
+msgstr ""
+
+msgid ""
+"Não foi possível consultar. O PowerShell pode não estar disponível neste "
+"computador (às vezes bloqueado por política do sistema) ou a consulta "
+"falhou. O restante do Network Tools continua funcionando normalmente sem "
+"ele."
+msgstr ""
+
+msgid "Não foi possível copiar."
+msgstr ""
+
+msgid "Não foi possível detectar a rede local."
+msgstr ""
+
+msgid "Não foi possível determinar seu DNS atual."
+msgstr ""
+
+msgid "Não foi possível medir a velocidade da internet ({detail})."
+msgstr ""
+
+msgid "Não foi possível obter o IP público."
+msgstr ""
+
+msgid "Não foi possível pedir Administrador ao Windows (erro {n})."
+msgstr ""
+
+msgid ""
+"Não foi possível resolver o nome do servidor do teste. Verifique o DNS e a "
+"conexão com a internet."
+msgstr ""
+
+msgid "Não foi possível salvar a lista."
+msgstr ""
+
+msgid "Não foi possível salvar o arquivo."
+msgstr ""
+
+msgid "Número da porta (1 a 65535):"
+msgstr ""
+
+msgid "Número de pacotes (deixe em branco para usar o padrão: {default}):"
+msgstr ""
+
+msgid "O DNS não retornou nenhum endereço IPv6 (AAAA) para este domínio."
+msgstr ""
+
+msgid ""
+"O DNS secundário usa a porta 53 tradicional, não o Modo Seguro - se o mesmo "
+"bloqueio afetar esse servidor, o Windows deve usar o primário normalmente."
+msgstr ""
+
+msgid ""
+"O Modo Seguro também não funcionou: o servidor {ip} não respondeu pela porta"
+" 443 (HTTPS). Isso pode indicar um bloqueio mais amplo da rede, ou que o "
+"serviço esteja temporariamente indisponível."
+msgstr ""
+
+msgid ""
+"O PowerShell demorou demais para responder (máquina lenta ou antivírus "
+"verificando). Tente novamente em alguns instantes."
+msgstr ""
+
+msgid ""
+"O PowerShell está bloqueado neste computador (política de execução, "
+"AppLocker ou política de grupo). Este recurso precisa dele; peça ao "
+"administrador para liberar ou use as demais ferramentas do Network Tools."
+msgstr ""
+
+msgid ""
+"O PowerShell não foi encontrado neste computador. Este recurso precisa dele;"
+" o restante do Network Tools continua funcionando."
+msgstr ""
+
+msgid ""
+"O Windows está bloqueando o acesso às informações de Wi-Fi porque o serviço "
+"de Localização do sistema está desativado. Abra as Configurações, vá em "
+"Privacidade e segurança, Localização, e ative o serviço de Localização. "
+"Depois tente novamente."
+msgstr ""
+
+msgid ""
+"O acesso ao serviço do Firewall do Windows foi negado, provavelmente por "
+"política de grupo. Peça ao administrador do computador."
+msgstr ""
+
+msgid "O comando elevado não devolveu resultado."
+msgstr ""
+
+msgid "O monitor de conexão está desligado no momento."
+msgstr ""
+
+msgid ""
+"O registro de comandos está desligado nas configurações do Network Tools."
+msgstr ""
+
+msgid "O roteador também não está respondendo."
+msgstr ""
+
+msgid ""
+"O servidor do teste não respondeu a tempo. A conexão pode estar muito lenta "
+"ou um firewall pode estar descartando o tráfego."
+msgstr ""
+
+msgid ""
+"O serviço do Firewall do Windows (Windows Defender Firewall) está parado. "
+"Inicie o serviço no gerenciador de serviços do Windows ou peça ao "
+"administrador; em redes corporativas ele pode estar desativado por política "
+"de grupo."
+msgstr ""
+
+msgid ""
+"O serviço do Firewall do Windows não existe neste computador. Pode haver "
+"outro firewall instalado ou o serviço foi removido por política do sistema."
+msgstr ""
+
+msgid "O teste funcionou, mas houve erro ao aplicar a configuração: {detail}"
+msgstr ""
+
+msgid ""
+"O teste via HTTPS funcionou, mas este Windows não aceitou o registro de DNS "
+"criptografado: {detail} Esse recurso requer uma versão mais recente do "
+"Windows 10 ou 11."
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "Observação"
+msgstr ""
+
+msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
+msgstr ""
+
+msgid "Organização"
+msgstr ""
+
+msgid "Pacotes enviados"
+msgstr ""
+
+msgid "Pacotes enviados com erro"
+msgstr ""
+
+msgid "Pacotes enviados descartados"
+msgstr ""
+
+msgid "Pacotes recebidos"
+msgstr ""
+
+msgid "Pacotes recebidos com erro"
+msgstr ""
+
+msgid "Pacotes recebidos descartados"
+msgstr ""
+
+msgid ""
+"Parece haver um proxy exigindo autenticação ou barrando a conexão. Em redes "
+"corporativas, peça ao administrador para liberar o acesso à internet ou "
+"configure o proxy do Windows."
+msgstr ""
+
+msgid ""
+"Parâmetros e lista de servidores DNS restaurados para os valores de fábrica."
+msgstr ""
+
+msgid ""
+"Parâmetros restaurados para os valores de fábrica. A lista de servidores DNS"
+" foi mantida."
+msgstr ""
+
+msgid ""
+"Parâmetros restaurados, mas não foi possível restaurar a lista de servidores"
+" DNS."
+msgstr ""
+
+msgid "Pausar o Monitor"
+msgstr ""
+
+msgid "País"
+msgstr ""
+
+msgid "Pedido de Administrador cancelado."
+msgstr ""
+
+msgid "Pequeno (mais rápido, menos preciso) - 5 MB download, 2 MB upload"
+msgstr ""
+
+msgid "Perda de pacotes"
+msgstr ""
+
+msgid "Perda de pacotes (20 pacotes para {host})"
+msgstr ""
+
+msgid "Perda: {p}% ({recv} de {sent} consultas responderam)"
+msgstr ""
+
+msgid "Perfis"
+msgstr ""
+
+msgid "Perfis de Rede"
+msgstr ""
+
+msgid ""
+"Permite conexões de ENTRADA em {alvo}, vindas de {escopo}, até remover a "
+"regra depois. Continuar?"
+msgstr ""
+
+msgid "Permitir"
+msgstr ""
+
+msgid "Pico de latência"
+msgstr ""
+
+msgid "Pilha TCP/IP resetada (reinicie o computador)"
+msgstr ""
+
+msgid "Pilha Winsock resetada (reinicie o computador)"
+msgstr ""
+
+msgid "Pilha resetada (reinicie o PC)"
+msgstr ""
+
+msgid "Ping"
+msgstr ""
+
+msgid "Ping - {host}"
+msgstr ""
+
+msgid "Ping Inteligente"
+msgstr ""
+
+msgid "Ping TCP - {host}:{porta}"
+msgstr ""
+
+msgid "Ping para {host}, aguarde."
+msgstr ""
+
+msgid "Pingar este dispositivo"
+msgstr ""
+
+msgid "Pingar este endereço"
+msgstr ""
+
+msgid "Pingar este salto"
+msgstr ""
+
+msgid "Por quantos minutos pausar o Monitor (de 1 a {max})?"
+msgstr ""
+
+msgid "Porta"
+msgstr ""
+
+msgid "Porta 53 Bloqueada"
+msgstr ""
+
+msgid "Porta TCP (opcional - deixe em branco para ping ICMP normal):"
+msgstr ""
+
+msgid "Porta TCP para testar em {ip}:"
+msgstr ""
+
+msgid ""
+"Porta inválida - use um número entre 1 e 65535, ou deixe o campo em branco "
+"para ping ICMP normal."
+msgstr ""
+
+msgid "Porta inválida - use um número entre 1 e 65535."
+msgstr ""
+
+msgid "Porta inválida: {porta}"
+msgstr ""
+
+msgid "Porta local"
+msgstr ""
+
+msgid ""
+"Porta, lista ou intervalo (ex.: 80, 443 ou 5000-5010) - se a regra for "
+"baseada em porta:"
+msgstr ""
+
+msgid "Portas Realmente Escutando Agora"
+msgstr ""
+
+msgid "Portas em Escuta"
+msgstr ""
+
+msgid "Pressione Escape para cancelar."
+msgstr ""
+
+msgid "Privado"
+msgstr ""
+
+msgid "Processo"
+msgstr ""
+
+msgid "Programa"
+msgstr ""
+
+msgid "Protocolo"
+msgstr ""
+
+msgid ""
+"Protocolo - digite 4 para IPv4, 6 para IPv6, ou deixe em branco para "
+"automático:"
+msgstr ""
+
+msgid "Provedor"
+msgstr ""
+
+msgid "Provedor não oferece IPv6."
+msgstr ""
+
+msgid "Público"
+msgstr ""
+
+msgid "QUALQUER endereço"
+msgstr ""
+
+msgid "Quantidade de servidores no &ranking da Busca de Melhor DNS:"
+msgstr ""
+
+msgid "Quantidade padrão de pacotes do &Ping:"
+msgstr ""
+
+msgid "Queda de conexão"
+msgstr ""
+
+msgid "Quedas nesta rede"
+msgstr ""
+
+msgid "Ranking dos servidores testados (mais rápido primeiro):"
+msgstr ""
+
+msgid "Rastreio de Rota"
+msgstr ""
+
+msgid "Rede"
+msgstr ""
+
+msgid "Rede alterada - agora monitorando {rede} ({target})."
+msgstr ""
+
+msgid "Rede {rede}, {n} endereços."
+msgstr ""
+
+msgid "Rede: {rede}"
+msgstr ""
+
+msgid "Rede: {rede} (varrido: {bloco})"
+msgstr ""
+
+msgid "Registrar DNS Novamente"
+msgstr ""
+
+msgid "Registrar DNS Novamente (Admin)"
+msgstr ""
+
+msgid "Registrar os co&mandos executados (item Registro de Comandos do menu)"
+msgstr ""
+
+msgid "Registro de Comandos"
+msgstr ""
+
+msgid "Registro de Comandos - {n} comandos"
+msgstr ""
+
+msgid "Registro limpo."
+msgstr ""
+
+msgid "Registro salvo em {caminho}."
+msgstr ""
+
+msgid "Regra"
+msgstr ""
+
+msgid "Regra ativada: {nome}"
+msgstr ""
+
+msgid "Regra criada com sucesso"
+msgstr ""
+
+msgid "Regra de Firewall Criada"
+msgstr ""
+
+msgid "Regra de firewall permitindo"
+msgstr ""
+
+msgid "Regra desativada: {nome}"
+msgstr ""
+
+msgid "Regra removida: {nome}"
+msgstr ""
+
+msgid "Regras de Firewall Ativas"
+msgstr ""
+
+msgid "Removendo regra, aguarde."
+msgstr ""
+
+msgid "Remover a regra (Admin)"
+msgstr ""
+
+msgid "Renovar IP"
+msgstr ""
+
+msgid "Renovar IP (Admin)"
+msgstr ""
+
+msgid "Reparo Completo"
+msgstr ""
+
+msgid "Reparo Completo (Admin)"
+msgstr ""
+
+msgid "Reparo e Limpeza DNS"
+msgstr ""
+
+msgid "Reparo e Limpeza DNS (submenu)"
+msgstr ""
+
+msgid ""
+"Reseta a pilha de sockets do Windows - exige reiniciar o computador. "
+"Continuar?"
+msgstr ""
+
+msgid ""
+"Reseta toda a configuração TCP/IP para os padrões de fábrica - exige "
+"reiniciar o computador. Continuar?"
+msgstr ""
+
+msgid "Resetar Pilha TCP/IP"
+msgstr ""
+
+msgid "Resetar Pilha TCP/IP (Admin)"
+msgstr ""
+
+msgid "Resetar Pilha Winsock"
+msgstr ""
+
+msgid "Resetar Pilha Winsock (Admin)"
+msgstr ""
+
+msgid "Resposta"
+msgstr ""
+
+msgid "Resposta copiada."
+msgstr ""
+
+msgid "Resposta inválida."
+msgstr ""
+
+msgid "Rest&aurar padrões"
+msgstr ""
+
+msgid "Restaurar padrões"
+msgstr ""
+
+msgid ""
+"Restaurar também a lista de servidores DNS para a lista padrão? Os "
+"servidores que você adicionou ou removeu serão perdidos."
+msgstr ""
+
+msgid ""
+"Restaurar todos os parâmetros do Network Tools para os valores de fábrica? "
+"Sua lista personalizada de servidores DNS não será alterada."
+msgstr ""
+
+msgid "Resultado"
+msgstr ""
+
+msgid "Retomar o Monitor (pausado até {hora})"
+msgstr ""
+
+msgid "Revertendo para DHCP, aguarde."
+msgstr ""
+
+msgid "Rota padrão IPv6 na rede"
+msgstr ""
+
+msgid "Roteador não entrega IPv6."
+msgstr ""
+
+msgid "Roteador testado (rede local)"
+msgstr ""
+
+msgid "Salto {n}: sem resposta (roteador não responde a ICMP)"
+msgstr ""
+
+msgid "Salto {n}: {ip} - {ms} ms"
+msgstr ""
+
+msgid "Salvar Registro de Comandos"
+msgstr ""
+
+msgid "Salvar as duas abas em arquivo"
+msgstr ""
+
+msgid "Salvar esta aba em arquivo"
+msgstr ""
+
+msgid "Salvar histórico do Monitor"
+msgstr ""
+
+msgid "Salvar o histórico em arquivo"
+msgstr ""
+
+msgid "Saída"
+msgstr ""
+
+msgid "Saída (tráfego saindo)"
+msgstr ""
+
+msgid "Saída ({n})"
+msgstr ""
+
+msgid "Segundo plano do add-on ({n})"
+msgstr ""
+
+msgid "Sem conexão há {dur}"
+msgstr ""
+
+msgid "Sem resposta de {host} na porta {porta}."
+msgstr ""
+
+msgid "Sem resposta de {host}."
+msgstr ""
+
+msgid "Senha"
+msgstr ""
+
+msgid "Servidor DNS"
+msgstr ""
+
+msgid "Servidor testado (internet)"
+msgstr ""
+
+msgid "Servidor {n}"
+msgstr ""
+
+msgid "Servidor: {ip}{provedor}"
+msgstr ""
+
+msgid "Servidores DNS"
+msgstr ""
+
+msgid "Servidores DNS:"
+msgstr ""
+
+msgid "Setas para navegar, Enter para ativar, Escape para fechar:"
+msgstr ""
+
+msgid ""
+"Setas para navegar, Enter para ver as ações do item, Escape para fechar:"
+msgstr ""
+
+msgid ""
+"Seu DNS atual ({ip} - {provedor}) já é o mais rápido e estável entre os {n} "
+"servidores testados, com {ms} ms de latência e {j} ms de jitter. Nenhuma "
+"alteração é necessária."
+msgstr ""
+
+msgid ""
+"Seu DNS atual ({ip} - {provedor}) já é o mais rápido entre os {n} servidores"
+" testados, com {ms} ms de latência. Nenhuma alteração é necessária."
+msgstr ""
+
+msgid "Seu DNS atual ({ip}) não respondeu dentro do tempo limite."
+msgstr ""
+
+msgid "Seu DNS atual é {ip} ({ms} ms)."
+msgstr ""
+
+msgid "Sim"
+msgstr ""
+
+msgid "Sinal"
+msgstr ""
+
+msgid "Sons"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Status de IP e Gateway"
+msgstr ""
+
+msgid "Status do Firewall por Perfil"
+msgstr ""
+
+msgid "Status do Monitor de Conexão"
+msgstr ""
+
+msgid ""
+"Sua lista de servidores DNS está vazia. Adicione ao menos um em \"Gerenciar "
+"Servidores DNS\" antes de buscar o melhor."
+msgstr ""
+
+msgid "TTL"
+msgstr ""
+
+msgid "Tempo esgotado."
+msgstr ""
+
+msgid "Tempo limite no Teste de um Servidor DNS a&vulso (segundos):"
+msgstr ""
+
+msgid "Tempo limite por servidor na Busca de Melhor &DNS (segundos):"
+msgstr ""
+
+msgid "Tempo total sem conexão"
+msgstr ""
+
+msgid "Testado contra"
+msgstr ""
+
+msgid "Testando DNS IPv6 para {host}, aguarde."
+msgstr ""
+
+msgid "Testando DNS via HTTPS (Modo Seguro), aguarde."
+msgstr ""
+
+msgid "Testando a porta {porta}/{protocolo} localmente, aguarde."
+msgstr ""
+
+msgid "Testando conectividade IPv6, aguarde."
+msgstr ""
+
+msgid "Testando o servidor DNS {ip}, aguarde."
+msgstr ""
+
+msgid "Testando porta TCP {porta} de {host}, aguarde."
+msgstr ""
+
+msgid "Testando velocidade da internet, isso pode levar alguns segundos."
+msgstr ""
+
+msgid "Testando {ip}, aguarde."
+msgstr ""
+
+msgid "Testar Porta Localmente"
+msgstr ""
+
+msgid "Testar Porta TCP"
+msgstr ""
+
+msgid "Testar a porta desta regra localmente"
+msgstr ""
+
+msgid "Testar esta porta localmente"
+msgstr ""
+
+msgid "Testar este servidor de novo"
+msgstr ""
+
+msgid "Testar um Servidor DNS"
+msgstr ""
+
+msgid "Testar uma porta TCP neste dispositivo"
+msgstr ""
+
+msgid "Teste de Conectividade IPv6"
+msgstr ""
+
+msgid "Teste de DNS IPv6"
+msgstr ""
+
+msgid "Teste de Porta Local"
+msgstr ""
+
+msgid "Teste de Servidor DNS"
+msgstr ""
+
+msgid "Teste de Velocidade"
+msgstr ""
+
+msgid "Teste de Velocidade da Internet"
+msgstr ""
+
+msgid "Teste de velocidade cancelado."
+msgstr ""
+
+msgid "Tipo"
+msgstr ""
+
+msgid "Tipo de regra"
+msgstr ""
+
+msgid "Tipo de rádio"
+msgstr ""
+
+msgid "Todos"
+msgstr ""
+
+msgid "Total: {n}"
+msgstr ""
+
+msgid "Total: {n} portas em escuta"
+msgstr ""
+
+msgid ""
+"Total: {n} regras ({entrada} de entrada, {saida} de saída), {inativas} "
+"desativadas"
+msgstr ""
+
+msgid "Total: {n} regras ativas ({entrada} de entrada, {saida} de saída)"
+msgstr ""
+
+msgid "Total: {n} saltos"
+msgstr ""
+
+msgid "Traceroute"
+msgstr ""
+
+msgid "Traceroute - {host}"
+msgstr ""
+
+msgid "Traceroute para {host}. Bipes a cada salto."
+msgstr ""
+
+msgid "Traçar a rota até ele"
+msgstr ""
+
+msgid ""
+"Um endereço IPv4 por linha - inclui os servidores padrão e os que você já "
+"adicionou. Edite, adicione ou remova livremente (inclusive os padrão). Esses"
+" são os servidores testados na próxima Busca de Melhor DNS. Deixe em branco "
+"para não ter nenhum."
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Usar este servidor como DNS primário (Admin)"
+msgstr ""
+
+msgid ""
+"Vai verificar se há uma versão mais nova da base da IEEE (~3 MB) e baixar só"
+" se houver mudança. Precisa de internet. Continuar?"
+msgstr ""
+
+msgid "Valor copiado."
+msgstr ""
+
+msgid "Valor inválido em {campo}: {valor}"
+msgstr ""
+
+msgid "Varredura cancelada."
+msgstr ""
+
+msgid "Varredura de Dispositivos"
+msgstr ""
+
+msgid "Varredura de Dispositivos (submenu)"
+msgstr ""
+
+msgid "Varrendo rede local com ping, aguarde alguns segundos."
+msgstr ""
+
+msgid "Velocidade do adaptador de rede"
+msgstr ""
+
+msgid "Velocidade do link Wi-Fi"
+msgstr ""
+
+msgid "Ver Regras de Firewall Ativas (Entrada e Saída)"
+msgstr ""
+
+msgid "Ver Servidores DNS Atuais"
+msgstr ""
+
+msgid "Ver Status do Monitor"
+msgstr ""
+
+msgid "Ver detalhes da regra"
+msgstr ""
+
+msgid "Ver detalhes do comando"
+msgstr ""
+
+msgid "Ver detalhes do evento"
+msgstr ""
+
+msgid "Verificando agora, aguarde."
+msgstr ""
+
+msgid "Verificando base de fabricantes, aguarde."
+msgstr ""
+
+msgid "Verificar agora"
+msgstr ""
+
+msgid "Verificações realizadas"
+msgstr ""
+
+msgid "Voltar para IP Dinâmico (Admin)"
+msgstr ""
+
+msgid "Whois - {ip}"
+msgstr ""
+
+msgid "Wi-Fi"
+msgstr ""
+
+msgid "Zerar as estatísticas"
+msgstr ""
+
+msgid "[Admin] "
+msgstr ""
+
+msgid "a internet responde, mas o servidor DNS não está resolvendo nomes"
+msgstr ""
+
+msgid "a rede local responde, mas não há acesso à internet"
+msgstr ""
+
+msgid "adaptador de rede"
+msgstr ""
+
+msgid "ainda não verificou"
+msgstr ""
+
+msgid "causa não identificada"
+msgstr ""
+
+msgid "conectado"
+msgstr ""
+
+msgid "confirmada"
+msgstr ""
+
+msgid "código {rc}"
+msgstr ""
+
+msgid "desativada"
+msgstr ""
+
+msgid "desconectado"
+msgstr ""
+
+msgid "desconhecido"
+msgstr ""
+
+msgid "em andamento"
+msgstr ""
+
+msgid "falhou"
+msgstr ""
+
+msgid "falhou ({detail})"
+msgstr ""
+
+msgid "há {dur}"
+msgstr ""
+
+msgid "jitter de {j} ms"
+msgstr ""
+
+msgid "motivo desconhecido"
+msgstr ""
+
+msgid "nenhum"
+msgstr ""
+
+msgid "nenhum servidor respondeu"
+msgstr ""
+
+msgid "não"
+msgstr ""
+
+msgid "não definido"
+msgstr ""
+
+msgid "não detectada"
+msgstr ""
+
+msgid "não detectado"
+msgstr ""
+
+msgid "não determinado"
+msgstr ""
+
+msgid "não disponíveis ({detail})"
+msgstr ""
+
+msgid "não disponível"
+msgstr ""
+
+msgid "não disponível (requer Admin)"
+msgstr ""
+
+msgid "não encontrada"
+msgstr ""
+
+msgid "não encontrado"
+msgstr ""
+
+msgid "não foi possível medir"
+msgstr ""
+
+msgid "não identificado"
+msgstr ""
+
+msgid "o Wi-Fi está desligado ou desconectado"
+msgstr ""
+
+msgid "o adaptador de rede está desconectado"
+msgstr ""
+
+msgid "o adaptador de rede está desconectado (verifique o cabo)"
+msgstr ""
+
+msgid "o roteador também não está respondendo (problema na rede local)"
+msgstr ""
+
+msgid "perda de pacotes de {pct}%"
+msgstr ""
+
+msgid "rede desconhecida"
+msgstr ""
+
+msgid "respondeu com erro {codigo}"
+msgstr ""
+
+msgid "respondeu, mas sem resultado"
+msgstr ""
+
+msgid "roteador não detectado"
+msgstr ""
+
+msgid "sem código"
+msgstr ""
+
+msgid "sem dados ainda"
+msgstr ""
+
+msgid "sem resposta"
+msgstr ""
+
+msgid "sem resposta ao teste (configurado mesmo assim)"
+msgstr ""
+
+msgid "sim"
+msgstr ""
+
+msgid "{avg} ms"
+msgstr ""
+
+msgid "{down} MB / {up} MB"
+msgstr ""
+
+msgid "{hora} - Adaptador desconectado ({dur}) - {motivo}"
+msgstr ""
+
+msgid "{hora} - Latência alta ({dur}, pico de {ms} ms)"
+msgstr ""
+
+msgid "{hora} - Queda ({dur}) - {motivo}"
+msgstr ""
+
+msgid "{h} h"
+msgstr ""
+
+msgid "{h} h {m} min"
+msgstr ""
+
+msgid "{ip} não respondeu a nenhuma das {n} consultas."
+msgstr ""
+
+msgid "{j} ms (desvio padrão: {std} ms)"
+msgstr ""
+
+msgid "{loss}%"
+msgstr ""
+
+msgid "{min} ms / {max} ms"
+msgstr ""
+
+msgid "{ms} ms"
+msgstr ""
+
+msgid "{m} min"
+msgstr ""
+
+msgid "{m} min {s} s"
+msgstr ""
+
+msgid "{pct}%"
+msgstr ""
+
+msgid "{pct}% concluído."
+msgstr ""
+
+msgid "{perfil}: {status}"
+msgstr ""
+
+msgid "{proc} (PID {pid})"
+msgstr ""
+
+msgid "{proto} {porta} — processo: {proc} (PID {pid})"
+msgstr ""
+
+msgid "{rede} (atual)"
+msgstr ""
+
+msgid "{s} s"
+msgstr ""
+
+msgid "{v} Mbps"
+msgstr ""
+
+msgid "{v} ms"
+msgstr ""
+
+msgid "Última verificação"
+msgstr ""
+
+msgid "✔ Aplicado com sucesso"
+msgstr ""
+
+msgid "✔ Aplicado com sucesso (porta 53 disponível)"
+msgstr ""
+
+msgid "✔ Proteção ativa — bloqueio de porta 53 contornado"
+msgstr ""

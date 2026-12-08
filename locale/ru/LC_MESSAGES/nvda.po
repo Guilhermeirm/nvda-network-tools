@@ -940,10 +940,6 @@ msgstr "Ошибка при удалении правила: {detail}"
 msgid "Consultando status do firewall, aguarde."
 msgstr "Проверка состояния брандмауэра, подождите."
 
-#: globalPlugins/networkTools.py:1187
-msgid "Não foi possível consultar o status do firewall."
-msgstr "Не удалось проверить состояние брандмауэра."
-
 #: globalPlugins/networkTools.py:1190
 #, python-brace-format
 msgid "{perfil}: {status}"
@@ -1693,17 +1689,6 @@ msgstr ""
 msgid "Estado da conexão"
 msgstr "Состояние соединения"
 
-msgid ""
-"Não foi possível obter o diagnóstico avançado. O PowerShell pode não estar "
-"disponível neste computador (às vezes bloqueado por política do sistema) ou "
-"a consulta falhou. O restante do Network Tools continua funcionando "
-"normalmente sem ele."
-msgstr ""
-"Не удалось получить расширенную диагностику. Возможно, PowerShell недоступен"
-" на этом компьютере (иногда блокируется политикой системы), либо запрос не "
-"удался. Остальная часть Network Tools продолжает работать в обычном режиме "
-"без него."
-
 msgid "Descrição do adaptador"
 msgstr "Описание адаптера"
 
@@ -2325,14 +2310,6 @@ msgstr ""
 msgid "Nenhum adaptador com IPv6 encontrado."
 msgstr "Адаптеры с IPv6 не найдены."
 
-msgid ""
-"Não foi possível consultar os adaptadores. O PowerShell pode não estar "
-"disponível neste computador (às vezes bloqueado por política do sistema) ou "
-"a consulta falhou."
-msgstr ""
-"Не удалось запросить адаптеры. PowerShell может быть недоступен на этом "
-"компьютере (иногда заблокирован политикой системы) или запрос не удался."
-
 msgid "conectado"
 msgstr "подключён"
 
@@ -2579,3 +2556,186 @@ msgstr "{hora} - Высокая задержка ({dur}, пик {ms} мс)"
 
 msgid "{hora} - Queda ({dur}) - {motivo}"
 msgstr "{hora} - Обрыв ({dur}) - {motivo}"
+
+msgid ""
+"A conexão foi recusada ou bloqueada, provavelmente por um firewall ou filtro"
+" da rede. Peça ao administrador para liberar os endereços do Cloudflare "
+"usados no teste (speed.cloudflare.com)."
+msgstr ""
+"Соединение отклонено или заблокировано, вероятно, брандмауэром или сетевым "
+"фильтром. Попросите администратора разрешить адреса Cloudflare, которые "
+"использует тест (speed.cloudflare.com)."
+
+msgid ""
+"A conexão segura (SSL/TLS) foi recusada. Isso costuma ocorrer quando um "
+"firewall corporativo inspeciona o tráfego com um certificado próprio, ou "
+"quando a data e hora do computador estão erradas."
+msgstr ""
+"Защищённое соединение (SSL/TLS) отклонено. Обычно так бывает, когда "
+"корпоративный брандмауэр проверяет трафик с помощью собственного сертификата"
+" или когда на компьютере неверные дата и время."
+
+msgid "Cancelando."
+msgstr "Отмена."
+
+msgid "Diagnóstico de Rede"
+msgstr "Диагностика сети"
+
+msgid "Medindo download."
+msgstr "Измерение загрузки."
+
+msgid "Medindo upload."
+msgstr "Измерение отдачи."
+
+msgid ""
+"Não foi possível consultar o status do firewall. Ele pode estar bloqueado "
+"por política de grupo ou o serviço pode não estar respondendo."
+msgstr ""
+"Не удалось получить состояние брандмауэра. Возможно, он заблокирован "
+"групповой политикой или служба не отвечает."
+
+msgid ""
+"Não foi possível consultar. O PowerShell pode não estar disponível neste "
+"computador (às vezes bloqueado por política do sistema) ou a consulta "
+"falhou. O restante do Network Tools continua funcionando normalmente sem "
+"ele."
+msgstr ""
+"Не удалось выполнить запрос. Возможно, PowerShell недоступен на этом "
+"компьютере (иногда он заблокирован политикой системы) или запрос завершился "
+"ошибкой. Остальные функции Network Tools работают без него как обычно."
+
+msgid ""
+"Não foi possível resolver o nome do servidor do teste. Verifique o DNS e a "
+"conexão com a internet."
+msgstr ""
+"Не удалось определить адрес сервера теста. Проверьте DNS и подключение к "
+"интернету."
+
+msgid ""
+"O PowerShell demorou demais para responder (máquina lenta ou antivírus "
+"verificando). Tente novamente em alguns instantes."
+msgstr ""
+"PowerShell слишком долго не отвечал (медленный компьютер или проверка "
+"антивирусом). Повторите попытку через несколько секунд."
+
+msgid ""
+"O PowerShell está bloqueado neste computador (política de execução, "
+"AppLocker ou política de grupo). Este recurso precisa dele; peça ao "
+"administrador para liberar ou use as demais ferramentas do Network Tools."
+msgstr ""
+"PowerShell заблокирован на этом компьютере (политика выполнения, AppLocker "
+"или групповая политика). Эта функция требует его; попросите администратора "
+"разрешить его или используйте другие возможности Network Tools."
+
+msgid ""
+"O PowerShell não foi encontrado neste computador. Este recurso precisa dele;"
+" o restante do Network Tools continua funcionando."
+msgstr ""
+"PowerShell не найден на этом компьютере. Эта функция требует его; остальные "
+"возможности Network Tools продолжают работать."
+
+msgid ""
+"O acesso ao serviço do Firewall do Windows foi negado, provavelmente por "
+"política de grupo. Peça ao administrador do computador."
+msgstr ""
+"Доступ к службе брандмауэра Windows запрещён, вероятно, групповой политикой."
+" Обратитесь к администратору компьютера."
+
+msgid ""
+"O servidor do teste não respondeu a tempo. A conexão pode estar muito lenta "
+"ou um firewall pode estar descartando o tráfego."
+msgstr ""
+"Сервер теста не ответил вовремя. Возможно, соединение очень медленное или "
+"брандмауэр отбрасывает трафик."
+
+msgid ""
+"O serviço do Firewall do Windows (Windows Defender Firewall) está parado. "
+"Inicie o serviço no gerenciador de serviços do Windows ou peça ao "
+"administrador; em redes corporativas ele pode estar desativado por política "
+"de grupo."
+msgstr ""
+"Служба брандмауэра Windows (Windows Defender Firewall) остановлена. "
+"Запустите её в службах Windows или обратитесь к администратору; в "
+"корпоративных сетях она может быть отключена групповой политикой."
+
+msgid ""
+"O serviço do Firewall do Windows não existe neste computador. Pode haver "
+"outro firewall instalado ou o serviço foi removido por política do sistema."
+msgstr ""
+"Служба брандмауэра Windows отсутствует на этом компьютере. Возможно, "
+"установлен другой брандмауэр или служба удалена политикой системы."
+
+msgid "Observação"
+msgstr "Примечание"
+
+msgid ""
+"Parece haver um proxy exigindo autenticação ou barrando a conexão. Em redes "
+"corporativas, peça ao administrador para liberar o acesso à internet ou "
+"configure o proxy do Windows."
+msgstr ""
+"Похоже, прокси-сервер требует проверки подлинности или блокирует соединение."
+" В корпоративных сетях попросите администратора разрешить доступ в интернет "
+"или настройте прокси Windows."
+
+msgid ""
+"Parâmetros e lista de servidores DNS restaurados para os valores de fábrica."
+msgstr "Параметры и список DNS-серверов восстановлены до заводских значений."
+
+msgid ""
+"Parâmetros restaurados para os valores de fábrica. A lista de servidores DNS"
+" foi mantida."
+msgstr ""
+"Параметры восстановлены до заводских значений. Список DNS-серверов сохранён."
+
+msgid ""
+"Parâmetros restaurados, mas não foi possível restaurar a lista de servidores"
+" DNS."
+msgstr ""
+"Параметры восстановлены, но восстановить список DNS-серверов не удалось."
+
+msgid "Pressione Escape para cancelar."
+msgstr "Нажмите Escape для отмены."
+
+msgid "Rest&aurar padrões"
+msgstr "Восст&ановить значения по умолчанию"
+
+msgid "Restaurar padrões"
+msgstr "Восстановить значения по умолчанию"
+
+msgid ""
+"Restaurar também a lista de servidores DNS para a lista padrão? Os "
+"servidores que você adicionou ou removeu serão perdidos."
+msgstr ""
+"Восстановить также список DNS-серверов до списка по умолчанию? Добавленные "
+"или удалённые вами серверы будут потеряны."
+
+msgid ""
+"Restaurar todos os parâmetros do Network Tools para os valores de fábrica? "
+"Sua lista personalizada de servidores DNS não será alterada."
+msgstr ""
+"Восстановить все параметры Network Tools до заводских значений? Ваш список "
+"DNS-серверов не будет изменён."
+
+msgid "Teste de Velocidade"
+msgstr "Тест скорости"
+
+msgid "Teste de velocidade cancelado."
+msgstr "Тест скорости отменён."
+
+msgid "Varredura cancelada."
+msgstr "Сканирование отменено."
+
+msgid "{pct}% concluído."
+msgstr "Выполнено {pct}%."
+
+msgid "Sons"
+msgstr "Звуки"
+
+msgid "&Bip durante tarefas longas (varredura e teste de velocidade)"
+msgstr "&Звуковой сигнал во время долгих задач (сканирование и тест скорости)"
+
+msgid "Falar a porcentagem de pr&ogresso nas tarefas longas"
+msgstr "Озвучивать процент выполнения д&олгих задач"
+
+msgid "Bip a cada salto (&hop) do Rastreio de Rota"
+msgstr "Сигнал на каждом прыжке (&hop) трассировки маршрута"

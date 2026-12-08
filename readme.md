@@ -22,8 +22,10 @@ Network Tools centralizes essential network diagnostics and management utilities
 - **Results as lists with actions** — most result screens (device scan, firewall rules, IP status, ports, and more) are lists where Enter opens actions on the selected item: ping it, test the port, copy, activate or remove a rule
 - **Administrator only when needed** — actions that change the system ask Windows for permission on demand (UAC), so NVDA does not have to run elevated
 - **Command Log** — an in-memory list of every command the add-on ran, split into your actions and the add-on's background work, with copy and save-on-request
+- **Progress and sounds** — long tasks (device scan, speed test) speak their progress, beep discreetly and can be cancelled with Escape; all sounds are configurable
+- **Clear messages in restricted environments** — stopped or policy-blocked Windows Firewall, proxy/SSL/firewall blocking the speed test, and blocked PowerShell are explained in plain words
 - **Advanced Adapter Diagnostics** via PowerShell (MTU, route metric, error counters)
-- A dedicated settings panel inside NVDA's own Preferences, and full menus in **8 languages**: English, Portuguese (Brazil), Spanish, French, Italian, German, Russian, and Simplified Chinese
+- A dedicated settings panel inside NVDA's own Preferences, organized in groups with a Restore Defaults button, and full menus in **8 languages**: English, Portuguese (Brazil), Spanish, French, Italian, German, Russian, and Simplified Chinese
 
 ## Installation
 
