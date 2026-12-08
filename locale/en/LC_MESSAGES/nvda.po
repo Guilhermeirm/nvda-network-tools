@@ -2123,3 +2123,65 @@ msgstr "Network: {rede} (scanned: {bloco})"
 
 msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
 msgstr "An unexpected error occurred. Details are in the NVDA log."
+
+msgid "&Ações"
+msgstr "&Actions"
+
+msgid "Abrindo {ip} no navegador."
+msgstr "Opening {ip} in the browser."
+
+msgid "Abrir no navegador"
+msgstr "Open in browser"
+
+msgid "Copiar &tudo"
+msgstr "Co&py all"
+
+msgid "Copiar a linha inteira"
+msgstr "Copy the whole line"
+
+msgid "Copiar o IP"
+msgstr "Copy the IP"
+
+msgid "Copiar o MAC"
+msgstr "Copy the MAC"
+
+msgid "IP copiado."
+msgstr "IP copied."
+
+msgid "Linha copiada."
+msgstr "Line copied."
+
+msgid "Lista copiada."
+msgstr "List copied."
+
+msgid "MAC copiado."
+msgstr "MAC copied."
+
+msgid "Não foi possível abrir o navegador."
+msgstr "Could not open the browser."
+
+msgid "Não foi possível copiar."
+msgstr "Could not copy."
+
+msgid "Pingar este dispositivo"
+msgstr "Ping this device"
+
+msgid "Porta TCP para testar em {ip}:"
+msgstr "TCP port to test on {ip}:"
+
+msgid "Porta inválida - use um número entre 1 e 65535."
+msgstr "Invalid port - use a number between 1 and 65535."
+
+msgid ""
+"Setas para navegar, Enter para ver as ações do item, Escape para fechar:"
+msgstr ""
+"Arrow keys to navigate, Enter to see the item's actions, Escape to close:"
+
+msgid "Testar Porta TCP"
+msgstr "Test TCP Port"
+
+msgid "Testar uma porta TCP neste dispositivo"
+msgstr "Test a TCP port on this device"
+
+msgid "Traçar a rota até ele"
+msgstr "Trace the route to it"

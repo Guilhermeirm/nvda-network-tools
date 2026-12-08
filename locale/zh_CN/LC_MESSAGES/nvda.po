@@ -2049,3 +2049,64 @@ msgstr "网络：{rede}（已扫描：{bloco}）"
 
 msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
 msgstr "发生意外错误。详细信息请查看 NVDA 日志。"
+
+msgid "&Ações"
+msgstr "操作(&A)"
+
+msgid "Abrindo {ip} no navegador."
+msgstr "正在浏览器中打开 {ip}。"
+
+msgid "Abrir no navegador"
+msgstr "在浏览器中打开"
+
+msgid "Copiar &tudo"
+msgstr "全部复制(&T)"
+
+msgid "Copiar a linha inteira"
+msgstr "复制整行"
+
+msgid "Copiar o IP"
+msgstr "复制 IP"
+
+msgid "Copiar o MAC"
+msgstr "复制 MAC"
+
+msgid "IP copiado."
+msgstr "IP 已复制。"
+
+msgid "Linha copiada."
+msgstr "该行已复制。"
+
+msgid "Lista copiada."
+msgstr "列表已复制。"
+
+msgid "MAC copiado."
+msgstr "MAC 已复制。"
+
+msgid "Não foi possível abrir o navegador."
+msgstr "无法打开浏览器。"
+
+msgid "Não foi possível copiar."
+msgstr "无法复制。"
+
+msgid "Pingar este dispositivo"
+msgstr "对此设备执行 ping"
+
+msgid "Porta TCP para testar em {ip}:"
+msgstr "要在 {ip} 上测试的 TCP 端口："
+
+msgid "Porta inválida - use um número entre 1 e 65535."
+msgstr "端口无效 - 请使用 1 到 65535 之间的数字。"
+
+msgid ""
+"Setas para navegar, Enter para ver as ações do item, Escape para fechar:"
+msgstr "用方向键浏览，按 Enter 查看该项的操作，按 Escape 关闭："
+
+msgid "Testar Porta TCP"
+msgstr "测试 TCP 端口"
+
+msgid "Testar uma porta TCP neste dispositivo"
+msgstr "在此设备上测试 TCP 端口"
+
+msgid "Traçar a rota até ele"
+msgstr "追踪到该设备的路由"

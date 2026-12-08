@@ -41,6 +41,7 @@ import ipaddress
 import time
 import datetime
 import statistics
+import webbrowser
 
 import wx
 import gui
@@ -895,6 +896,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# do addon que possa cortar essa fala. Efeito colateral aceito de
 		# proposito: o menu NAO volta sozinho depois disto - e preciso
 		# acionar o addon de novo (NVDA+Shift+R) para continuar usando.
+		if getattr(self, "_acao_na_lista", False):
+			# Falha de uma acao disparada de uma LISTA (ex.: "Sem resposta"
+			# ao pingar um dispositivo da varredura): sem isto o usuario
+			# ficaria sem nenhuma janela aberta. Volta para a lista falando.
+			self._acao_na_lista = False
+			self._back_say(txt)
+			return
 		ui.message(txt)
 
 	def _show(self, title, txt):
@@ -1707,6 +1715,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if porta_txt:
 			porta = self._parse_int_or_default(porta_txt, default=None, min_v=1, max_v=65535)
 
+		self._ping_run(t, count, porta)
+
+	def _ping_run(self, t, count, porta=None):
+		"""Executa o ping (ICMP ou, com `porta`, TCP) para um alvo ja
+		definido e mostra o resultado. Separado de _ping para que outras
+		telas (ex.: as acoes da lista da varredura) possam pingar sem
+		passar pelo dialogo de perguntas."""
 		if porta:
 			# Ping "TCP" - mesma apresentacao de resultado do ICMP abaixo
 			# (net.tcp_ping devolve o mesmo formato de net.ping_parse), so
@@ -1920,6 +1935,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			proto_flag = "-4"
 		elif proto_txt_limpo == "6":
 			proto_flag = "-6"
+		self._tracert_run(host, MAX_HOPS, proto_flag)
+
+	def _tracert_run(self, host, MAX_HOPS, proto_flag=None):
+		"""Executa o traceroute para um alvo ja definido e mostra o
+		resultado. Separado de _tracert pelo mesmo motivo de _ping_run."""
 		comando = [su.sys_exe("tracert"), "-h", str(MAX_HOPS)]
 		if proto_flag:
 			comando.append(proto_flag)
@@ -2368,17 +2388,19 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				wx.CallAfter(self._say, _("Nenhum dispositivo encontrado."))
 				return
 			oui_cache = self._oui_cache_path()
-			lines = []
+			itens = []
 			for ip in found:
 				mac = arp.get(ip)
+				fabricante = None
 				if mac:
 					fabricante = net.mac_vendor(mac, oui_cache_path=oui_cache)
 					if fabricante:
-						lines.append(f"{ip}  ({mac} - {fabricante})")
+						linha = f"{ip}  ({mac} - {fabricante})"
 					else:
-						lines.append(f"{ip}  ({mac})")
+						linha = f"{ip}  ({mac})"
 				else:
-					lines.append(ip)
+					linha = ip
+				itens.append({"ip": ip, "mac": mac, "vendor": fabricante, "line": linha})
 			cab = _("Total: {n}").format(n=len(found))
 			rede_info = getattr(self, "_scan_rede", None)
 			if rede_info and rede_info[2]:
@@ -2386,9 +2408,120 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					rede=str(rede_info[0]), bloco=str(rede_info[1]))
 			elif rede_info:
 				cab += "\n" + _("Rede: {rede}").format(rede=str(rede_info[0]))
-			wx.CallAfter(self._show, _("Dispositivos na Rede"),
-				cab + "\n\n" + "\n".join(lines))
+			self._scan_cab = cab
+			self._scan_items = itens
+			self._scan_idx = 0
+			wx.CallAfter(self._show_scan_list, True)
 		su.run_bg(worker)
+
+	def _show_scan_list(self, primeira=False):
+		"""Mostra os dispositivos da ultima varredura numa lista com acoes
+		diretas sobre o item selecionado. E tambem o destino de _back()
+		depois de cada acao (self._return_menu), para o usuario continuar
+		na mesma lista; Escape/Fechar volta ao submenu da varredura."""
+		self._return_menu = self._show_scan_menu
+		self._acao_na_lista = False
+		itens = getattr(self, "_scan_items", None)
+		if not itens:
+			self._back()
+			return
+		if primeira:
+			ui.message(self._scan_cab.split("\n")[0])
+		gui.mainFrame.prePopup()
+		with dlg.ListResultDialog(gui.mainFrame, _("Dispositivos na Rede"),
+				self._scan_cab, [i["line"] for i in itens],
+				self._scan_acoes_para, self._scan_on_acao,
+				initial_index=getattr(self, "_scan_idx", 0)) as d:
+			ret = d.ShowModal()
+			escolha = d.chosen
+			self._scan_idx = d.selected_index
+		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and escolha:
+			wx.CallAfter(self._scan_executa, escolha[0], escolha[1])
+		else:
+			self._back()
+
+	def _scan_acoes_para(self, idx):
+		"""Acoes disponiveis para o dispositivo `idx` da lista da varredura
+		(pares id_estavel/rotulo, no formato do dlg.MenuDialog)."""
+		it = self._scan_items[idx]
+		acoes = [
+			# translators: acao sobre um dispositivo da varredura - pinga o IP dele
+			("ping",      _("Pingar este dispositivo")),
+			# translators: acao sobre um dispositivo da varredura - traceroute ate o IP dele
+			("route",     _("Traçar a rota até ele")),
+			# translators: acao sobre um dispositivo da varredura - pergunta uma porta TCP e testa se ela responde nele
+			("port",      _("Testar uma porta TCP neste dispositivo")),
+			# translators: acao sobre um dispositivo da varredura - abre http://IP no navegador padrao (ex.: pagina de configuracao de um roteador)
+			("web",       _("Abrir no navegador")),
+			# translators: acao sobre um dispositivo da varredura - copia o IP para a area de transferencia
+			("copy_ip",   _("Copiar o IP")),
+		]
+		if it.get("mac"):
+			# translators: acao sobre um dispositivo da varredura - copia o MAC para a area de transferencia
+			acoes.append(("copy_mac", _("Copiar o MAC")))
+		# translators: acao sobre um dispositivo da varredura - copia a linha inteira (IP, MAC e fabricante) para a area de transferencia
+		acoes.append(("copy_line", _("Copiar a linha inteira")))
+		return acoes
+
+	def _scan_on_acao(self, idx, acao):
+		"""Chamado pelo dialogo da lista quando uma acao e escolhida.
+		Devolve False para as acoes resolvidas ali mesmo (copiar) - a lista
+		continua aberta; True para as demais, que _scan_executa roda depois
+		que a lista fecha."""
+		if acao == "copy_all":
+			linhas = [i["line"] for i in self._scan_items]
+			texto = self._scan_cab + "\n\n" + "\n".join(linhas)
+			msg = _("Lista copiada.")
+		elif acao in ("copy_ip", "copy_mac", "copy_line"):
+			it = self._scan_items[idx]
+			texto = {"copy_ip": it["ip"], "copy_mac": it.get("mac"), "copy_line": it["line"]}[acao]
+			msg = {"copy_ip": _("IP copiado."), "copy_mac": _("MAC copiado."),
+				"copy_line": _("Linha copiada.")}[acao]
+		else:
+			return True
+		if not texto or not dlg.copiar_texto(texto):
+			msg = _("Não foi possível copiar.")
+		# Adiado: a volta do foco para a lista, logo depois, cortaria a fala.
+		wx.CallLater(400, ui.message, msg)
+		return False
+
+	def _scan_executa(self, idx, acao):
+		"""Roda a acao escolhida sobre o dispositivo `idx`. A partir daqui,
+		_back() (e _say, em caso de falha) reabrem a lista da varredura."""
+		it = self._scan_items[idx]
+		ip = it["ip"]
+		self._return_menu = self._show_scan_list
+		self._acao_na_lista = True
+		if acao == "ping":
+			self._ping_run(ip, config.conf["networkTools"]["pingDefaultCount"])
+		elif acao == "route":
+			self._tracert_run(ip, config.conf["networkTools"]["tracertDefaultHops"])
+		elif acao == "port":
+			self._scan_porta(ip)
+		elif acao == "web":
+			try:
+				webbrowser.open("http://" + ip)
+				msg = _("Abrindo {ip} no navegador.").format(ip=ip)
+			except Exception:
+				su.log.debugWarning("Network Tools: could not open %s in the browser", ip, exc_info=True)
+				msg = _("Não foi possível abrir o navegador.")
+			self._back_say(msg)
+		else:
+			self._back()
+
+	def _scan_porta(self, ip):
+		def valida(v):
+			if not self._valida_porta((v["valor"] or "").strip()):
+				return _("Porta inválida - use um número entre 1 e 65535."), "valor"
+			return None
+		txt = self._ask(_("Testar Porta TCP"),
+			# translators: rotulo do campo da porta TCP a testar num dispositivo da varredura; {ip} e o IP do dispositivo
+			_("Porta TCP para testar em {ip}:").format(ip=ip), "80", validate=valida)
+		if not txt:
+			self._back()
+			return
+		self._ping_run(ip, config.conf["networkTools"]["pingDefaultCount"], int(txt.strip()))
 
 	def _whois(self):
 		# translators: titulo do dialogo que pede o IP a consultar

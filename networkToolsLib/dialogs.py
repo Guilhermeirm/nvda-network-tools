@@ -220,6 +220,119 @@ class TabbedResultDialog(wx.Dialog):
 			e.Skip()
 
 
+def copiar_texto(texto):
+	"""Copia `texto` para a area de transferencia do Windows. Devolve True
+	se conseguiu. Usa so o wx (sem depender de nada da NVDA), entao quem
+	chama decide o que falar."""
+	try:
+		if not wx.TheClipboard.Open():
+			return False
+		try:
+			wx.TheClipboard.SetData(wx.TextDataObject(texto))
+			wx.TheClipboard.Flush()
+		finally:
+			wx.TheClipboard.Close()
+		return True
+	except Exception:
+		return False
+
+
+class ListResultDialog(wx.Dialog):
+	"""Resultado em LISTA, com acoes diretas sobre o item selecionado.
+
+	Cada linha de `labels` e lida como uma linha da lista (o NVDA anuncia
+	"X de Y"). Enter, Espaco, a tecla Aplicativos, Shift+F10 ou o botao
+	"Acoes" abrem um menu (dlg.MenuDialog) com as acoes de `actions_for(i)`
+	- uma lista de pares (id_estavel, rotulo_traduzido) - para o item i.
+
+	Este dialogo nao sabe executar nenhuma acao: quando uma e escolhida,
+	chama `on_action(i, id_da_acao)`. Se o callback devolver False, a acao
+	foi resolvida ali mesmo (ex.: copiar para a area de transferencia) e a
+	lista continua aberta; qualquer outro retorno fecha o dialogo com
+	wx.ID_OK, e quem abriu le `chosen` (i, id_da_acao) e executa a acao.
+	O botao "Copiar tudo" chama on_action(-1, "copy_all") e nunca fecha.
+
+	Escape e o botao "Fechar" fecham com wx.ID_CANCEL. `selected_index`
+	guarda o item que estava selecionado ao fechar, para a lista poder ser
+	reaberta no mesmo lugar depois de uma acao."""
+
+	def __init__(self, parent, title, header, labels, actions_for, on_action,
+			initial_index=0):
+		super().__init__(parent, title=title,
+			style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+		self.chosen = None
+		self.selected_index = 0
+		self._labels = list(labels)
+		self._actions_for = actions_for
+		self._on_action = on_action
+		s = wx.BoxSizer(wx.VERTICAL)
+		if header:
+			s.Add(wx.StaticText(self, label=header), flag=wx.ALL, border=8)
+		# translators: instrucao de uso mostrada acima de uma lista de itens que tem acoes (ex.: dispositivos da varredura)
+		s.Add(wx.StaticText(self, label=_(
+			"Setas para navegar, Enter para ver as ações do item, Escape para fechar:")),
+			flag=wx.LEFT | wx.RIGHT | wx.TOP, border=8)
+		self._lb = wx.ListBox(self, style=wx.LB_SINGLE)
+		for t in self._labels:
+			self._lb.Append(t)
+		if self._labels:
+			self._lb.SetSelection(min(max(int(initial_index), 0), len(self._labels) - 1))
+			self.selected_index = self._lb.GetSelection()
+		self._lb.SetMinSize((480, 280))
+		s.Add(self._lb, 1, wx.EXPAND | wx.ALL, 8)
+		linha = wx.BoxSizer(wx.HORIZONTAL)
+		# translators: botao que abre o menu de acoes do item selecionado da lista
+		b_acoes = wx.Button(self, wx.ID_ANY, _("&Ações"))
+		# translators: botao que copia todas as linhas da lista para a area de transferencia
+		b_tudo = wx.Button(self, wx.ID_ANY, _("Copiar &tudo"))
+		b_fechar = wx.Button(self, wx.ID_CLOSE, _("&Fechar"))
+		b_acoes.SetDefault()
+		for b in (b_acoes, b_tudo, b_fechar):
+			linha.Add(b, flag=wx.ALL, border=4)
+		s.Add(linha, flag=wx.ALIGN_CENTER | wx.BOTTOM, border=4)
+		self.SetSizer(s)
+		s.Fit(self)
+		b_acoes.Bind(wx.EVT_BUTTON, lambda e: self._abrir_acoes())
+		b_tudo.Bind(wx.EVT_BUTTON, lambda e: self._on_action(-1, "copy_all"))
+		b_fechar.Bind(wx.EVT_BUTTON, lambda e: self._fechar())
+		self._lb.Bind(wx.EVT_CONTEXT_MENU, lambda e: self._abrir_acoes())
+		self.Bind(wx.EVT_CHAR_HOOK, self._key)
+		self.Bind(wx.EVT_SHOW, lambda e: self._lb.SetFocus() if e.IsShown() else None)
+
+	def _fechar(self):
+		sel = self._lb.GetSelection()
+		if sel != wx.NOT_FOUND:
+			self.selected_index = sel
+		self.EndModal(wx.ID_CANCEL)
+
+	def _abrir_acoes(self):
+		idx = self._lb.GetSelection()
+		if idx == wx.NOT_FOUND:
+			return
+		self.selected_index = idx
+		acoes = self._actions_for(idx)
+		with MenuDialog(self, self._labels[idx], acoes) as m:
+			ret = m.ShowModal()
+			escolha = m.chosen
+		if ret == wx.ID_OK and escolha:
+			self.chosen = (idx, escolha)
+			if self._on_action(idx, escolha) is not False:
+				self.EndModal(wx.ID_OK)
+				return
+		self._lb.SetFocus()
+
+	def _key(self, e):
+		kc = e.GetKeyCode()
+		if kc == wx.WXK_ESCAPE:
+			self._fechar()
+		elif self.FindFocus() is self._lb and (
+				kc in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_SPACE, wx.WXK_WINDOWS_MENU)
+				or (kc == wx.WXK_F10 and e.ShiftDown())):
+			self._abrir_acoes()
+		else:
+			e.Skip()
+
+
 class DnsBestDialog(wx.Dialog):
 	"""Dialogo de resultado da busca de "Melhor DNS".
 

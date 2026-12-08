@@ -2140,3 +2140,65 @@ msgstr "Сеть: {rede} (просканировано: {bloco})"
 
 msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
 msgstr "Произошла непредвиденная ошибка. Подробности в журнале NVDA."
+
+msgid "&Ações"
+msgstr "&Действия"
+
+msgid "Abrindo {ip} no navegador."
+msgstr "Открываю {ip} в браузере."
+
+msgid "Abrir no navegador"
+msgstr "Открыть в браузере"
+
+msgid "Copiar &tudo"
+msgstr "Копировать &всё"
+
+msgid "Copiar a linha inteira"
+msgstr "Копировать всю строку"
+
+msgid "Copiar o IP"
+msgstr "Копировать IP"
+
+msgid "Copiar o MAC"
+msgstr "Копировать MAC"
+
+msgid "IP copiado."
+msgstr "IP скопирован."
+
+msgid "Linha copiada."
+msgstr "Строка скопирована."
+
+msgid "Lista copiada."
+msgstr "Список скопирован."
+
+msgid "MAC copiado."
+msgstr "MAC скопирован."
+
+msgid "Não foi possível abrir o navegador."
+msgstr "Не удалось открыть браузер."
+
+msgid "Não foi possível copiar."
+msgstr "Не удалось скопировать."
+
+msgid "Pingar este dispositivo"
+msgstr "Выполнить ping этого устройства"
+
+msgid "Porta TCP para testar em {ip}:"
+msgstr "TCP-порт для проверки на {ip}:"
+
+msgid "Porta inválida - use um número entre 1 e 65535."
+msgstr "Недопустимый порт - используйте число от 1 до 65535."
+
+msgid ""
+"Setas para navegar, Enter para ver as ações do item, Escape para fechar:"
+msgstr ""
+"Стрелки для навигации, Enter - действия с элементом, Escape - закрыть:"
+
+msgid "Testar Porta TCP"
+msgstr "Проверить TCP-порт"
+
+msgid "Testar uma porta TCP neste dispositivo"
+msgstr "Проверить TCP-порт на этом устройстве"
+
+msgid "Traçar a rota até ele"
+msgstr "Проследить маршрут до него"

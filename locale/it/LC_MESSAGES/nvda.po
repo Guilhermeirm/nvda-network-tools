@@ -2143,3 +2143,66 @@ msgstr "Rete: {rede} (scansionato: {bloco})"
 
 msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
 msgstr "Si è verificato un errore imprevisto. Dettagli nel registro di NVDA."
+
+msgid "&Ações"
+msgstr "&Azioni"
+
+msgid "Abrindo {ip} no navegador."
+msgstr "Apertura di {ip} nel browser."
+
+msgid "Abrir no navegador"
+msgstr "Apri nel browser"
+
+msgid "Copiar &tudo"
+msgstr "Copia &tutto"
+
+msgid "Copiar a linha inteira"
+msgstr "Copia l'intera riga"
+
+msgid "Copiar o IP"
+msgstr "Copia l'IP"
+
+msgid "Copiar o MAC"
+msgstr "Copia il MAC"
+
+msgid "IP copiado."
+msgstr "IP copiato."
+
+msgid "Linha copiada."
+msgstr "Riga copiata."
+
+msgid "Lista copiada."
+msgstr "Elenco copiato."
+
+msgid "MAC copiado."
+msgstr "MAC copiato."
+
+msgid "Não foi possível abrir o navegador."
+msgstr "Impossibile aprire il browser."
+
+msgid "Não foi possível copiar."
+msgstr "Impossibile copiare."
+
+msgid "Pingar este dispositivo"
+msgstr "Esegui il ping di questo dispositivo"
+
+msgid "Porta TCP para testar em {ip}:"
+msgstr "Porta TCP da testare su {ip}:"
+
+msgid "Porta inválida - use um número entre 1 e 65535."
+msgstr "Porta non valida - usa un numero tra 1 e 65535."
+
+msgid ""
+"Setas para navegar, Enter para ver as ações do item, Escape para fechar:"
+msgstr ""
+"Frecce per navigare, Invio per vedere le azioni dell'elemento, Esc per "
+"chiudere:"
+
+msgid "Testar Porta TCP"
+msgstr "Testa porta TCP"
+
+msgid "Testar uma porta TCP neste dispositivo"
+msgstr "Testa una porta TCP su questo dispositivo"
+
+msgid "Traçar a rota até ele"
+msgstr "Traccia il percorso fino ad esso"
