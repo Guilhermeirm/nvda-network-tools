@@ -2358,3 +2358,116 @@ msgstr "将此选项卡保存到文件"
 
 msgid "Segundo plano do add-on ({n})"
 msgstr "插件后台 ({n})"
+
+msgid "Adaptador desconectado"
+msgstr "适配器已断开"
+
+msgid ""
+"Apagar todas as estatísticas e o histórico de eventos do Monitor? Ele "
+"continua ligado e recomeça a contar agora."
+msgstr "清除监视器的所有统计数据和事件历史记录？监视器将保持开启，并从现在起重新计数。"
+
+msgid "Atenção: latência alta - {ms} ms (limite: {limite} ms)."
+msgstr "注意：延迟过高 - {ms} 毫秒（上限：{limite} 毫秒）。"
+
+msgid "Avisar quando a &latência do Monitor passar de (ms; 0 = não avisar):"
+msgstr "当监视器延迟(&L)超过此值时提醒（毫秒；0 = 不提醒）："
+
+msgid "Causa"
+msgstr "原因"
+
+msgid "Copiar os detalhes do evento"
+msgstr "复制事件详细信息"
+
+msgid "Digite um número de minutos entre 1 e {max}."
+msgstr "请输入 1 到 {max} 之间的分钟数。"
+
+msgid "Estatísticas do Monitor zeradas."
+msgstr "监视器统计数据已清零。"
+
+msgid "Fim"
+msgstr "结束"
+
+msgid "Histórico de eventos"
+msgstr "事件历史记录"
+
+msgid "Histórico do Monitor de Conexão"
+msgstr "连接监视器历史记录"
+
+msgid "Histórico do Monitor de Conexão - {n} eventos"
+msgstr "连接监视器历史记录 - {n} 个事件"
+
+msgid "Início"
+msgstr "开始"
+
+msgid "Latência alta"
+msgstr "延迟过高"
+
+msgid "Latência normalizada: {ms} ms."
+msgstr "延迟已恢复正常：{ms} 毫秒。"
+
+msgid "Monitor pausado até {hora}."
+msgstr "监视器已暂停，直到 {hora}。"
+
+msgid "Monitor pausado por {min} min, até {hora}."
+msgstr "监视器已暂停 {min} 分钟，直到 {hora}。"
+
+msgid "Monitor retomado."
+msgstr "监视器已恢复。"
+
+msgid "Nenhum evento do Monitor registrado ainda."
+msgstr "尚未记录任何监视器事件。"
+
+msgid "Nenhum evento registrado nesta rede."
+msgstr "此网络上没有记录任何事件。"
+
+msgid "Pausar o Monitor"
+msgstr "暂停监视器"
+
+msgid "Pico de latência"
+msgstr "延迟峰值"
+
+msgid "Por quantos minutos pausar o Monitor (de 1 a {max})?"
+msgstr "将监视器暂停多少分钟（1 到 {max}）？"
+
+msgid "Queda de conexão"
+msgstr "连接中断"
+
+msgid "Retomar o Monitor (pausado até {hora})"
+msgstr "恢复监视器（已暂停，直到 {hora}）"
+
+msgid "Salvar histórico do Monitor"
+msgstr "保存监视器历史记录"
+
+msgid "Salvar o histórico em arquivo"
+msgstr "将历史记录保存到文件"
+
+msgid "Tipo"
+msgstr "类型"
+
+msgid "Ver detalhes do evento"
+msgstr "查看事件详细信息"
+
+msgid "Verificando agora, aguarde."
+msgstr "正在检查，请稍候。"
+
+msgid "Verificar agora"
+msgstr "立即检查"
+
+msgid "Zerar as estatísticas"
+msgstr "统计数据清零"
+
+msgid "causa não identificada"
+msgstr "未能确定原因"
+
+msgid "em andamento"
+msgstr "进行中"
+
+msgid "{hora} - Adaptador desconectado ({dur}) - {motivo}"
+msgstr "{hora} - 适配器已断开（{dur}）- {motivo}"
+
+msgid "{hora} - Latência alta ({dur}, pico de {ms} ms)"
+msgstr "{hora} - 延迟过高（{dur}，峰值 {ms} 毫秒）"
+
+msgid "{hora} - Queda ({dur}) - {motivo}"
+msgstr "{hora} - 中断（{dur}）- {motivo}"

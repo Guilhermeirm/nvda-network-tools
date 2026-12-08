@@ -2480,3 +2480,120 @@ msgstr "Enregistrer cet onglet dans un fichier"
 
 msgid "Segundo plano do add-on ({n})"
 msgstr "Arrière-plan du module ({n})"
+
+msgid "Adaptador desconectado"
+msgstr "Adaptateur déconnecté"
+
+msgid ""
+"Apagar todas as estatísticas e o histórico de eventos do Monitor? Ele "
+"continua ligado e recomeça a contar agora."
+msgstr ""
+"Effacer toutes les statistiques et l'historique des événements du Moniteur ?"
+" Il reste actif et recommence à compter maintenant."
+
+msgid "Atenção: latência alta - {ms} ms (limite: {limite} ms)."
+msgstr "Attention : latence élevée - {ms} ms (limite : {limite} ms)."
+
+msgid "Avisar quando a &latência do Monitor passar de (ms; 0 = não avisar):"
+msgstr ""
+"Avertir quand la &latence du Moniteur dépasse (ms ; 0 = ne pas avertir) :"
+
+msgid "Causa"
+msgstr "Cause"
+
+msgid "Copiar os detalhes do evento"
+msgstr "Copier les détails de l'événement"
+
+msgid "Digite um número de minutos entre 1 e {max}."
+msgstr "Saisissez un nombre de minutes entre 1 et {max}."
+
+msgid "Estatísticas do Monitor zeradas."
+msgstr "Statistiques du Moniteur remises à zéro."
+
+msgid "Fim"
+msgstr "Fin"
+
+msgid "Histórico de eventos"
+msgstr "Historique des événements"
+
+msgid "Histórico do Monitor de Conexão"
+msgstr "Historique du Moniteur de connexion"
+
+msgid "Histórico do Monitor de Conexão - {n} eventos"
+msgstr "Historique du Moniteur de connexion - {n} événements"
+
+msgid "Início"
+msgstr "Début"
+
+msgid "Latência alta"
+msgstr "Latence élevée"
+
+msgid "Latência normalizada: {ms} ms."
+msgstr "Latence revenue à la normale : {ms} ms."
+
+msgid "Monitor pausado até {hora}."
+msgstr "Moniteur en pause jusqu'à {hora}."
+
+msgid "Monitor pausado por {min} min, até {hora}."
+msgstr "Moniteur en pause pendant {min} min, jusqu'à {hora}."
+
+msgid "Monitor retomado."
+msgstr "Moniteur repris."
+
+msgid "Nenhum evento do Monitor registrado ainda."
+msgstr "Aucun événement du Moniteur enregistré pour l'instant."
+
+msgid "Nenhum evento registrado nesta rede."
+msgstr "Aucun événement enregistré sur ce réseau."
+
+msgid "Pausar o Monitor"
+msgstr "Mettre le Moniteur en pause"
+
+msgid "Pico de latência"
+msgstr "Pic de latence"
+
+msgid "Por quantos minutos pausar o Monitor (de 1 a {max})?"
+msgstr ""
+"Pendant combien de minutes mettre le Moniteur en pause (de 1 à {max}) ?"
+
+msgid "Queda de conexão"
+msgstr "Coupure de connexion"
+
+msgid "Retomar o Monitor (pausado até {hora})"
+msgstr "Reprendre le Moniteur (en pause jusqu'à {hora})"
+
+msgid "Salvar histórico do Monitor"
+msgstr "Enregistrer l'historique du Moniteur"
+
+msgid "Salvar o histórico em arquivo"
+msgstr "Enregistrer l'historique dans un fichier"
+
+msgid "Tipo"
+msgstr "Type"
+
+msgid "Ver detalhes do evento"
+msgstr "Voir les détails de l'événement"
+
+msgid "Verificando agora, aguarde."
+msgstr "Vérification en cours, patientez."
+
+msgid "Verificar agora"
+msgstr "Vérifier maintenant"
+
+msgid "Zerar as estatísticas"
+msgstr "Remettre les statistiques à zéro"
+
+msgid "causa não identificada"
+msgstr "cause non identifiée"
+
+msgid "em andamento"
+msgstr "en cours"
+
+msgid "{hora} - Adaptador desconectado ({dur}) - {motivo}"
+msgstr "{hora} - Adaptateur déconnecté ({dur}) - {motivo}"
+
+msgid "{hora} - Latência alta ({dur}, pico de {ms} ms)"
+msgstr "{hora} - Latence élevée ({dur}, pic de {ms} ms)"
+
+msgid "{hora} - Queda ({dur}) - {motivo}"
+msgstr "{hora} - Coupure ({dur}) - {motivo}"

@@ -2463,3 +2463,119 @@ msgstr "Сохранить эту вкладку в файл"
 
 msgid "Segundo plano do add-on ({n})"
 msgstr "Фоновая работа дополнения ({n})"
+
+msgid "Adaptador desconectado"
+msgstr "Адаптер отключён"
+
+msgid ""
+"Apagar todas as estatísticas e o histórico de eventos do Monitor? Ele "
+"continua ligado e recomeça a contar agora."
+msgstr ""
+"Стереть всю статистику и историю событий Монитора? Он останется включённым и"
+" начнёт отсчёт заново."
+
+msgid "Atenção: latência alta - {ms} ms (limite: {limite} ms)."
+msgstr "Внимание: высокая задержка - {ms} мс (предел: {limite} мс)."
+
+msgid "Avisar quando a &latência do Monitor passar de (ms; 0 = não avisar):"
+msgstr ""
+"Предупреждать, если за&держка Монитора превышает (мс; 0 = не предупреждать):"
+
+msgid "Causa"
+msgstr "Причина"
+
+msgid "Copiar os detalhes do evento"
+msgstr "Копировать сведения о событии"
+
+msgid "Digite um número de minutos entre 1 e {max}."
+msgstr "Введите число минут от 1 до {max}."
+
+msgid "Estatísticas do Monitor zeradas."
+msgstr "Статистика Монитора сброшена."
+
+msgid "Fim"
+msgstr "Конец"
+
+msgid "Histórico de eventos"
+msgstr "История событий"
+
+msgid "Histórico do Monitor de Conexão"
+msgstr "История Монитора соединения"
+
+msgid "Histórico do Monitor de Conexão - {n} eventos"
+msgstr "История Монитора соединения - событий: {n}"
+
+msgid "Início"
+msgstr "Начало"
+
+msgid "Latência alta"
+msgstr "Высокая задержка"
+
+msgid "Latência normalizada: {ms} ms."
+msgstr "Задержка нормализовалась: {ms} мс."
+
+msgid "Monitor pausado até {hora}."
+msgstr "Монитор приостановлен до {hora}."
+
+msgid "Monitor pausado por {min} min, até {hora}."
+msgstr "Монитор приостановлен на {min} мин, до {hora}."
+
+msgid "Monitor retomado."
+msgstr "Монитор возобновлён."
+
+msgid "Nenhum evento do Monitor registrado ainda."
+msgstr "События Монитора ещё не записаны."
+
+msgid "Nenhum evento registrado nesta rede."
+msgstr "В этой сети события не записаны."
+
+msgid "Pausar o Monitor"
+msgstr "Приостановить Монитор"
+
+msgid "Pico de latência"
+msgstr "Пик задержки"
+
+msgid "Por quantos minutos pausar o Monitor (de 1 a {max})?"
+msgstr "На сколько минут приостановить Монитор (от 1 до {max})?"
+
+msgid "Queda de conexão"
+msgstr "Обрыв соединения"
+
+msgid "Retomar o Monitor (pausado até {hora})"
+msgstr "Возобновить Монитор (приостановлен до {hora})"
+
+msgid "Salvar histórico do Monitor"
+msgstr "Сохранить историю Монитора"
+
+msgid "Salvar o histórico em arquivo"
+msgstr "Сохранить историю в файл"
+
+msgid "Tipo"
+msgstr "Тип"
+
+msgid "Ver detalhes do evento"
+msgstr "Показать сведения о событии"
+
+msgid "Verificando agora, aguarde."
+msgstr "Проверяю, подождите."
+
+msgid "Verificar agora"
+msgstr "Проверить сейчас"
+
+msgid "Zerar as estatísticas"
+msgstr "Сбросить статистику"
+
+msgid "causa não identificada"
+msgstr "причина не установлена"
+
+msgid "em andamento"
+msgstr "продолжается"
+
+msgid "{hora} - Adaptador desconectado ({dur}) - {motivo}"
+msgstr "{hora} - Адаптер отключён ({dur}) - {motivo}"
+
+msgid "{hora} - Latência alta ({dur}, pico de {ms} ms)"
+msgstr "{hora} - Высокая задержка ({dur}, пик {ms} мс)"
+
+msgid "{hora} - Queda ({dur}) - {motivo}"
+msgstr "{hora} - Обрыв ({dur}) - {motivo}"

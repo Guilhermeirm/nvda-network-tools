@@ -86,6 +86,7 @@ config.conf.spec["networkTools"] = {
 	"commandLog":          "boolean(default=true)",
 	"monitorAutoStart":    "boolean(default=false)",
 	"monitorInterval":     "integer(default=10,min=3,max=300)",
+	"monitorLatencyLimit": "integer(default=0,min=0,max=10000)",
 	"speedtestDefaultSize": "string(default='medium')",
 	"speedtestConnections": "integer(default=4,min=1,max=8)",
 	"pingDefaultCount":    "integer(default=4,min=1,max=1000)",
@@ -341,6 +342,18 @@ _MONITOR_DROP_CONFIRM_SECONDS = 1.0
 # nem no tempo sem conexao).
 _MONITOR_DROP_ABSORB_SECONDS = 4.0
 
+# Aviso de latencia alta (ver _monitor_latencia): quantas verificacoes
+# seguidas acima do limite confirmam o aviso (um pico isolado nao conta), e
+# a fracao do limite abaixo da qual a latencia e considerada normalizada
+# (histerese, para nao avisar "alta/normal" a cada oscilacao em torno do
+# limite).
+_MONITOR_LAT_CONFIRM = 2
+_MONITOR_LAT_RECOVER = 0.8
+# Eventos guardados por rede no historico do Monitor.
+_MONITOR_EVENTS_MAX = 200
+# Duracao maxima de uma pausa do Monitor, em minutos.
+_MONITOR_PAUSE_MAX_MINUTES = 240
+
 # Nomes de adaptador que indicam Wi-Fi (reserva para quando o netsh wlan
 # nao lista o adaptador, por exemplo com o radio desligado).
 _RX_NOME_WIFI = re.compile(
@@ -427,6 +440,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# retencao/privacidade de guardar nomes de rede permanentemente).
 		self._mon_networks = {}
 		self._mon_current_network_id = None
+		# Pausa do Monitor (instante em que termina) e pedido de "Verificar
+		# agora" (instante do pedido) - ver _monitor_pause e _monitor_check_now.
+		self._mon_pause_until = None
+		self._mon_check_req = None
 		# Para qual menu voltar depois de uma acao terminar (resultado,
 		# mensagem, ou cancelamento no meio do caminho). _dispatch e
 		# _dispatch_firewall atualizam isto ANTES de chamar o metodo da
@@ -489,6 +506,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		o atalho liga o Monitor primeiro pelo submenu."""
 		if not self._mon_on:
 			ui.message(_("Monitor desativado."))
+			return
+		if self._monitor_pausado():
+			ui.message(_("Monitor pausado até {hora}.").format(
+				hora=time.strftime("%H:%M", time.localtime(self._mon_pause_until))))
 			return
 		if not self._mon_current_network_id:
 			ui.message(_("Monitor ativo, ainda aguardando a primeira verificação."))
@@ -723,6 +744,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				"last_scope": None,
 				"last_check_ts": None,
 				"first_seen_ts": time.time(),
+				# Historico de eventos desta rede (ver _ev_abre): quedas,
+				# adaptador desconectado e periodos de latencia alta.
+				"eventos": [],
+				"evento_aberto": None,
+				"lat_evento": None,
+				"lat_alta": False,
+				"lat_cont": 0,
 			}
 			self._mon_networks[net_id] = rede
 		else:
@@ -730,6 +758,83 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			rede["gateway"] = gateway
 			rede["iface_name"] = iface_name
 		return rede
+
+	# --- Historico de eventos do Monitor ---
+
+	def _ev_abre(self, rede, tipo, t, escopo=None, ms=None, chave="evento_aberto"):
+		"""Abre um evento no historico da rede (tipo "queda", "adaptador" ou
+		"latencia"). `chave` e o "espaco" onde o evento aberto fica guardado:
+		"evento_aberto" (queda/adaptador, um de cada vez) ou "lat_evento"
+		(latencia alta, que corre em paralelo). Um evento ainda aberto no
+		mesmo espaco e encerrado antes."""
+		ant = rede.get(chave)
+		if ant is not None and ant.get("fim") is None:
+			ant["fim"] = t
+		ev = {"tipo": tipo, "t": t, "fim": None, "escopo": escopo, "ms": ms}
+		rede["eventos"].append(ev)
+		while len(rede["eventos"]) > _MONITOR_EVENTS_MAX:
+			for i, e in enumerate(rede["eventos"]):
+				if e.get("fim") is not None:
+					del rede["eventos"][i]
+					break
+			else:
+				break
+		rede[chave] = ev
+		return ev
+
+	def _ev_fecha(self, rede, chave, fim, remover=False):
+		"""Encerra o evento aberto em `chave` (nada acontece se nao ha). Com
+		remover=True ele some do historico - para uma queda que foi desfeita
+		(so o comeco de uma transicao, ou o sistema dormindo)."""
+		ev = rede.get(chave)
+		if ev is None:
+			return
+		rede[chave] = None
+		if remover:
+			try:
+				rede["eventos"].remove(ev)
+			except ValueError:
+				pass
+		elif ev.get("fim") is None:
+			ev["fim"] = fim
+
+	def _monitor_lat_reset(self, rede, t):
+		"""Encerra, sem avisar, um periodo de latencia alta em andamento
+		(queda, pausa ou suspensao)."""
+		self._ev_fecha(rede, "lat_evento", t)
+		rede["lat_alta"] = False
+		rede["lat_cont"] = 0
+
+	def _monitor_latencia(self, rede, up, ms, agora):
+		"""Aviso de latencia alta do DNS/internet. O limite vem das
+		configuracoes (0 = desligado) e e lido a cada verificacao, entao
+		mudar la vale na hora. Avisa depois de _MONITOR_LAT_CONFIRM
+		verificacoes seguidas acima do limite, e avisa de novo quando a
+		latencia volta abaixo de _MONITOR_LAT_RECOVER do limite."""
+		limite = config.conf["networkTools"]["monitorLatencyLimit"]
+		if not up or ms is None or limite <= 0:
+			if rede["lat_alta"] or rede["lat_evento"]:
+				self._monitor_lat_reset(rede, agora)
+			rede["lat_cont"] = 0
+			return
+		if ms > limite:
+			rede["lat_cont"] += 1
+			ev = rede["lat_evento"]
+			if ev is not None and (ev["ms"] is None or ms > ev["ms"]):
+				ev["ms"] = ms
+			if rede["lat_cont"] >= _MONITOR_LAT_CONFIRM and not rede["lat_alta"]:
+				rede["lat_alta"] = True
+				self._ev_abre(rede, "latencia", agora, ms=ms, chave="lat_evento")
+				wx.CallAfter(ui.message, _("Atenção: latência alta - {ms} ms (limite: {limite} ms).").format(
+					ms=round(ms), limite=limite))
+		elif ms <= limite * _MONITOR_LAT_RECOVER:
+			if rede["lat_alta"]:
+				self._ev_fecha(rede, "lat_evento", agora)
+				rede["lat_alta"] = False
+				wx.CallAfter(ui.message, _("Latência normalizada: {ms} ms.").format(ms=round(ms)))
+			rede["lat_cont"] = 0
+		elif not rede["lat_alta"]:
+			rede["lat_cont"] = 0
 
 	def _dispatch(self, choice):
 		self._return_menu = self._show_menu
@@ -811,11 +916,30 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# translators: rotulo do item quando o monitor de conexao esta desligado
 		return _("Ligar Monitor de Conexão (está desligado)")
 
+	def _monitor_pausado(self):
+		"""O Monitor esta ligado e pausado agora?"""
+		return bool(self._mon_on and self._mon_pause_until and time.time() < self._mon_pause_until)
+
+	def _monitor_pause_label(self):
+		if self._monitor_pausado():
+			# translators: rotulo do item do submenu de Monitor quando ele esta pausado - {hora} e a hora em que a pausa termina
+			return _("Retomar o Monitor (pausado até {hora})").format(
+				hora=time.strftime("%H:%M", time.localtime(self._mon_pause_until)))
+		# translators: item do submenu de Monitor - suspende as verificacoes por alguns minutos
+		return _("Pausar o Monitor")
+
 	def _show_monitor_menu(self):
 		itens = [
 			("monitor_toggle", self._monitor_toggle_label()),
 			# translators: item do submenu de Monitor - consulta o status atual sem ligar nem desligar nada
 			("monitor_status", _("Ver Status do Monitor")),
+			# translators: item do submenu de Monitor - forca uma verificacao imediata e fala o resultado
+			("monitor_check", _("Verificar agora")),
+			# translators: item do submenu de Monitor - lista as quedas, adaptadores desconectados e periodos de latencia alta registrados
+			("monitor_history", _("Histórico de eventos")),
+			("monitor_pause", self._monitor_pause_label()),
+			# translators: item do submenu de Monitor - apaga as estatisticas e o historico sem desligar o Monitor
+			("monitor_reset", _("Zerar as estatísticas")),
 		]
 		gui.mainFrame.prePopup()
 		with dlg.MenuDialog(gui.mainFrame, _("Monitor de Conexão"), itens) as d:
@@ -832,6 +956,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		{
 			"monitor_toggle": self._monitor_toggle,
 			"monitor_status": self._monitor_status,
+			"monitor_check":   self._monitor_check_now,
+			"monitor_history": self._monitor_history_abrir,
+			"monitor_pause":   self._monitor_pause,
+			"monitor_reset":   self._monitor_reset,
 		}.get(choice, lambda: None)()
 
 	def _show_ipv6_menu(self):
@@ -3589,6 +3717,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					self._mon_wake.set()
 			su.power.stop()
 			self._mon_on = False
+			self._mon_pause_until = None
 			self._back_say(_("Monitor desativado."))
 			return
 		self._monitor_start()
@@ -3626,6 +3755,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# historico acumulado das redes visitadas.
 		self._mon_networks = {}
 		self._mon_current_network_id = None
+		self._mon_pause_until = None
+		self._mon_check_req = None
 		self._mon_generation += 1
 		minha_geracao = self._mon_generation
 		self._mon_wake = threading.Event()
@@ -3741,13 +3872,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 							# A queda comecou pouco antes do sono: foi o
 							# sistema desligando a rede ao suspender.
 							rede_ret["drop_count"] = max(0, rede_ret["drop_count"] - 1)
+							self._ev_fecha(rede_ret, "evento_aberto", ultimo_ciclo_ts, remover=True)
 						else:
 							rede_ret["total_down_seconds"] += max(0, ultimo_ciclo_ts - rede_ret["down_since"])
+							self._ev_fecha(rede_ret, "evento_aberto", ultimo_ciclo_ts)
 						rede_ret["down_since"] = None
 					if rede_ret and rede_ret["offline_since"] and not rede_ret["offline_announced"]:
 						# Adaptador que caiu e ainda nao tinha sido anunciado:
 						# foi o sistema dormindo, nao uma ocorrencia a avisar.
 						rede_ret["offline_since"] = None
+					if rede_ret:
+						self._monitor_lat_reset(rede_ret, ultimo_ciclo_ts)
 					was_up = None
 					proxima_deteccao = 0
 					carencia_ate = t_ret + _MONITOR_RESUME_GRACE_SECONDS
@@ -3889,6 +4024,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 						else:
 							rede["last_scope"] = None
 
+				# Aviso de latencia alta e historico: o escopo da falha em
+				# andamento vai sendo atualizado no evento aberto.
+				self._monitor_latencia(rede, up, latencia_ms, agora)
+				ev_a = rede.get("evento_aberto")
+				if ev_a is not None and not up and rede["last_scope"]:
+					ev_a["escopo"] = rede["last_scope"]
+
 				# Logo depois de uma retomada de suspensao, falhas ainda
 				# nao contam como queda (ver _MONITOR_RESUME_GRACE_SECONDS).
 				if up:
@@ -3930,10 +4072,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 						if rede["down_since"]:
 							if agora - rede["down_since"] <= _MONITOR_DROP_ABSORB_SECONDS:
 								rede["drop_count"] = max(0, rede["drop_count"] - 1)
+								self._ev_fecha(rede, "evento_aberto", agora, remover=True)
 								su.log.info("Network Tools: drop absorbed (adapter went offline %.1fs after the failure began)",
 									agora - rede["down_since"])
 							else:
 								rede["total_down_seconds"] += agora - rede["down_since"]
+								self._ev_fecha(rede, "evento_aberto", agora)
 							rede["down_since"] = None
 						rede["offline_since"] = agora
 						rede["offline_announced"] = False
@@ -3944,6 +4088,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 							su.power.suspended, confirma)
 					if not rede["offline_announced"] and not self._monitor_segurar_aviso_offline(rede, agora):
 						rede["offline_announced"] = True
+						self._ev_abre(rede, "adaptador", rede["offline_since"], escopo=rede["last_scope"])
 						su.log.info("Network Tools: adapter offline announced (scope=%s, radio_off=%s, waited=%.1fs)",
 							rede["last_scope"], rede.get("offline_radio_off"), agora - rede["offline_since"])
 						motivo = self._motivo_escopo(rede["last_scope"])
@@ -3962,6 +4107,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					if rede["down_since"]:
 						rede["total_down_seconds"] += agora - rede["down_since"]
 					rede["down_since"] = None
+					self._ev_fecha(rede, "evento_aberto", agora)
 					su.log.info("Network Tools: connection restored (down for %s, announced=%s)", dur, falar)
 					if falar:
 						if dur:
@@ -3978,6 +4124,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					rede["offline_announced"] = False
 					rede["drop_count"] += 1
 					rede["down_since"] = agora
+					self._ev_abre(rede, "queda", agora, escopo=rede["last_scope"])
 					su.log.info("Network Tools: connection lost (scope=%s, interface=%s)",
 						rede["last_scope"], rede["iface_name"])
 					motivo = self._motivo_escopo(rede["last_scope"])
@@ -4006,6 +4153,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				if up:
 					rede["offline_since"] = None
 					rede["offline_announced"] = False
+					self._ev_fecha(rede, "evento_aberto", agora)
 				if not (em_carencia or reconectando or confirmando):
 					was_up = up
 				# Aviso do adaptador ainda segurado: volta a olhar logo, para
@@ -4019,9 +4167,64 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# (caiu, reconectando, carencia, ainda sem confirmacao) checa
 				# mais seguido.
 				modo_rapido = not (up and was_up is True)
+				# "Verificar agora": este ciclo comecou depois do pedido, entao
+				# o resultado e dele - fala o estado da conexao.
+				req = self._mon_check_req
+				if req is not None and req <= t_ret:
+					self._mon_check_req = None
+					wx.CallAfter(self._speak_connection_status)
+
+			pausa = {"ativa": False, "desde": 0.0}
+
+			def apos_pausa(inicio):
+				"""A pausa acabou (tempo ou retomada manual): o que estava
+				pendente era da pausa, nao da rede - nada vira queda, e a
+				rede ganha uma carencia para reconectar (o usuario pode ter
+				trocado o cabo ou reiniciado o roteador)."""
+				nonlocal was_up, proxima_deteccao, carencia_ate, ultimo_ciclo_ts, ultimo_awake
+				agora_r = time.time()
+				rede_p = self._mon_networks.get(self._mon_current_network_id)
+				if rede_p:
+					if rede_p["down_since"]:
+						rede_p["total_down_seconds"] += max(0, inicio - rede_p["down_since"])
+						rede_p["down_since"] = None
+						self._ev_fecha(rede_p, "evento_aberto", inicio)
+					if rede_p["offline_since"] and not rede_p["offline_announced"]:
+						rede_p["offline_since"] = None
+					self._monitor_lat_reset(rede_p, inicio)
+				was_up = None
+				proxima_deteccao = 0
+				carencia_ate = agora_r + _MONITOR_RESUME_GRACE_SECONDS
+				ultimo_ciclo_ts = agora_r
+				ultimo_awake = su.unbiased_seconds()
+				su.log.info("Network Tools: monitor resumed after a pause of %d s", int(agora_r - inicio))
+
+			def pausado_agora():
+				"""True enquanto o Monitor esta pausado (e ja esperou um
+				pouco); quando a pausa acaba, retoma e devolve False."""
+				ate = self._mon_pause_until
+				agora_p = time.time()
+				if ate is not None and agora_p < ate:
+					if not pausa["ativa"]:
+						pausa["ativa"] = True
+						pausa["desde"] = agora_p
+						su.log.info("Network Tools: monitor paused until %s", time.strftime("%H:%M:%S", time.localtime(ate)))
+					wake.wait(timeout=min(1.0, max(ate - agora_p, 0.05)))
+					wake.clear()
+					return True
+				if pausa["ativa"]:
+					pausa["ativa"] = False
+					if ate is not None:
+						# acabou por tempo (a retomada manual ja zerou isto e avisou)
+						self._mon_pause_until = None
+						wx.CallAfter(ui.message, _("Monitor retomado."))
+					apos_pausa(pausa["desde"])
+				return False
 
 			erros_seguidos = 0
 			while ativo():
+				if pausado_agora():
+					continue
 				try:
 					ciclo()
 					erros_seguidos = 0
@@ -4185,6 +4388,239 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			(_("Quedas nesta rede"),             str(rede["drop_count"])),
 		]
 
+	def _monitor_check_now(self):
+		"""Forca uma verificacao imediata e fala o resultado. Acorda o laco
+		do Monitor, que roda um ciclo ja e, ao terminar, fala o estado (ver o
+		fim de ciclo() em _monitor_start). Nao reabre o menu: a fala do
+		resultado seria cortada pela troca de foco."""
+		if not self._mon_on:
+			self._say(_("O monitor de conexão está desligado no momento."))
+			return
+		if self._monitor_pausado():
+			self._say(_("Monitor pausado até {hora}.").format(
+				hora=time.strftime("%H:%M", time.localtime(self._mon_pause_until))))
+			return
+		self._mon_check_req = time.time()
+		if self._mon_wake is not None:
+			self._mon_wake.set()
+		ui.message(_("Verificando agora, aguarde."))
+
+	def _monitor_pause(self):
+		"""Pausa o Monitor por alguns minutos (ou, se ja esta pausado, o
+		retoma). Pausado, ele nao verifica nem avisa nada - serve para
+		trocar um cabo ou reiniciar o roteador sem falsos avisos de queda.
+		As estatisticas e o historico ficam como estao."""
+		if not self._mon_on:
+			self._say(_("O monitor de conexão está desligado no momento."))
+			return
+		if self._monitor_pausado():
+			self._mon_pause_until = None
+			if self._mon_wake is not None:
+				self._mon_wake.set()
+			self._back_say(_("Monitor retomado."))
+			return
+		def valida(v):
+			t = v["valor"]
+			if not (t.isascii() and t.isdigit()) or not 1 <= int(t) <= _MONITOR_PAUSE_MAX_MINUTES:
+				return _("Digite um número de minutos entre 1 e {max}.").format(max=_MONITOR_PAUSE_MAX_MINUTES), "valor"
+			return None
+		txt = self._ask(_("Pausar o Monitor"),
+			_("Por quantos minutos pausar o Monitor (de 1 a {max})?").format(max=_MONITOR_PAUSE_MAX_MINUTES),
+			"10", validate=valida)
+		if txt is None:
+			self._back()
+			return
+		minutos = int(txt)
+		self._mon_pause_until = time.time() + minutos * 60
+		if self._mon_wake is not None:
+			self._mon_wake.set()
+		self._back_say(_("Monitor pausado por {min} min, até {hora}.").format(
+			min=minutos, hora=time.strftime("%H:%M", time.localtime(self._mon_pause_until))))
+
+	def _monitor_reset(self):
+		"""Zera as estatisticas e o historico SEM desligar o Monitor. So a
+		rede atual continua (recomeca do zero); as outras visitadas somem. Se
+		a rede esta sem conexao agora, essa queda em andamento segue contada
+		(como 1 queda, com o inicio verdadeiro) para o aviso de volta continuar
+		correto."""
+		if not self._mon_on:
+			self._say(_("O monitor de conexão está desligado no momento."))
+			return
+		if not self._mon_networks:
+			self._say(_("Monitor ativo, ainda aguardando a primeira verificação."))
+			return
+		if not self._confirm(_("Zerar as estatísticas"), _(
+				"Apagar todas as estatísticas e o histórico de eventos do Monitor? "
+				"Ele continua ligado e recomeça a contar agora.")):
+			self._back()
+			return
+		agora = time.time()
+		atual = self._mon_current_network_id
+		for nid in list(self._mon_networks):
+			if nid != atual:
+				del self._mon_networks[nid]
+		rede = self._mon_networks.get(atual)
+		if rede:
+			rede["latencies"] = []
+			rede["gw_latencies"] = []
+			rede["total_down_seconds"] = 0.0
+			rede["total_checks"] = 0
+			rede["drop_count"] = 1 if rede["down_since"] else 0
+			rede["first_seen_ts"] = rede["down_since"] or agora
+			rede["eventos"] = [e for e in (rede.get("evento_aberto"), rede.get("lat_evento")) if e is not None]
+			rede["eventos"].sort(key=lambda e: e["t"])
+		self._mon_start_ts = agora
+		self._back_say(_("Estatísticas do Monitor zeradas."))
+
+	# --- Historico de eventos (tela) ---
+
+	def _mon_ev_motivo(self, ev):
+		scope = ev.get("escopo")
+		motivo = self._motivo_escopo(scope)
+		if motivo:
+			return motivo
+		if scope == "local":
+			return _("o roteador também não está respondendo (problema na rede local)")
+		return _("causa não identificada")
+
+	def _mon_ev_dur(self, ev):
+		if ev.get("fim") is None:
+			return _("em andamento")
+		return self._fmt_duration(ev["fim"] - ev["t"])
+
+	def _mon_ev_linha(self, ev):
+		hora = time.strftime("%H:%M:%S", time.localtime(ev["t"]))
+		dur = self._mon_ev_dur(ev)
+		if ev["tipo"] == "queda":
+			return _("{hora} - Queda ({dur}) - {motivo}").format(hora=hora, dur=dur, motivo=self._mon_ev_motivo(ev))
+		if ev["tipo"] == "adaptador":
+			return _("{hora} - Adaptador desconectado ({dur}) - {motivo}").format(
+				hora=hora, dur=dur, motivo=self._mon_ev_motivo(ev))
+		return _("{hora} - Latência alta ({dur}, pico de {ms} ms)").format(
+			hora=hora, dur=dur, ms=round(ev["ms"] or 0))
+
+	def _mon_ev_bloco(self, ev):
+		tipo = {
+			"queda": _("Queda de conexão"),
+			"adaptador": _("Adaptador desconectado"),
+		}.get(ev["tipo"], _("Latência alta"))
+		fim = (time.strftime("%H:%M:%S", time.localtime(ev["fim"])) if ev.get("fim") is not None
+			else _("em andamento"))
+		return su.fmt(
+			(_("Tipo"), tipo),
+			(_("Início"), time.strftime("%H:%M:%S", time.localtime(ev["t"]))),
+			(_("Fim"), fim),
+			(_("Duração"), self._mon_ev_dur(ev)),
+			(_("Causa"), self._mon_ev_motivo(ev) if ev["tipo"] != "latencia" else None),
+			(_("Pico de latência"), _("{ms} ms").format(ms=round(ev["ms"])) if ev["tipo"] == "latencia" and ev["ms"] else None),
+		)
+
+	def _mon_hist_dados(self):
+		"""[(rotulo, [eventos do mais recente ao mais antigo])] - a rede
+		atual primeiro, como na tela de status."""
+		ids = ([self._mon_current_network_id] if self._mon_current_network_id in self._mon_networks else []) + [
+			nid for nid in self._mon_networks if nid != self._mon_current_network_id]
+		dados = []
+		for nid in ids:
+			rede = self._mon_networks[nid]
+			rotulo = (_("{rede} (atual)").format(rede=rede["label"]) if nid == self._mon_current_network_id
+				else rede["label"])
+			dados.append((rotulo, sorted(rede["eventos"], key=lambda e: e["t"], reverse=True)))
+		return dados
+
+	def _monitor_history_abrir(self):
+		self._mh_idx = (0, 0)
+		self._monitor_history()
+
+	def _monitor_history(self):
+		"""Lista os eventos que o Monitor registrou nesta sessao (quedas,
+		adaptador desconectado, latencia alta), uma aba por rede."""
+		self._return_menu = self._show_monitor_menu
+		self._acao_na_lista = False
+		self._mh = self._mon_hist_dados()
+		if not self._mh:
+			self._say(_("Nenhum evento do Monitor registrado ainda."))
+			return
+		total = sum(len(evs) for _r, evs in self._mh)
+		tabs = [("%s (%d)" % (rot, len(evs)), [self._mon_ev_linha(e) for e in evs],
+			_("Nenhum evento registrado nesta rede.")) for rot, evs in self._mh]
+		aba, idx = getattr(self, "_mh_idx", (0, 0))
+		aba = min(max(aba, 0), len(self._mh) - 1)
+		gui.mainFrame.prePopup()
+		with dlg.ListResultDialog(gui.mainFrame,
+				_("Histórico do Monitor de Conexão - {n} eventos").format(n=total), "", [],
+				self._mh_acoes_para, self._mh_on_acao, initial_index=(aba, idx), tabs=tabs) as d:
+			ret = d.ShowModal()
+			escolha = d.chosen
+			self._mh_idx = d.selected_index
+		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and escolha:
+			wx.CallAfter(self._mh_executa, escolha[0], escolha[1])
+		else:
+			self._back()
+
+	def _mh_acoes_para(self, item):
+		return [
+			# translators: acao sobre um evento do Historico do Monitor - mostra todos os campos do evento
+			("detalhes", _("Ver detalhes do evento")),
+			("copy_line", _("Copiar a linha inteira")),
+			# translators: acao sobre um evento do Historico do Monitor - copia todos os campos do evento
+			("copy_det", _("Copiar os detalhes do evento")),
+			# translators: acao do Historico do Monitor - grava os eventos de todas as redes num arquivo de texto escolhido pelo usuario
+			("salvar", _("Salvar o histórico em arquivo")),
+		]
+
+	def _mh_texto(self, aba=None):
+		abas = range(len(self._mh)) if aba is None else (aba,)
+		partes = []
+		for a in abas:
+			rot, evs = self._mh[a]
+			corpo = "\n\n".join(self._mon_ev_bloco(e) for e in evs) or _("Nenhum evento registrado nesta rede.")
+			partes.append(rot + "\n\n" + corpo)
+		return "\n\n\n".join(partes)
+
+	def _mh_on_acao(self, item, acao):
+		aba, idx = item
+		if acao == "copy_all":
+			texto, msg = self._mh_texto(aba), _("Lista copiada.")
+		elif acao == "copy_line":
+			texto, msg = self._mon_ev_linha(self._mh[aba][1][idx]), _("Linha copiada.")
+		elif acao == "copy_det":
+			texto, msg = self._mon_ev_bloco(self._mh[aba][1][idx]), _("Detalhes copiados.")
+		else:
+			return True
+		self._copiar_falando(texto, msg)
+		return False
+
+	def _mh_executa(self, item, acao):
+		aba, idx = item
+		self._return_menu = self._monitor_history
+		self._acao_na_lista = True
+		if acao == "detalhes":
+			self._show(_("Histórico do Monitor de Conexão"), self._mon_ev_bloco(self._mh[aba][1][idx]))
+		elif acao == "salvar":
+			gui.mainFrame.prePopup()
+			with wx.FileDialog(gui.mainFrame, _("Salvar histórico do Monitor"),
+					defaultFile="network-tools-monitor.txt",
+					wildcard=_("Arquivo de texto (*.txt)|*.txt"),
+					style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT) as fd:
+				ret = fd.ShowModal()
+				caminho = fd.GetPath()
+			gui.mainFrame.postPopup()
+			if ret != wx.ID_OK:
+				self._back()
+				return
+			try:
+				with open(caminho, "w", encoding="utf-8", newline="\r\n") as f:
+					f.write(self._mh_texto() + "\n")
+				msg = _("Registro salvo em {caminho}.").format(caminho=caminho)
+			except OSError:
+				su.log.debugWarning("Network Tools: could not save the monitor history", exc_info=True)
+				msg = _("Não foi possível salvar o arquivo.")
+			self._back_say(msg)
+		else:
+			self._back()
+
 	def _monitor_status(self):
 		"""Consulta o estado atual do monitor sem ligar nem desligar nada.
 		Mostra uma ABA POR REDE visitada nesta sessao (SSID do Wi-Fi, ou
@@ -4204,6 +4640,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		ligado_ha = self._fmt_duration(agora - self._mon_start_ts) if self._mon_start_ts else _("desconhecido")
 		cabecalho = _("Monitor ativo (ligado há {dur} no total). {n} rede(s) visitada(s) nesta sessão.").format(
 			dur=ligado_ha, n=len(self._mon_networks))
+		if self._monitor_pausado():
+			cabecalho += " " + _("Monitor pausado até {hora}.").format(
+				hora=time.strftime("%H:%M", time.localtime(self._mon_pause_until)))
 
 		abas = []
 		# A rede ATUAL vai primeiro, sempre - e a informacao mais

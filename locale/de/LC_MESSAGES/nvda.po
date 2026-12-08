@@ -2476,3 +2476,120 @@ msgstr "Diese Registerkarte in einer Datei speichern"
 
 msgid "Segundo plano do add-on ({n})"
 msgstr "Hintergrund des Add-ons ({n})"
+
+msgid "Adaptador desconectado"
+msgstr "Adapter getrennt"
+
+msgid ""
+"Apagar todas as estatísticas e o histórico de eventos do Monitor? Ele "
+"continua ligado e recomeça a contar agora."
+msgstr ""
+"Alle Statistiken und den Ereignisverlauf der Überwachung löschen? Sie bleibt"
+" eingeschaltet und beginnt jetzt neu zu zählen."
+
+msgid "Atenção: latência alta - {ms} ms (limite: {limite} ms)."
+msgstr "Achtung: hohe Latenz - {ms} ms (Grenzwert: {limite} ms)."
+
+msgid "Avisar quando a &latência do Monitor passar de (ms; 0 = não avisar):"
+msgstr ""
+"Warnen, wenn die &Latenz der Überwachung diesen Wert überschreitet (ms; 0 = "
+"nicht warnen):"
+
+msgid "Causa"
+msgstr "Ursache"
+
+msgid "Copiar os detalhes do evento"
+msgstr "Ereignisdetails kopieren"
+
+msgid "Digite um número de minutos entre 1 e {max}."
+msgstr "Geben Sie eine Minutenzahl zwischen 1 und {max} ein."
+
+msgid "Estatísticas do Monitor zeradas."
+msgstr "Statistiken der Überwachung zurückgesetzt."
+
+msgid "Fim"
+msgstr "Ende"
+
+msgid "Histórico de eventos"
+msgstr "Ereignisverlauf"
+
+msgid "Histórico do Monitor de Conexão"
+msgstr "Verlauf der Verbindungsüberwachung"
+
+msgid "Histórico do Monitor de Conexão - {n} eventos"
+msgstr "Verlauf der Verbindungsüberwachung - {n} Ereignisse"
+
+msgid "Início"
+msgstr "Beginn"
+
+msgid "Latência alta"
+msgstr "Hohe Latenz"
+
+msgid "Latência normalizada: {ms} ms."
+msgstr "Latenz wieder normal: {ms} ms."
+
+msgid "Monitor pausado até {hora}."
+msgstr "Überwachung pausiert bis {hora}."
+
+msgid "Monitor pausado por {min} min, até {hora}."
+msgstr "Überwachung für {min} Min. pausiert, bis {hora}."
+
+msgid "Monitor retomado."
+msgstr "Überwachung fortgesetzt."
+
+msgid "Nenhum evento do Monitor registrado ainda."
+msgstr "Noch kein Ereignis der Überwachung aufgezeichnet."
+
+msgid "Nenhum evento registrado nesta rede."
+msgstr "Kein Ereignis in diesem Netzwerk aufgezeichnet."
+
+msgid "Pausar o Monitor"
+msgstr "Überwachung pausieren"
+
+msgid "Pico de latência"
+msgstr "Latenzspitze"
+
+msgid "Por quantos minutos pausar o Monitor (de 1 a {max})?"
+msgstr "Wie viele Minuten soll die Überwachung pausiert werden (1 bis {max})?"
+
+msgid "Queda de conexão"
+msgstr "Verbindungsausfall"
+
+msgid "Retomar o Monitor (pausado até {hora})"
+msgstr "Überwachung fortsetzen (pausiert bis {hora})"
+
+msgid "Salvar histórico do Monitor"
+msgstr "Verlauf der Überwachung speichern"
+
+msgid "Salvar o histórico em arquivo"
+msgstr "Verlauf in einer Datei speichern"
+
+msgid "Tipo"
+msgstr "Typ"
+
+msgid "Ver detalhes do evento"
+msgstr "Ereignisdetails anzeigen"
+
+msgid "Verificando agora, aguarde."
+msgstr "Prüfung läuft, bitte warten."
+
+msgid "Verificar agora"
+msgstr "Jetzt prüfen"
+
+msgid "Zerar as estatísticas"
+msgstr "Statistiken zurücksetzen"
+
+msgid "causa não identificada"
+msgstr "Ursache nicht ermittelt"
+
+msgid "em andamento"
+msgstr "laufend"
+
+msgid "{hora} - Adaptador desconectado ({dur}) - {motivo}"
+msgstr "{hora} - Adapter getrennt ({dur}) - {motivo}"
+
+msgid "{hora} - Latência alta ({dur}, pico de {ms} ms)"
+msgstr "{hora} - Hohe Latenz ({dur}, Spitze von {ms} ms)"
+
+msgid "{hora} - Queda ({dur}) - {motivo}"
+msgstr "{hora} - Ausfall ({dur}) - {motivo}"

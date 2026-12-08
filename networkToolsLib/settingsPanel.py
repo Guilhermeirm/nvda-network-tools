@@ -49,6 +49,12 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 			nvdaControls.SelectOnFocusSpinCtrl,
 			min=3, max=300, initial=conf["monitorInterval"])
 
+		self._latLimit = helper.addLabeledControl(
+			# translators: rotulo do campo do limite de latencia do Monitor de Conexao, em milissegundos; 0 desliga o aviso
+			_("Avisar quando a &latência do Monitor passar de (ms; 0 = não avisar):"),
+			nvdaControls.SelectOnFocusSpinCtrl,
+			min=0, max=10000, initial=conf["monitorLatencyLimit"])
+
 		# net.speedtest_sizes() - fonte UNICA de verdade compartilhada com
 		# o Teste de Velocidade em si (globalPlugins/networkTools.py). Ver
 		# o comentario na propria funcao para o motivo de nao duplicar
@@ -120,6 +126,7 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 		su.command_log_enabled = conf["commandLog"]
 		conf["monitorAutoStart"] = self._autoStart.GetValue()
 		conf["monitorInterval"] = self._interval.GetValue()
+		conf["monitorLatencyLimit"] = self._latLimit.GetValue()
 		ids = [sid for sid, _label, _d, _u in self._speedtestSizes]
 		idx = self._speedtestChoice.GetSelection()
 		# wx.NOT_FOUND (-1) nao pode virar "o ultimo item" da lista.
