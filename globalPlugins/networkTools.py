@@ -170,8 +170,6 @@ _FIREWALL_MENU = [
 	("fw_rules",      _("Ver Regras de Firewall Ativas (Entrada e Saída)")),
 	# translators: item do submenu de firewall - criar regra nova, de entrada ou saida (requer admin)
 	("fw_create",     _("Criar Regra de Firewall (Admin)")),
-	# translators: item do submenu de firewall - remover qualquer regra existente (requer admin)
-	("fw_remove",     _("Remover Regra Existente (Admin)")),
 	# translators: item do submenu de firewall - estado ligado/desligado por perfil de rede
 	("fw_profiles",   _("Status do Firewall por Perfil")),
 	# translators: item do submenu de firewall - testar localmente se uma porta esta escutando e liberada no firewall
@@ -866,7 +864,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			"fw_listen":     self._fw_listen,
 			"fw_rules":      self._fw_rules,
 			"fw_create":     self._fw_create,
-			"fw_remove":     self._fw_remove,
 			"fw_profiles":   self._fw_profiles,
 			"fw_local_test": self._fw_local_test,
 		}.get(choice, lambda: None)()
@@ -1140,6 +1137,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		su.run_bg(worker)
 
 	def _dns_best(self):
+		# De onde a busca foi chamada: para la que o ranking volta ao ser
+		# fechado, mesmo depois de acoes que reabrem o ranking.
+		self._dnsb_origem = self._return_menu
 		amostras = config.conf["networkTools"]["dnsBestSamples"]
 		# translators: mensagem de progresso da busca em duas fases pelo DNS mais rapido e estavel - {n} mostra o numero de consultas por servidor configurado em Preferencias > Configuracoes, para confirmar visivelmente que o valor configurado esta sendo usado de verdade
 		ui.message(_(
@@ -1221,6 +1221,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		contrario, mostra um resumo com os melhores colocados e pergunta se
 		o usuario quer trocar para o mais rapido (com o segundo colocado
 		como secundario automatico, para nao perder a redundancia)."""
+		self._return_menu = getattr(self, "_dnsb_origem", self._return_menu)
+		self._acao_na_lista = False
+		self._dnsb = (resultados, primario_atual, total_testados)
 		melhor = resultados[0]
 		if primario_atual and melhor["ip"] == primario_atual:
 			if "jitter_ms" in melhor:
@@ -1280,12 +1283,54 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			sec_txt=_(" (e {ip} como secundário)").format(ip=segundo["ip"]) if segundo else "",
 		)
 		gui.mainFrame.prePopup()
-		with dlg.DnsBestDialog(gui.mainFrame, _("Melhor DNS Encontrado"), linhas, atual_txt, pergunta) as d:
+		with dlg.DnsBestDialog(gui.mainFrame, _("Melhor DNS Encontrado"), linhas, atual_txt, pergunta,
+				actions_for=self._dnsb_acoes_para, on_action=self._dnsb_on_acao) as d:
 			ret = d.ShowModal()
+			escolha = d.chosen
 		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and escolha:
+			wx.CallAfter(self._dnsb_executa, escolha[0], escolha[1])
+			return
 		if ret != wx.ID_YES:
 			self._back()
 			return
+		self._dns_best_aplicar(melhor, segundo["ip"] if segundo else None)
+
+	def _dnsb_acoes_para(self, idx):
+		"""Acoes sobre o servidor `idx` do ranking do Melhor DNS."""
+		return [
+			# translators: acao sobre um servidor do ranking de DNS - define esse servidor como DNS primario do adaptador (requer Administrador)
+			("usar",    _("Usar este servidor como DNS primário (Admin)")),
+			# translators: acao sobre um servidor do ranking de DNS - repete o teste de latencia so nesse servidor
+			("testar",  _("Testar este servidor de novo")),
+			("copy_ip", _("Copiar o IP")),
+		]
+
+	def _dnsb_on_acao(self, idx, acao):
+		if acao == "copy_ip":
+			self._copiar_falando(self._dnsb[0][idx]["ip"], _("IP copiado."))
+			return False
+		return True
+
+	def _dnsb_executa(self, idx, acao):
+		resultados, primario_atual, total = self._dnsb
+		r = resultados[idx]
+		if acao == "usar":
+			# O secundario e o melhor colocado que nao seja o escolhido,
+			# para nao perder a redundancia (mesma ideia do "Sim, trocar").
+			sec = next((x["ip"] for x in resultados if x["ip"] != r["ip"]), None)
+			self._dns_best_aplicar(r, sec)
+		elif acao == "testar":
+			self._return_menu = lambda: self._dns_best_result(resultados, primario_atual, total)
+			self._acao_na_lista = True
+			self._dns_test_one_run(r["ip"])
+		else:
+			self._dns_best_result(resultados, primario_atual, total)
+
+	def _dns_best_aplicar(self, melhor, secundario):
+		"""Aplica `melhor` como DNS primario (e `secundario`, se houver) no
+		adaptador selecionado. Usado tanto pelo "Sim, trocar" (o primeiro
+		colocado) quanto pela acao "Usar este servidor" do ranking."""
 		if not su.is_admin():
 			self._no_admin()
 			return
@@ -1293,7 +1338,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not iface:
 			self._back_say(_("Interface não detectada."))
 			return
-		secundario = segundo["ip"] if segundo else None
 		ui.message(_("Aplicando DNS, aguarde."))
 		def worker():
 			rc, out, rc_sec, out_sec = net.apply_dns(iface, melhor["ip"], secundario)
@@ -1471,6 +1515,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not ip:
 			self._back()
 			return
+		self._dns_test_one_run(ip)
+
+	def _dns_test_one_run(self, ip):
+		"""Testa e mostra o resultado de UM servidor DNS ja definido.
+		Separado de _dns_test_one para que o ranking do Melhor DNS possa
+		testar de novo um servidor sem repetir a pergunta."""
 		amostras = config.conf["networkTools"]["dnsTestOneSamples"]
 		tempo_limite = config.conf["networkTools"]["dnsTestOneTimeout"]
 		ui.message(_("Testando {ip}, aguarde.").format(ip=ip))
@@ -1940,6 +1990,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def _tracert_run(self, host, MAX_HOPS, proto_flag=None):
 		"""Executa o traceroute para um alvo ja definido e mostra o
 		resultado. Separado de _tracert pelo mesmo motivo de _ping_run."""
+		# De onde o traceroute foi chamado (menu principal ou a lista da
+		# varredura): e para la que Escape volta a partir da lista de saltos.
+		self._tr_origem = self._return_menu
 		comando = [su.sys_exe("tracert"), "-h", str(MAX_HOPS)]
 		if proto_flag:
 			comando.append(proto_flag)
@@ -2042,9 +2095,79 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				).format(n=trailing_timeouts)
 			else:
 				summary += "\n" + _("Destino não alcançado dentro do limite de saltos.")
-			wx.CallAfter(self._show, _("Traceroute - {host}").format(host=host),
-				summary + "\n\n" + "\n".join(lines))
+			self._tr_host = host
+			self._tr_hops = hops
+			self._tr_cab = summary
+			self._tr_lines = lines
+			self._tr_idx = 0
+			wx.CallAfter(self._show_tracert_list, True)
 		su.run_bg(worker)
+
+	def _show_tracert_list(self, primeira=False):
+		"""Mostra os saltos do ultimo traceroute numa lista com acoes
+		diretas sobre o salto selecionado (mesmo padrao de
+		_show_scan_list). Escape volta para onde o traceroute foi chamado."""
+		self._return_menu = self._tr_origem
+		self._acao_na_lista = False
+		hops = getattr(self, "_tr_hops", None)
+		if not hops:
+			self._back()
+			return
+		# O resumo (total de saltos, se o destino foi alcancado) vai no
+		# TITULO: o NVDA le o titulo ao abrir o dialogo, e uma fala dada
+		# antes seria cortada pela troca de foco. Tambem fica no campo de
+		# texto acima da lista (Shift+Tab a partir da lista).
+		titulo = _("Traceroute - {host}").format(host=self._tr_host) + " - " + " ".join(self._tr_cab.split("\n"))
+		gui.mainFrame.prePopup()
+		with dlg.ListResultDialog(gui.mainFrame, titulo,
+				self._tr_cab, self._tr_lines,
+				self._tr_acoes_para, self._tr_on_acao,
+				initial_index=getattr(self, "_tr_idx", 0)) as d:
+			ret = d.ShowModal()
+			escolha = d.chosen
+			self._tr_idx = d.selected_index
+		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and escolha:
+			wx.CallAfter(self._tr_executa, escolha[0], escolha[1])
+		else:
+			self._back()
+
+	def _tr_acoes_para(self, idx):
+		"""Acoes do salto `idx`. Um salto sem resposta nao tem IP, so a
+		linha pode ser copiada."""
+		acoes = []
+		if self._tr_hops[idx]["ip"]:
+			acoes += [
+				# translators: acao sobre um salto do traceroute - pinga o IP desse salto
+				("ping",    _("Pingar este salto")),
+				# translators: acao sobre um salto do traceroute - consulta o Whois do IP desse salto (so faz sentido para IPs publicos)
+				("whois",   _("Consultar o Whois deste salto")),
+				("copy_ip", _("Copiar o IP")),
+			]
+		acoes.append(("copy_line", _("Copiar a linha inteira")))
+		return acoes
+
+	def _tr_on_acao(self, idx, acao):
+		if acao == "copy_all":
+			self._copiar_falando(self._tr_cab + "\n\n" + "\n".join(self._tr_lines), _("Lista copiada."))
+		elif acao == "copy_ip":
+			self._copiar_falando(self._tr_hops[idx]["ip"], _("IP copiado."))
+		elif acao == "copy_line":
+			self._copiar_falando(self._tr_lines[idx], _("Linha copiada."))
+		else:
+			return True
+		return False
+
+	def _tr_executa(self, idx, acao):
+		ip = self._tr_hops[idx]["ip"]
+		self._return_menu = self._show_tracert_list
+		self._acao_na_lista = True
+		if acao == "ping" and ip:
+			self._ping_run(ip, config.conf["networkTools"]["pingDefaultCount"])
+		elif acao == "whois" and ip:
+			self._whois_run(ip)
+		else:
+			self._back()
 
 	def _discover_devices(self):
 		"""Descoberta de dispositivos na rede local (ping+ARP+portas, com
@@ -2480,11 +2603,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				"copy_line": _("Linha copiada.")}[acao]
 		else:
 			return True
+		self._copiar_falando(texto, msg)
+		return False
+
+	def _copiar_falando(self, texto, msg):
+		"""Copia `texto` para a area de transferencia e fala `msg` (ou o
+		aviso de falha). Usado pelas acoes de copiar de todas as listas."""
 		if not texto or not dlg.copiar_texto(texto):
 			msg = _("Não foi possível copiar.")
 		# Adiado: a volta do foco para a lista, logo depois, cortaria a fala.
 		wx.CallLater(400, ui.message, msg)
-		return False
 
 	def _scan_executa(self, idx, acao):
 		"""Roda a acao escolhida sobre o dispositivo `idx`. A partir daqui,
@@ -2539,6 +2667,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not ip:
 			self._back()
 			return
+		self._whois_run(ip)
+
+	def _whois_run(self, ip):
+		"""Consulta e mostra o Whois de um IP ja definido. Separado de
+		_whois para que outras telas (ex.: os saltos do traceroute)
+		possam consultar sem passar pelo dialogo de perguntas."""
 		ui.message(_("Consultando {ip}, aguarde.").format(ip=ip))
 		def cb(ok, body):
 			if not ok:
@@ -3742,37 +3876,248 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			wx.CallAfter(self._show, _("Portas em Escuta"), txt)
 		su.run_bg(worker)
 
-	def _fw_rules(self):
-		ui.message(_("Consultando regras de firewall ativas, aguarde."))
+	def _fw_rules(self, aviso=None):
+		"""Consulta as regras ativas e mostra a lista (_show_fw_list). Com
+		`aviso`, e uma releitura depois de remover/desativar uma regra: em
+		vez de "Consultando...", o aviso e falado quando a lista reabrir."""
+		if not aviso:
+			ui.message(_("Consultando regras de firewall ativas, aguarde."))
+			self._fw_idx = (0, 0)
 		def worker():
-			entrada = fw.list_active_rules("in")
-			saida = fw.list_active_rules("out")
+			try:
+				registradas = fw.load_own_rules(self._fw_own_path())
+			except Exception:
+				su.log.debugWarning("Network Tools: could not read the own-rules registry", exc_info=True)
+				registradas = set()
+			entrada = fw.list_listed_rules("in", registradas)
+			saida = fw.list_listed_rules("out", registradas)
+			self._fw_dados = (entrada, saida)
+			self._fw_aviso = aviso
 			if not entrada and not saida:
 				wx.CallAfter(self._say, _("Nenhuma regra de firewall ativa encontrada."))
 				return
-			def _texto(regras, msg_vazio):
-				if not regras:
-					return msg_vazio
-				blocos = [su.fmt(
-					(_("Nome"),        r.get("nome")),
-					(_("Perfis"),      r.get("profiles")),
-					(_("Protocolo"),   r.get("protocol")),
-					(_("Porta local"), r.get("localport")),
-					(_("Ação"),        r.get("action")),
-				) for r in regras]
-				return "\n\n".join(blocos)
-			tabs = [
-				(_("Entrada ({n})").format(n=len(entrada)),
-					_texto(entrada, _("Nenhuma regra de entrada ativa."))),
-				(_("Saída ({n})").format(n=len(saida)),
-					_texto(saida, _("Nenhuma regra de saída ativa."))),
-			]
-			# O total vai no titulo do dialogo (o NVDA le o titulo ao abrir):
-			# falar daqui, da thread de fundo, seria cortado pela troca de
-			# foco logo em seguida.
+			wx.CallAfter(self._show_fw_list)
+		su.run_bg(worker)
+
+	@staticmethod
+	def _fw_linha(r):
+		"""Uma regra numa linha so, para a lista: nome, perfis, protocolo,
+		porta local e acao (o que estiver preenchido)."""
+		partes = [r.get("nome"), r.get("profiles"), r.get("protocol"), r.get("localport"), r.get("action"),
+			None if r.get("ativa", True) else _("desativada")]
+		return " - ".join(str(x) for x in partes if x)
+
+	@staticmethod
+	def _fw_bloco(r):
+		linhas = [
+			(_("Nome"),        r.get("nome")),
+			(_("Perfis"),      r.get("profiles")),
+			(_("Protocolo"),   r.get("protocol")),
+			(_("Porta local"), r.get("localport")),
+			(_("Ação"),        r.get("action")),
+		]
+		if not r.get("ativa", True):
+			linhas.append((_("Estado"), _("desativada")))
+		return su.fmt(*linhas)
+
+	def _fw_texto(self, regras, msg_vazio):
+		if not regras:
+			return msg_vazio
+		return "\n\n".join(self._fw_bloco(r) for r in regras)
+
+	def _show_fw_list(self):
+		"""Regras de firewall ativas em duas abas (Entrada/Saida), cada uma
+		uma lista com acoes diretas sobre a regra selecionada. E tambem o
+		destino de _back() depois de cada acao; Escape volta ao submenu."""
+		self._return_menu = self._show_firewall_menu
+		self._acao_na_lista = False
+		entrada, saida = getattr(self, "_fw_dados", ([], []))
+		if not entrada and not saida:
+			self._back()
+			return
+		aviso = getattr(self, "_fw_aviso", None)
+		self._fw_aviso = None
+		if aviso:
+			# Adiado: o foco entrando na lista cortaria a fala.
+			wx.CallLater(400, ui.message, aviso)
+		tabs = [
+			(_("Entrada ({n})").format(n=len(entrada)),
+				[self._fw_linha(r) for r in entrada], _("Nenhuma regra de entrada ativa.")),
+			(_("Saída ({n})").format(n=len(saida)),
+				[self._fw_linha(r) for r in saida], _("Nenhuma regra de saída ativa.")),
+		]
+		# O total vai no titulo do dialogo (o NVDA le o titulo ao abrir).
+		inativas = sum(1 for r in entrada + saida if not r.get("ativa", True))
+		if inativas:
+			total = _("Total: {n} regras ({entrada} de entrada, {saida} de saída), {inativas} desativadas").format(
+				n=len(entrada) + len(saida), entrada=len(entrada), saida=len(saida), inativas=inativas)
+		else:
 			total = _("Total: {n} regras ativas ({entrada} de entrada, {saida} de saída)").format(
 				n=len(entrada) + len(saida), entrada=len(entrada), saida=len(saida))
-			wx.CallAfter(self._show_tabs, _("Regras de Firewall Ativas") + " - " + total, tabs)
+		gui.mainFrame.prePopup()
+		with dlg.ListResultDialog(gui.mainFrame,
+				_("Regras de Firewall Ativas") + " - " + total, "", [],
+				self._fw_acoes_para, self._fw_on_acao,
+				initial_index=getattr(self, "_fw_idx", (0, 0)), tabs=tabs) as d:
+			ret = d.ShowModal()
+			escolha = d.chosen
+			self._fw_idx = d.selected_index
+		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and escolha:
+			wx.CallAfter(self._fw_executa, escolha[0], escolha[1])
+		else:
+			self._back()
+
+	def _fw_own_path(self):
+		"""Arquivo com o registro das regras criadas por este complemento
+		(ver fw.load_own_rules) - mesma pasta de configuracao da NVDA do
+		resto dos arquivos do complemento."""
+		pasta = os.path.join(globalVars.appArgs.configPath, "networkTools")
+		os.makedirs(pasta, exist_ok=True)
+		return os.path.join(pasta, "firewall_own_rules.json")
+
+	def _fw_eh_propria(self, nome, direcao):
+		try:
+			registradas = fw.load_own_rules(self._fw_own_path())
+		except Exception:
+			su.log.debugWarning("Network Tools: could not read the own-rules registry", exc_info=True)
+			registradas = set()
+		return fw.is_own_rule(nome, direcao, registradas)
+
+	def _fw_registra(self, nome, direcao, criada):
+		"""Anota (criada=True) ou tira (False) a regra do registro de
+		regras proprias. Falha de gravacao so vai para o log: o pior efeito
+		e pedir uma confirmacao extra a mais."""
+		try:
+			if criada:
+				fw.register_own_rule(self._fw_own_path(), nome, direcao)
+			else:
+				fw.forget_own_rule(self._fw_own_path(), nome, direcao)
+		except Exception:
+			su.log.debugWarning("Network Tools: could not update the own-rules registry", exc_info=True)
+
+	def _fw_porta_testavel(self, r):
+		"""True se a regra tem UMA porta local TCP/UDP que da para testar."""
+		return (fw._proto_normalizado(r.get("protocol")) in ("TCP", "UDP")
+			and self._valida_porta((r.get("localport") or "").strip()))
+
+	def _fw_acoes_para(self, item):
+		aba, idx = item
+		r = self._fw_dados[aba][idx]
+		acoes = [
+			# translators: acao sobre uma regra de firewall da lista - mostra todos os campos da regra
+			("detalhes", _("Ver detalhes da regra")),
+		]
+		ativa = r.get("ativa", True)
+		if ativa and self._fw_porta_testavel(r):
+			# translators: acao sobre uma regra de firewall da lista - testa localmente a porta da regra (algo escutando, regra permitindo)
+			acoes.append(("testar", _("Testar a porta desta regra localmente")))
+		if ativa:
+			# translators: acao sobre uma regra de firewall da lista - desliga a regra sem apaga-la (requer Administrador)
+			acoes.append(("desativar", _("Desativar a regra (Admin)")))
+		else:
+			# translators: acao sobre uma regra de firewall da lista - liga de novo uma regra desativada (requer Administrador)
+			acoes.append(("ativar", _("Ativar a regra (Admin)")))
+		acoes += [
+			# translators: acao sobre uma regra de firewall da lista - apaga a regra (requer Administrador)
+			("remover", _("Remover a regra (Admin)")),
+			# translators: acao sobre uma regra de firewall da lista - copia o nome da regra
+			("copy_nome", _("Copiar o nome da regra")),
+			# translators: acao sobre uma regra de firewall da lista - copia todos os campos da regra
+			("copy_detalhes", _("Copiar os detalhes da regra")),
+		]
+		return acoes
+
+	def _fw_on_acao(self, item, acao):
+		if acao == "copy_all":
+			entrada, saida = self._fw_dados
+			texto = (_("Entrada ({n})").format(n=len(entrada)) + "\n\n"
+				+ self._fw_texto(entrada, _("Nenhuma regra de entrada ativa.")) + "\n\n"
+				+ _("Saída ({n})").format(n=len(saida)) + "\n\n"
+				+ self._fw_texto(saida, _("Nenhuma regra de saída ativa.")))
+			self._copiar_falando(texto, _("Lista copiada."))
+		elif acao == "copy_nome":
+			self._copiar_falando(self._fw_dados[item[0]][item[1]].get("nome"), _("Nome copiado."))
+		elif acao == "copy_detalhes":
+			self._copiar_falando(self._fw_bloco(self._fw_dados[item[0]][item[1]]), _("Detalhes copiados."))
+		else:
+			return True
+		return False
+
+	def _fw_executa(self, item, acao):
+		aba, idx = item
+		r = self._fw_dados[aba][idx]
+		nome = r.get("nome")
+		direcao = "in" if aba == 0 else "out"
+		self._return_menu = self._show_fw_list
+		self._acao_na_lista = True
+		if acao == "detalhes":
+			self._show(nome, self._fw_bloco(r))
+		elif acao == "testar" and self._fw_porta_testavel(r):
+			self._fw_local_test_run(r["localport"].strip(), fw._proto_normalizado(r.get("protocol")))
+		elif acao in ("desativar", "remover", "ativar"):
+			self._fw_muda_regra(nome, direcao, acao)
+		else:
+			self._back()
+
+	def _fw_muda_regra(self, nome, direcao, acao):
+		"""Remove, desativa ou ativa a regra `nome` (direcao "in"/"out"), com as
+		mesmas salvaguardas da tela de Remover Regra: exige Administrador e
+		pede confirmacao extra para regra que nao foi criada pelo Network
+		Tools. Se der certo, relê a lista (a regra some ou deixa de ser
+		ativa) falando o resultado."""
+		if not su.is_admin():
+			self._no_admin()
+			return
+		direcao_txt = _("Entrada") if direcao == "in" else _("Saída")
+		proprio = self._fw_eh_propria(nome, direcao)
+		if acao == "remover":
+			if not proprio and not self._confirm(
+				_("Confirmar Remoção de Regra do Sistema"),
+				_(
+					"A regra \"{nome}\" ({direcao}) não foi criada pelo "
+					"Network Tools - removê-la pode afetar outro programa "
+					"ou uma exceção do sistema. Continuar mesmo assim?"
+				).format(nome=nome, direcao=direcao_txt)
+			):
+				self._back()
+				return
+			ui.message(_("Removendo regra, aguarde."))
+		elif acao == "ativar":
+			# So regras proprias desativadas aparecem para ativar: nao ha
+			# o que confirmar, ativar devolve a regra ao que o usuario criou.
+			ui.message(_("Ativando regra, aguarde."))
+		else:
+			if not proprio and not self._confirm(
+				_("Confirmar Desativação de Regra do Sistema"),
+				_(
+					"A regra \"{nome}\" ({direcao}) não foi criada pelo "
+					"Network Tools - desativá-la pode afetar outro programa "
+					"ou uma exceção do sistema. Continuar mesmo assim?"
+				).format(nome=nome, direcao=direcao_txt)
+			):
+				self._back()
+				return
+			ui.message(_("Desativando regra, aguarde."))
+		def worker():
+			if acao == "remover":
+				rc, out = fw.delete_rule(nome, direcao)
+				if rc == 0:
+					self._fw_registra(nome, direcao, False)
+				ok_msg = _("Regra removida: {nome}").format(nome=nome)
+				erro = _("Erro ao remover a regra: {detail}")
+			elif acao == "ativar":
+				rc, out = fw.set_rule_enabled(nome, direcao, True)
+				ok_msg = _("Regra ativada: {nome}").format(nome=nome)
+				erro = _("Erro ao ativar a regra: {detail}")
+			else:
+				rc, out = fw.set_rule_enabled(nome, direcao, False)
+				ok_msg = _("Regra desativada: {nome}").format(nome=nome)
+				erro = _("Erro ao desativar a regra: {detail}")
+			if rc == 0:
+				wx.CallAfter(self._fw_rules, ok_msg)
+			else:
+				wx.CallAfter(self._say, erro.format(detail=(out or "").strip()[:150]))
 		su.run_bg(worker)
 
 	def _fw_create(self):
@@ -3852,6 +4197,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				perfis=perfis_final, descricao=descricao or None,
 			)
 			if rc == 0:
+				self._fw_registra(nome_criado, direcao, True)
 				linhas = [
 					(_("Regra"),     nome_criado),
 					(_("Direção"),   _("Entrada") if direcao == "in" else _("Saída")),
@@ -3869,63 +4215,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			else:
 				wx.CallAfter(self._say, _("Erro ao criar a regra: {detail}").format(detail=(out or "").strip()[:150]))
 		su.run_bg(worker)
-
-	def _fw_remove(self):
-		if not su.is_admin():
-			self._no_admin()
-			return
-		ui.message(_(
-			"Consultando todas as regras de firewall, aguarde. Isso inclui "
-			"as regras padrão do Windows, então pode demorar um pouco."
-		))
-		def worker():
-			regras = fw.list_removable_rules()
-			wx.CallAfter(self._fw_remove_pick, regras)
-		su.run_bg(worker)
-
-	def _fw_remove_pick(self, regras):
-		if not regras:
-			self._say(_("Nenhuma regra de firewall foi encontrada."))
-			return
-		itens = []
-		for i, r in enumerate(regras):
-			direcao_txt = _("Entrada") if r["direcao"] == "in" else _("Saída")
-			rotulo = _("{nome} — {direcao}").format(nome=r["nome"], direcao=direcao_txt)
-			itens.append((str(i), rotulo))
-		gui.mainFrame.prePopup()
-		with dlg.MenuDialog(gui.mainFrame, _("Selecionar Regra para Remover"), itens) as d:
-			ret = d.ShowModal()
-			chosen = d.chosen
-		gui.mainFrame.postPopup()
-		if ret != wx.ID_OK or chosen is None:
-			self._back()
-			return
-		regra = regras[int(chosen)]
-		nome, direcao = regra["nome"], regra["direcao"]
-		if not nome.startswith(fw.RULE_PREFIX):
-			# Regra que NAO foi criada pelo Network Tools - pode ser do
-			# Windows ou de outro programa. Remover isto pode afetar esse
-			# programa ou uma excecao padrao do sistema - por isso, uma
-			# confirmacao extra, so para este caso.
-			direcao_txt = _("Entrada") if direcao == "in" else _("Saída")
-			if not self._confirm(
-				_("Confirmar Remoção de Regra do Sistema"),
-				_(
-					"A regra \"{nome}\" ({direcao}) não foi criada pelo "
-					"Network Tools - removê-la pode afetar outro programa "
-					"ou uma exceção do sistema. Continuar mesmo assim?"
-				).format(nome=nome, direcao=direcao_txt)
-			):
-				self._back()
-				return
-		ui.message(_("Removendo regra, aguarde."))
-		def worker2():
-			rc, out = fw.delete_rule(nome, direcao)
-			if rc == 0:
-				wx.CallAfter(self._say, _("Regra removida: {nome}").format(nome=nome))
-			else:
-				wx.CallAfter(self._say, _("Erro ao remover a regra: {detail}").format(detail=(out or "").strip()[:150]))
-		su.run_bg(worker2)
 
 	def _fw_profiles(self):
 		ui.message(_("Consultando status do firewall, aguarde."))
@@ -3956,6 +4245,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if ret != wx.ID_OK:
 			self._back()
 			return
+		self._fw_local_test_run(porta, protocolo)
+
+	def _fw_local_test_run(self, porta, protocolo):
+		"""Testa a porta localmente e mostra o resultado, para uma porta ja
+		definida. Separado de _fw_local_test para que a lista de regras
+		possa testar a porta de uma regra sem repetir a pergunta."""
 		ui.message(_("Testando a porta {porta}/{protocolo} localmente, aguarde.").format(porta=porta, protocolo=protocolo))
 		def worker():
 			r = fw.test_port_local(protocolo, porta)

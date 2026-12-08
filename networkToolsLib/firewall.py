@@ -5,6 +5,7 @@
 # Quem decide como mostrar/perguntar ao usuario e globalPlugins/networkTools.py.
 
 import re
+import json
 import csv
 import io
 import ntpath
@@ -206,39 +207,65 @@ def list_active_rules(direction="in"):
 	return [r for r in list_firewall_rules(direction) if r.get("ativa")]
 
 
-def list_removable_rules():
-	"""TODAS as regras de firewall, de entrada e de saida, ativas ou nao,
-	criadas pelo Windows, por outros programas, OU por este complemento -
-	usado pela tela de Remover Regra.
+def list_listed_rules(direction, registradas):
+	"""Regras para a lista do complemento: todas as ATIVAS mais as
+	DESATIVADAS que foram criadas por este complemento (prefixo ou
+	registro) - assim uma regra propria desativada continua alcancavel para
+	ser ativada de novo ou removida, sem despejar as centenas de regras
+	inativas padrao do Windows. Cada dict ja traz "ativa" (bool); as
+	proprias vem primeiro entre as inativas, a ordem do netsh e mantida."""
+	return [r for r in list_firewall_rules(direction)
+		if r.get("ativa") or is_own_rule(r.get("nome"), direction, registradas)]
 
-	Antes, esta funcao (list_own_rules) so devolvia regras com nome
-	comecando com RULE_PREFIX, para nunca expor as centenas de regras
-	padrao do Windows. Isso mudou a pedido do usuario: para um tecnico de
-	rede, poder remover QUALQUER regra (nao so as que o complemento
-	criou) e o ponto principal desta tela. A seguranca contra remocao
-	acidental agora fica por conta da confirmacao extra pedida na camada
-	de interface (globalPlugins/networkTools.py) quando a regra escolhida
-	NAO comeca com RULE_PREFIX - a lista em si nao filtra mais nada.
 
-	Cada regra devolvida ganha uma chave "direcao" ("in"/"out"), porque o
-	mesmo nome de regra pode existir nas duas direcoes ao mesmo tempo (o
-	Windows permite) - sem isso nao daria para saber qual das duas
-	remover. As regras proprias do complemento aparecem primeiro (mais
-	faceis de achar), seguidas do restante em ordem alfabetica."""
-	todas = []
-	vistos = set()
-	for direcao in ("in", "out"):
-		for r in list_firewall_rules(direcao):
-			nome = r.get("nome", "")
-			chave = (nome, direcao)
-			if chave in vistos:
-				continue
-			vistos.add(chave)
-			r = dict(r)
-			r["direcao"] = direcao
-			todas.append(r)
-	todas.sort(key=lambda r: (not r["nome"].startswith(RULE_PREFIX), r["nome"].lower(), r["direcao"]))
-	return todas
+# Registro das regras criadas por este complemento. O nome da regra e
+# livre (o usuario pode trocar o sugerido, que comeca com RULE_PREFIX), entao
+# so o prefixo nao basta para saber de onde ela veio: sem isto, uma regra
+# criada aqui com um nome proprio seria tratada como "regra do sistema" na
+# hora de remover/desativar. O arquivo guarda pares (nome, direcao), e nao
+# traz nada alem disso - fica na pasta de configuracao da NVDA.
+
+def _chave_regra(nome, direcao):
+	return ((nome or "").strip().lower(), direcao)
+
+
+def load_own_rules(caminho):
+	"""Le o registro de regras proprias. Devolve um conjunto de pares
+	(nome_em_minusculas, direcao); arquivo ausente ou ilegivel = vazio."""
+	try:
+		with open(caminho, "r", encoding="utf-8") as f:
+			dados = json.load(f)
+		return {_chave_regra(n, d) for n, d in dados if d in ("in", "out")}
+	except (OSError, ValueError, TypeError):
+		return set()
+
+
+def _grava_own_rules(caminho, regras):
+	with open(caminho, "w", encoding="utf-8") as f:
+		json.dump(sorted(regras), f, ensure_ascii=False)
+
+
+def register_own_rule(caminho, nome, direcao):
+	"""Acrescenta (nome, direcao) ao registro. Levanta OSError se nao
+	conseguir gravar - quem chama decide o que fazer."""
+	regras = load_own_rules(caminho)
+	regras.add(_chave_regra(nome, direcao))
+	_grava_own_rules(caminho, regras)
+
+
+def forget_own_rule(caminho, nome, direcao):
+	"""Tira (nome, direcao) do registro (a regra foi removida)."""
+	regras = load_own_rules(caminho)
+	chave = _chave_regra(nome, direcao)
+	if chave in regras:
+		regras.discard(chave)
+		_grava_own_rules(caminho, regras)
+
+
+def is_own_rule(nome, direcao, registradas):
+	"""True se a regra foi criada por este complemento: ou o nome comeca
+	com RULE_PREFIX (nome sugerido, mantido), ou ela esta no registro."""
+	return (nome or "").startswith(RULE_PREFIX) or _chave_regra(nome, direcao) in registradas
 
 
 # ---------------------------------------------------------------------------
@@ -320,6 +347,18 @@ def delete_rule(nome, direcao=None):
 	if direcao:
 		args.append(f"dir={direcao}")
 	return run_rc(args, timeout=15)
+
+
+def set_rule_enabled(nome, direcao, ativar):
+	"""Liga ou desliga a regra `nome` da direcao `direcao` ("in"/"out"),
+	sem apaga-la. Devolve (rc, saida) como run_rc: o resultado vale pelo
+	codigo de saida do netsh. Os valores yes/no do parametro enable= sao
+	palavras do proprio netsh e nao mudam com o idioma do Windows."""
+	return run_rc([
+		"netsh", "advfirewall", "firewall", "set", "rule",
+		f"name={nome}", f"dir={direcao}", "new",
+		"enable=" + ("yes" if ativar else "no"),
+	], timeout=15)
 
 
 # ---------------------------------------------------------------------------

@@ -252,34 +252,78 @@ class ListResultDialog(wx.Dialog):
 	wx.ID_OK, e quem abriu le `chosen` (i, id_da_acao) e executa a acao.
 	O botao "Copiar tudo" chama on_action(-1, "copy_all") e nunca fecha.
 
+	tabs (opcional): lista de (rotulo_da_aba, labels, texto_se_vazia). Com
+	ela o dialogo mostra uma lista POR ABA (wx.Notebook, Ctrl+Tab troca),
+	como o TabbedResultDialog, e o "item" passado aos callbacks e
+	selected_index passa a ser o par (indice_da_aba, indice_na_lista). Uma
+	aba sem itens mostra so `texto_se_vazia` e nao abre menu de acoes.
+
 	Escape e o botao "Fechar" fecham com wx.ID_CANCEL. `selected_index`
 	guarda o item que estava selecionado ao fechar, para a lista poder ser
 	reaberta no mesmo lugar depois de uma acao."""
 
 	def __init__(self, parent, title, header, labels, actions_for, on_action,
-			initial_index=0):
+			initial_index=0, tabs=None):
 		super().__init__(parent, title=title,
 			style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
 		self.chosen = None
-		self.selected_index = 0
 		self._labels = list(labels)
 		self._actions_for = actions_for
 		self._on_action = on_action
+		self._nb = None
+		self._lbs = []
+		self._vazios = []
+		self._labels_abas = []
 		s = wx.BoxSizer(wx.VERTICAL)
 		if header:
-			s.Add(wx.StaticText(self, label=header), flag=wx.ALL, border=8)
+			# Campo de texto somente leitura (e nao um texto estatico): um
+			# StaticText nao recebe foco, entao o leitor de tela nao tinha
+			# como le-lo depois que o foco ia para a lista. Aqui o usuario
+			# chega nele com Shift+Tab e le linha a linha.
+			h = wx.TextCtrl(self, value=header,
+				style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+			h.SetMinSize((480, 22 * (header.count("\n") + 1) + 12))
+			s.Add(h, flag=wx.EXPAND | wx.ALL, border=8)
 		# translators: instrucao de uso mostrada acima de uma lista de itens que tem acoes (ex.: dispositivos da varredura)
 		s.Add(wx.StaticText(self, label=_(
 			"Setas para navegar, Enter para ver as ações do item, Escape para fechar:")),
 			flag=wx.LEFT | wx.RIGHT | wx.TOP, border=8)
-		self._lb = wx.ListBox(self, style=wx.LB_SINGLE)
-		for t in self._labels:
-			self._lb.Append(t)
-		if self._labels:
-			self._lb.SetSelection(min(max(int(initial_index), 0), len(self._labels) - 1))
-			self.selected_index = self._lb.GetSelection()
-		self._lb.SetMinSize((480, 280))
-		s.Add(self._lb, 1, wx.EXPAND | wx.ALL, 8)
+		if tabs:
+			self._nb = wx.Notebook(self)
+			for rotulo, itens, vazio in tabs:
+				painel = wx.Panel(self._nb)
+				ps = wx.BoxSizer(wx.VERTICAL)
+				lb = wx.ListBox(painel, style=wx.LB_SINGLE)
+				for t in (list(itens) or [vazio or ""]):
+					lb.Append(t)
+				lb.SetSelection(0)
+				lb.SetMinSize((480, 260))
+				ps.Add(lb, 1, wx.EXPAND | wx.ALL, 8)
+				painel.SetSizer(ps)
+				self._nb.AddPage(painel, rotulo)
+				self._lbs.append(lb)
+				self._vazios.append(not itens)
+				self._labels_abas.append(list(itens))
+			s.Add(self._nb, 1, wx.EXPAND | wx.ALL, 8)
+			aba0, idx0 = initial_index if isinstance(initial_index, tuple) else (0, 0)
+			aba0 = min(max(int(aba0), 0), len(self._lbs) - 1)
+			self._nb.SetSelection(aba0)
+			n0 = len(self._labels_abas[aba0])
+			if n0:
+				self._lbs[aba0].SetSelection(min(max(int(idx0), 0), n0 - 1))
+			self._lb = self._lbs[aba0]
+			self.selected_index = (aba0, max(self._lb.GetSelection(), 0))
+		else:
+			self._lb = wx.ListBox(self, style=wx.LB_SINGLE)
+			self._lbs.append(self._lb)
+			for t in self._labels:
+				self._lb.Append(t)
+			self.selected_index = 0
+			if self._labels:
+				self._lb.SetSelection(min(max(int(initial_index), 0), len(self._labels) - 1))
+				self.selected_index = self._lb.GetSelection()
+			self._lb.SetMinSize((480, 280))
+			s.Add(self._lb, 1, wx.EXPAND | wx.ALL, 8)
 		linha = wx.BoxSizer(wx.HORIZONTAL)
 		# translators: botao que abre o menu de acoes do item selecionado da lista
 		b_acoes = wx.Button(self, wx.ID_ANY, _("&Ações"))
@@ -295,37 +339,54 @@ class ListResultDialog(wx.Dialog):
 		b_acoes.Bind(wx.EVT_BUTTON, lambda e: self._abrir_acoes())
 		b_tudo.Bind(wx.EVT_BUTTON, lambda e: self._on_action(-1, "copy_all"))
 		b_fechar.Bind(wx.EVT_BUTTON, lambda e: self._fechar())
-		self._lb.Bind(wx.EVT_CONTEXT_MENU, lambda e: self._abrir_acoes())
+		for lb in self._lbs:
+			lb.Bind(wx.EVT_CONTEXT_MENU, lambda e: self._abrir_acoes())
 		self.Bind(wx.EVT_CHAR_HOOK, self._key)
-		self.Bind(wx.EVT_SHOW, lambda e: self._lb.SetFocus() if e.IsShown() else None)
+		self.Bind(wx.EVT_SHOW, lambda e: self._lista_atual().SetFocus() if e.IsShown() else None)
+
+	def _aba_atual(self):
+		return self._nb.GetSelection() if self._nb is not None else 0
+
+	def _lista_atual(self):
+		return self._lbs[self._aba_atual()] if self._nb is not None else self._lb
+
+	def _item_de(self, idx):
+		return (self._aba_atual(), idx) if self._nb is not None else idx
+
+	def _rotulo_de(self, item):
+		if self._nb is not None:
+			return self._labels_abas[item[0]][item[1]]
+		return self._labels[item]
 
 	def _fechar(self):
-		sel = self._lb.GetSelection()
-		if sel != wx.NOT_FOUND:
-			self.selected_index = sel
+		sel = self._lista_atual().GetSelection()
+		if sel != wx.NOT_FOUND and not (self._vazios and self._vazios[self._aba_atual()]):
+			self.selected_index = self._item_de(sel)
 		self.EndModal(wx.ID_CANCEL)
 
 	def _abrir_acoes(self):
-		idx = self._lb.GetSelection()
-		if idx == wx.NOT_FOUND:
+		lb = self._lista_atual()
+		idx = lb.GetSelection()
+		if idx == wx.NOT_FOUND or (self._vazios and self._vazios[self._aba_atual()]):
 			return
-		self.selected_index = idx
-		acoes = self._actions_for(idx)
-		with MenuDialog(self, self._labels[idx], acoes) as m:
+		item = self._item_de(idx)
+		self.selected_index = item
+		acoes = self._actions_for(item)
+		with MenuDialog(self, self._rotulo_de(item), acoes) as m:
 			ret = m.ShowModal()
 			escolha = m.chosen
 		if ret == wx.ID_OK and escolha:
-			self.chosen = (idx, escolha)
-			if self._on_action(idx, escolha) is not False:
+			self.chosen = (item, escolha)
+			if self._on_action(item, escolha) is not False:
 				self.EndModal(wx.ID_OK)
 				return
-		self._lb.SetFocus()
+		lb.SetFocus()
 
 	def _key(self, e):
 		kc = e.GetKeyCode()
 		if kc == wx.WXK_ESCAPE:
 			self._fechar()
-		elif self.FindFocus() is self._lb and (
+		elif self.FindFocus() in self._lbs and (
 				kc in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_SPACE, wx.WXK_WINDOWS_MENU)
 				or (kc == wx.WXK_F10 and e.ShiftDown())):
 			self._abrir_acoes()
@@ -347,11 +408,24 @@ class DnsBestDialog(wx.Dialog):
 
 	ranking: lista de strings, uma por servidor testado (ja formatada por
 	quem chama - rotulo, endereco, latencia). atual_txt/pergunta: frases
-	fixas mostradas abaixo da lista, antes dos botoes."""
+	fixas mostradas abaixo da lista, antes dos botoes.
 
-	def __init__(self, parent, title, ranking, atual_txt, pergunta):
+	actions_for/on_action (opcionais): acoes diretas sobre o servidor
+	selecionado, no mesmo padrao do ListResultDialog (menu de acoes com
+	Enter/Espaco/Aplicativos/Shift+F10 ou o botao "Acoes"; on_action(i, id)
+	devolvendo False resolve a acao ali e mantem o dialogo aberto, qualquer
+	outro valor fecha com wx.ID_OK e deixa `chosen` = (i, id)). Quando ha
+	acoes, Enter na lista abre o menu de acoes em vez de acionar "Sim,
+	trocar" - quem quer trocar vai com Tab ate o botao."""
+
+	def __init__(self, parent, title, ranking, atual_txt, pergunta,
+			actions_for=None, on_action=None):
 		super().__init__(parent, title=title,
 			style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+		self.chosen = None
+		self._ranking = list(ranking)
+		self._actions_for = actions_for
+		self._on_action = on_action
 		s = wx.BoxSizer(wx.VERTICAL)
 		# translators: rotulo acima da lista com o ranking dos servidores DNS testados
 		s.Add(wx.StaticText(self, label=_("Ranking dos servidores testados (mais rápido primeiro):")),
@@ -375,6 +449,12 @@ class DnsBestDialog(wx.Dialog):
 		nao = wx.Button(self, wx.ID_NO, _("&Não, manter atual"))
 		btn_sizer.Add(self._sim, flag=wx.RIGHT, border=8)
 		btn_sizer.Add(nao)
+		if actions_for:
+			# translators: botao que abre o menu de acoes do item selecionado da lista
+			b_acoes = wx.Button(self, wx.ID_ANY, _("&Ações"))
+			btn_sizer.Add(b_acoes, flag=wx.LEFT, border=8)
+			b_acoes.Bind(wx.EVT_BUTTON, lambda e: self._abrir_acoes())
+			self._lb.Bind(wx.EVT_CONTEXT_MENU, lambda e: self._abrir_acoes())
 		s.Add(btn_sizer, flag=wx.ALIGN_CENTER | wx.BOTTOM, border=8)
 		self.SetSizer(s)
 		s.Fit(self)
@@ -386,12 +466,31 @@ class DnsBestDialog(wx.Dialog):
 		# decidir (mesmo padrao de foco inicial do MenuDialog).
 		self.Bind(wx.EVT_SHOW, lambda e: self._lb.SetFocus() if e.IsShown() else None)
 
+	def _abrir_acoes(self):
+		idx = self._lb.GetSelection()
+		if idx == wx.NOT_FOUND or not self._actions_for:
+			return
+		with MenuDialog(self, self._ranking[idx], self._actions_for(idx)) as m:
+			ret = m.ShowModal()
+			escolha = m.chosen
+		if ret == wx.ID_OK and escolha:
+			self.chosen = (idx, escolha)
+			if self._on_action(idx, escolha) is not False:
+				self.EndModal(wx.ID_OK)
+				return
+		self._lb.SetFocus()
+
 	def _key(self, e):
 		# Escape decide "Nao" (mantem o DNS atual) em vez de so fechar sem
 		# resposta - aqui, ao contrario dos dialogos so-informativos, o
 		# cancelamento tem um significado claro (nao trocar).
-		if e.GetKeyCode() == wx.WXK_ESCAPE:
+		kc = e.GetKeyCode()
+		if kc == wx.WXK_ESCAPE:
 			self.EndModal(wx.ID_NO)
+		elif self._actions_for and self.FindFocus() is self._lb and (
+				kc in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_SPACE, wx.WXK_WINDOWS_MENU)
+				or (kc == wx.WXK_F10 and e.ShiftDown())):
+			self._abrir_acoes()
 		else:
 			e.Skip()
 

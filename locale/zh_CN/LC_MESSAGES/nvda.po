@@ -70,10 +70,6 @@ msgstr "查看活动防火墙规则(入站和出站)"
 msgid "Criar Regra de Firewall (Admin)"
 msgstr "创建防火墙规则(管理员)"
 
-#: globalPlugins/networkTools.py:113
-msgid "Remover Regra Existente (Admin)"
-msgstr "删除现有规则（管理员）"
-
 #: globalPlugins/networkTools.py:115 globalPlugins/networkTools.py:1195
 msgid "Status do Firewall por Perfil"
 msgstr "按配置文件查看防火墙状态"
@@ -910,25 +906,6 @@ msgstr "防火墙规则已创建"
 #, python-brace-format
 msgid "Erro ao criar a regra: {detail}"
 msgstr "创建规则时出错：{detail}"
-
-#: globalPlugins/networkTools.py:1129
-msgid ""
-"Consultando todas as regras de firewall, aguarde. Isso inclui as regras "
-"padrão do Windows, então pode demorar um pouco."
-msgstr "正在检查所有防火墙规则,请稍候。由于包含 Windows 默认规则,可能需要一些时间。"
-
-#: globalPlugins/networkTools.py:1139
-msgid "Nenhuma regra de firewall foi encontrada."
-msgstr "未找到防火墙规则。"
-
-#: globalPlugins/networkTools.py:1144
-#, python-brace-format
-msgid "{nome} — {direcao}"
-msgstr "{nome} — {direcao}"
-
-#: globalPlugins/networkTools.py:1147
-msgid "Selecionar Regra para Remover"
-msgstr "选择要删除的规则"
 
 #: globalPlugins/networkTools.py:1163
 msgid "Confirmar Remoção de Regra do Sistema"
@@ -2110,3 +2087,77 @@ msgstr "在此设备上测试 TCP 端口"
 
 msgid "Traçar a rota até ele"
 msgstr "追踪到该设备的路由"
+
+msgid ""
+"A regra \"{nome}\" ({direcao}) não foi criada pelo Network Tools - desativá-"
+"la pode afetar outro programa ou uma exceção do sistema. Continuar mesmo "
+"assim?"
+msgstr "规则 \"{nome}\"({direcao})不是由 Network Tools 创建的——停用它可能影响其他程序或系统例外。仍要继续吗？"
+
+msgid "Confirmar Desativação de Regra do Sistema"
+msgstr "确认停用系统规则"
+
+msgid "Consultar o Whois deste salto"
+msgstr "查询此跃点的 Whois"
+
+msgid "Copiar o nome da regra"
+msgstr "复制规则名称"
+
+msgid "Copiar os detalhes da regra"
+msgstr "复制规则详细信息"
+
+msgid "Desativando regra, aguarde."
+msgstr "正在停用规则，请稍候。"
+
+msgid "Desativar a regra (Admin)"
+msgstr "停用规则（管理员）"
+
+msgid "Detalhes copiados."
+msgstr "详细信息已复制。"
+
+msgid "Erro ao desativar a regra: {detail}"
+msgstr "停用规则时出错：{detail}"
+
+msgid "Nome copiado."
+msgstr "名称已复制。"
+
+msgid "Pingar este salto"
+msgstr "对此跃点执行 ping"
+
+msgid "Regra desativada: {nome}"
+msgstr "规则已停用：{nome}"
+
+msgid "Remover a regra (Admin)"
+msgstr "删除规则（管理员）"
+
+msgid "Testar a porta desta regra localmente"
+msgstr "在本机测试此规则的端口"
+
+msgid "Ver detalhes da regra"
+msgstr "查看规则详细信息"
+
+msgid "Usar este servidor como DNS primário (Admin)"
+msgstr "将此服务器用作首选 DNS（管理员）"
+
+msgid "Testar este servidor de novo"
+msgstr "再次测试此服务器"
+
+msgid "Ativando regra, aguarde."
+msgstr "正在启用规则，请稍候。"
+
+msgid "Ativar a regra (Admin)"
+msgstr "启用规则（管理员）"
+
+msgid "Erro ao ativar a regra: {detail}"
+msgstr "启用规则时出错：{detail}"
+
+msgid "Regra ativada: {nome}"
+msgstr "规则已启用：{nome}"
+
+msgid ""
+"Total: {n} regras ({entrada} de entrada, {saida} de saída), {inativas} "
+"desativadas"
+msgstr "共 {n} 条规则（入站 {entrada} 条，出站 {saida} 条），其中 {inativas} 条已停用"
+
+msgid "desativada"
+msgstr "已停用"

@@ -70,10 +70,6 @@ msgstr "Ver Reglas de Firewall Activas (Entrada y Salida)"
 msgid "Criar Regra de Firewall (Admin)"
 msgstr "Crear Regla de Firewall (Admin)"
 
-#: globalPlugins/networkTools.py:113
-msgid "Remover Regra Existente (Admin)"
-msgstr "Eliminar Regla Existente (Admin)"
-
 #: globalPlugins/networkTools.py:115 globalPlugins/networkTools.py:1195
 msgid "Status do Firewall por Perfil"
 msgstr "Estado del Firewall por Perfil"
@@ -924,27 +920,6 @@ msgstr "Regla de Firewall Creada"
 #, python-brace-format
 msgid "Erro ao criar a regra: {detail}"
 msgstr "Error al crear la regla: {detail}"
-
-#: globalPlugins/networkTools.py:1129
-msgid ""
-"Consultando todas as regras de firewall, aguarde. Isso inclui as regras "
-"padrão do Windows, então pode demorar um pouco."
-msgstr ""
-"Consultando todas las reglas de firewall, espere. Esto incluye las reglas "
-"predeterminadas de Windows, por lo que puede tardar un poco."
-
-#: globalPlugins/networkTools.py:1139
-msgid "Nenhuma regra de firewall foi encontrada."
-msgstr "No se encontró ninguna regla de firewall."
-
-#: globalPlugins/networkTools.py:1144
-#, python-brace-format
-msgid "{nome} — {direcao}"
-msgstr "{nome} — {direcao}"
-
-#: globalPlugins/networkTools.py:1147
-msgid "Selecionar Regra para Remover"
-msgstr "Seleccionar Regla para Eliminar"
 
 #: globalPlugins/networkTools.py:1163
 msgid "Confirmar Remoção de Regra do Sistema"
@@ -2207,3 +2182,82 @@ msgstr "Probar un puerto TCP en este dispositivo"
 
 msgid "Traçar a rota até ele"
 msgstr "Trazar la ruta hasta él"
+
+msgid ""
+"A regra \"{nome}\" ({direcao}) não foi criada pelo Network Tools - desativá-"
+"la pode afetar outro programa ou uma exceção do sistema. Continuar mesmo "
+"assim?"
+msgstr ""
+"La regla \"{nome}\" ({direcao}) no fue creada por Network Tools - "
+"desactivarla puede afectar a otro programa o a una excepción del sistema. "
+"¿Continuar de todos modos?"
+
+msgid "Confirmar Desativação de Regra do Sistema"
+msgstr "Confirmar Desactivación de Regla del Sistema"
+
+msgid "Consultar o Whois deste salto"
+msgstr "Consultar el Whois de este salto"
+
+msgid "Copiar o nome da regra"
+msgstr "Copiar el nombre de la regla"
+
+msgid "Copiar os detalhes da regra"
+msgstr "Copiar los detalles de la regla"
+
+msgid "Desativando regra, aguarde."
+msgstr "Desactivando regla, espere."
+
+msgid "Desativar a regra (Admin)"
+msgstr "Desactivar la regla (Admin)"
+
+msgid "Detalhes copiados."
+msgstr "Detalles copiados."
+
+msgid "Erro ao desativar a regra: {detail}"
+msgstr "Error al desactivar la regla: {detail}"
+
+msgid "Nome copiado."
+msgstr "Nombre copiado."
+
+msgid "Pingar este salto"
+msgstr "Hacer ping a este salto"
+
+msgid "Regra desativada: {nome}"
+msgstr "Regla desactivada: {nome}"
+
+msgid "Remover a regra (Admin)"
+msgstr "Eliminar la regla (Admin)"
+
+msgid "Testar a porta desta regra localmente"
+msgstr "Probar localmente el puerto de esta regla"
+
+msgid "Ver detalhes da regra"
+msgstr "Ver detalles de la regla"
+
+msgid "Usar este servidor como DNS primário (Admin)"
+msgstr "Usar este servidor como DNS primario (Admin)"
+
+msgid "Testar este servidor de novo"
+msgstr "Probar este servidor de nuevo"
+
+msgid "Ativando regra, aguarde."
+msgstr "Activando regla, espere."
+
+msgid "Ativar a regra (Admin)"
+msgstr "Activar la regla (Admin)"
+
+msgid "Erro ao ativar a regra: {detail}"
+msgstr "Error al activar la regla: {detail}"
+
+msgid "Regra ativada: {nome}"
+msgstr "Regla activada: {nome}"
+
+msgid ""
+"Total: {n} regras ({entrada} de entrada, {saida} de saída), {inativas} "
+"desativadas"
+msgstr ""
+"Total: {n} reglas ({entrada} de entrada, {saida} de salida), {inativas} "
+"desactivadas"
+
+msgid "desativada"
+msgstr "desactivada"

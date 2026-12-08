@@ -70,10 +70,6 @@ msgstr "Просмотр активных правил брандмауэра (�
 msgid "Criar Regra de Firewall (Admin)"
 msgstr "Создать правило брандмауэра (администратор)"
 
-#: globalPlugins/networkTools.py:113
-msgid "Remover Regra Existente (Admin)"
-msgstr "Удалить Существующее Правило (Админ)"
-
 #: globalPlugins/networkTools.py:115 globalPlugins/networkTools.py:1195
 msgid "Status do Firewall por Perfil"
 msgstr "Состояние Брандмауэра по Профилям"
@@ -925,27 +921,6 @@ msgstr "Правило брандмауэра создано"
 #, python-brace-format
 msgid "Erro ao criar a regra: {detail}"
 msgstr "Ошибка при создании правила: {detail}"
-
-#: globalPlugins/networkTools.py:1129
-msgid ""
-"Consultando todas as regras de firewall, aguarde. Isso inclui as regras "
-"padrão do Windows, então pode demorar um pouco."
-msgstr ""
-"Проверка всех правил брандмауэра, подождите. Сюда входят стандартные правила"
-" Windows, поэтому это может занять некоторое время."
-
-#: globalPlugins/networkTools.py:1139
-msgid "Nenhuma regra de firewall foi encontrada."
-msgstr "Правила брандмауэра не найдены."
-
-#: globalPlugins/networkTools.py:1144
-#, python-brace-format
-msgid "{nome} — {direcao}"
-msgstr "{nome} — {direcao}"
-
-#: globalPlugins/networkTools.py:1147
-msgid "Selecionar Regra para Remover"
-msgstr "Выбрать Правило для Удаления"
 
 #: globalPlugins/networkTools.py:1163
 msgid "Confirmar Remoção de Regra do Sistema"
@@ -2202,3 +2177,82 @@ msgstr "Проверить TCP-порт на этом устройстве"
 
 msgid "Traçar a rota até ele"
 msgstr "Проследить маршрут до него"
+
+msgid ""
+"A regra \"{nome}\" ({direcao}) não foi criada pelo Network Tools - desativá-"
+"la pode afetar outro programa ou uma exceção do sistema. Continuar mesmo "
+"assim?"
+msgstr ""
+"Правило \"{nome}\" ({direcao}) не создано Network Tools - его отключение "
+"может повлиять на другую программу или системное исключение. Всё равно "
+"продолжить?"
+
+msgid "Confirmar Desativação de Regra do Sistema"
+msgstr "Подтвердите отключение системного правила"
+
+msgid "Consultar o Whois deste salto"
+msgstr "Запросить Whois этого узла"
+
+msgid "Copiar o nome da regra"
+msgstr "Копировать имя правила"
+
+msgid "Copiar os detalhes da regra"
+msgstr "Копировать сведения о правиле"
+
+msgid "Desativando regra, aguarde."
+msgstr "Отключение правила, подождите."
+
+msgid "Desativar a regra (Admin)"
+msgstr "Отключить правило (Админ)"
+
+msgid "Detalhes copiados."
+msgstr "Сведения скопированы."
+
+msgid "Erro ao desativar a regra: {detail}"
+msgstr "Ошибка при отключении правила: {detail}"
+
+msgid "Nome copiado."
+msgstr "Имя скопировано."
+
+msgid "Pingar este salto"
+msgstr "Выполнить ping этого узла"
+
+msgid "Regra desativada: {nome}"
+msgstr "Правило отключено: {nome}"
+
+msgid "Remover a regra (Admin)"
+msgstr "Удалить правило (Админ)"
+
+msgid "Testar a porta desta regra localmente"
+msgstr "Проверить порт этого правила локально"
+
+msgid "Ver detalhes da regra"
+msgstr "Показать сведения о правиле"
+
+msgid "Usar este servidor como DNS primário (Admin)"
+msgstr "Использовать этот сервер как основной DNS (Админ)"
+
+msgid "Testar este servidor de novo"
+msgstr "Проверить этот сервер ещё раз"
+
+msgid "Ativando regra, aguarde."
+msgstr "Включение правила, подождите."
+
+msgid "Ativar a regra (Admin)"
+msgstr "Включить правило (Админ)"
+
+msgid "Erro ao ativar a regra: {detail}"
+msgstr "Ошибка при включении правила: {detail}"
+
+msgid "Regra ativada: {nome}"
+msgstr "Правило включено: {nome}"
+
+msgid ""
+"Total: {n} regras ({entrada} de entrada, {saida} de saída), {inativas} "
+"desativadas"
+msgstr ""
+"Всего: {n} правил ({entrada} входящих, {saida} исходящих), отключено: "
+"{inativas}"
+
+msgid "desativada"
+msgstr "отключено"

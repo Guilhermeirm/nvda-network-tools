@@ -70,10 +70,6 @@ msgstr "Aktive Firewallregeln anzeigen (Eingehend und Ausgehend)"
 msgid "Criar Regra de Firewall (Admin)"
 msgstr "Firewallregel erstellen (Administrator)"
 
-#: globalPlugins/networkTools.py:113
-msgid "Remover Regra Existente (Admin)"
-msgstr "Vorhandene Regel Entfernen (Admin)"
-
 #: globalPlugins/networkTools.py:115 globalPlugins/networkTools.py:1195
 msgid "Status do Firewall por Perfil"
 msgstr "Firewall-Status nach Profil"
@@ -927,27 +923,6 @@ msgstr "Firewallregel erstellt"
 #, python-brace-format
 msgid "Erro ao criar a regra: {detail}"
 msgstr "Fehler beim Erstellen der Regel: {detail}"
-
-#: globalPlugins/networkTools.py:1129
-msgid ""
-"Consultando todas as regras de firewall, aguarde. Isso inclui as regras "
-"padrão do Windows, então pode demorar um pouco."
-msgstr ""
-"Alle Firewallregeln werden überprüft, bitte warten. Dies umfasst die "
-"Standardregeln von Windows, daher kann es etwas dauern."
-
-#: globalPlugins/networkTools.py:1139
-msgid "Nenhuma regra de firewall foi encontrada."
-msgstr "Keine Firewallregel gefunden."
-
-#: globalPlugins/networkTools.py:1144
-#, python-brace-format
-msgid "{nome} — {direcao}"
-msgstr "{nome} — {direcao}"
-
-#: globalPlugins/networkTools.py:1147
-msgid "Selecionar Regra para Remover"
-msgstr "Zu Entfernende Regel Auswählen"
 
 #: globalPlugins/networkTools.py:1163
 msgid "Confirmar Remoção de Regra do Sistema"
@@ -2211,3 +2186,82 @@ msgstr "Einen TCP-Port auf diesem Gerät testen"
 
 msgid "Traçar a rota até ele"
 msgstr "Route dorthin verfolgen"
+
+msgid ""
+"A regra \"{nome}\" ({direcao}) não foi criada pelo Network Tools - desativá-"
+"la pode afetar outro programa ou uma exceção do sistema. Continuar mesmo "
+"assim?"
+msgstr ""
+"Die Regel \"{nome}\" ({direcao}) wurde nicht von Network Tools erstellt - "
+"das Deaktivieren kann ein anderes Programm oder eine Systemausnahme "
+"beeinträchtigen. Trotzdem fortfahren?"
+
+msgid "Confirmar Desativação de Regra do Sistema"
+msgstr "Deaktivieren einer Systemregel bestätigen"
+
+msgid "Consultar o Whois deste salto"
+msgstr "Whois dieses Hops abfragen"
+
+msgid "Copiar o nome da regra"
+msgstr "Regelnamen kopieren"
+
+msgid "Copiar os detalhes da regra"
+msgstr "Regeldetails kopieren"
+
+msgid "Desativando regra, aguarde."
+msgstr "Regel wird deaktiviert, bitte warten."
+
+msgid "Desativar a regra (Admin)"
+msgstr "Regel deaktivieren (Admin)"
+
+msgid "Detalhes copiados."
+msgstr "Details kopiert."
+
+msgid "Erro ao desativar a regra: {detail}"
+msgstr "Fehler beim Deaktivieren der Regel: {detail}"
+
+msgid "Nome copiado."
+msgstr "Name kopiert."
+
+msgid "Pingar este salto"
+msgstr "Diesen Hop anpingen"
+
+msgid "Regra desativada: {nome}"
+msgstr "Regel deaktiviert: {nome}"
+
+msgid "Remover a regra (Admin)"
+msgstr "Regel entfernen (Admin)"
+
+msgid "Testar a porta desta regra localmente"
+msgstr "Port dieser Regel lokal testen"
+
+msgid "Ver detalhes da regra"
+msgstr "Regeldetails anzeigen"
+
+msgid "Usar este servidor como DNS primário (Admin)"
+msgstr "Diesen Server als primären DNS verwenden (Admin)"
+
+msgid "Testar este servidor de novo"
+msgstr "Diesen Server erneut testen"
+
+msgid "Ativando regra, aguarde."
+msgstr "Regel wird aktiviert, bitte warten."
+
+msgid "Ativar a regra (Admin)"
+msgstr "Regel aktivieren (Admin)"
+
+msgid "Erro ao ativar a regra: {detail}"
+msgstr "Fehler beim Aktivieren der Regel: {detail}"
+
+msgid "Regra ativada: {nome}"
+msgstr "Regel aktiviert: {nome}"
+
+msgid ""
+"Total: {n} regras ({entrada} de entrada, {saida} de saída), {inativas} "
+"desativadas"
+msgstr ""
+"Insgesamt: {n} Regeln ({entrada} eingehend, {saida} ausgehend), {inativas} "
+"deaktiviert"
+
+msgid "desativada"
+msgstr "deaktiviert"
