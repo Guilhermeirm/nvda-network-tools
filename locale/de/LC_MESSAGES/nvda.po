@@ -2277,3 +2277,78 @@ msgstr "Diesen Port lokal testen"
 
 msgid "Valor copiado."
 msgstr "Wert kopiert."
+
+msgid "Ativando o IPv6, aguarde."
+msgstr "IPv6 wird aktiviert, bitte warten."
+
+msgid "Ativar o IPv6 neste adaptador (Admin)"
+msgstr "IPv6 auf diesem Adapter aktivieren (Admin)"
+
+msgid "Ativar ou Desativar IPv6 no Adaptador (Admin)"
+msgstr "IPv6 auf dem Adapter aktivieren oder deaktivieren (Admin)"
+
+msgid "Confirmar Desativação do IPv6"
+msgstr "Deaktivieren von IPv6 bestätigen"
+
+msgid "Consultando o IPv6 nos adaptadores, aguarde."
+msgstr "IPv6 auf den Adaptern wird abgefragt, bitte warten."
+
+msgid "Desativando o IPv6, aguarde."
+msgstr "IPv6 wird deaktiviert, bitte warten."
+
+msgid ""
+"Desativar o IPv6 em \"{nome}\" pode afetar VPN, Hyper-V e outros programas "
+"que dependem dele. Continuar?"
+msgstr ""
+"Das Deaktivieren von IPv6 auf \"{nome}\" kann VPNs, Hyper-V und andere "
+"Programme beeinträchtigen, die davon abhängen. Fortfahren?"
+
+msgid "Desativar o IPv6 neste adaptador (Admin)"
+msgstr "IPv6 auf diesem Adapter deaktivieren (Admin)"
+
+msgid "Erro ao alterar o IPv6: {detail}"
+msgstr "Fehler beim Ändern von IPv6: {detail}"
+
+msgid "IPv6 ativado"
+msgstr "IPv6 aktiviert"
+
+msgid ""
+"IPv6 ativado em {nome}. Aguarde cerca de 20 segundos antes de rodar o "
+"diagnóstico."
+msgstr ""
+"IPv6 auf {nome} aktiviert. Warten Sie etwa 20 Sekunden, bevor Sie die "
+"Diagnose ausführen."
+
+msgid "IPv6 desativado"
+msgstr "IPv6 deaktiviert"
+
+msgid "IPv6 desativado em {nome}."
+msgstr "IPv6 auf {nome} deaktiviert."
+
+msgid "IPv6 nos Adaptadores"
+msgstr "IPv6 auf den Adaptern"
+
+msgid ""
+"IPv6 parece estar desativado neste adaptador. Use \"Ativar ou Desativar IPv6"
+" no Adaptador\" no menu IPv6."
+msgstr ""
+"IPv6 scheint auf diesem Adapter deaktiviert zu sein. Verwenden Sie \"IPv6 "
+"auf dem Adapter aktivieren oder deaktivieren\" im IPv6-Menü."
+
+msgid "Nenhum adaptador com IPv6 encontrado."
+msgstr "Kein Adapter mit IPv6 gefunden."
+
+msgid ""
+"Não foi possível consultar os adaptadores. O PowerShell pode não estar "
+"disponível neste computador (às vezes bloqueado por política do sistema) ou "
+"a consulta falhou."
+msgstr ""
+"Die Adapter konnten nicht abgefragt werden. PowerShell ist auf diesem "
+"Computer möglicherweise nicht verfügbar (manchmal durch Systemrichtlinie "
+"blockiert) oder die Abfrage ist fehlgeschlagen."
+
+msgid "conectado"
+msgstr "verbunden"
+
+msgid "desconectado"
+msgstr "getrennt"

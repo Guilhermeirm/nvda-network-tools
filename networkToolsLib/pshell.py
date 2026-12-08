@@ -145,3 +145,50 @@ def adapter_rich_diagnostics(iface):
 		return None
 	return dados
 
+
+def _normaliza_lista(dados):
+	"""ConvertTo-Json devolve um dict (e nao uma lista) quando o pipeline
+	tem um unico objeto - uniformiza para lista de dicts."""
+	if isinstance(dados, dict):
+		return [dados]
+	if isinstance(dados, list):
+		return [d for d in dados if isinstance(d, dict)]
+	return []
+
+
+def ipv6_bindings():
+	"""Estado do protocolo IPv6 (componente ms_tcpip6) em cada adaptador:
+	lista de dicts {Name, Status, Enabled}. So adaptadores que tem esse
+	componente. Devolve None se o PowerShell nao estiver disponivel ou a
+	consulta falhar. Windows desativa o IPv6 por adaptador (a caixa
+	"Protocolo IP versao 6" nas propriedades da conexao); com ele
+	desligado o adaptador nem chega a ter endereco link-local."""
+	cmd = (
+		"Get-NetAdapter -ErrorAction SilentlyContinue | ForEach-Object { "
+		"$b = Get-NetAdapterBinding -Name $_.Name -ComponentID ms_tcpip6 -ErrorAction SilentlyContinue; "
+		"if ($b) { [PSCustomObject]@{Name=$_.Name; Status=[string]$_.Status; Enabled=[bool]$b.Enabled} } "
+		"} | ConvertTo-Json -Depth 3"
+	)
+	dados = _run_json(cmd, timeout=30)
+	if dados is None:
+		return None
+	return [d for d in _normaliza_lista(dados) if d.get("Name")]
+
+
+def set_ipv6_enabled(nome, ativar):
+	"""Liga (ativar=True) ou desliga o IPv6 no adaptador `nome`. Exige
+	Administrador. Devolve (ok, saida): saida e o texto de erro do
+	PowerShell quando falha."""
+	if not powershell_available():
+		return False, ""
+	cmd = "%s-NetAdapterBinding -Name '%s' -ComponentID ms_tcpip6 -ErrorAction Stop" % (
+		"Enable" if ativar else "Disable", _ps_escape(nome))
+	try:
+		r = subprocess.run(
+			_powershell_args(_UTF8_PREFIX + cmd),
+			capture_output=True, timeout=40, **popen_kwargs())
+	except Exception:
+		log.debugWarning("Network Tools: could not change the IPv6 binding", exc_info=True)
+		return False, ""
+	saida = (r.stdout + r.stderr).decode("utf-8-sig", errors="replace").strip()
+	return r.returncode == 0, saida

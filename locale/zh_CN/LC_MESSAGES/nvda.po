@@ -2173,3 +2173,69 @@ msgstr "在本地测试此端口"
 
 msgid "Valor copiado."
 msgstr "值已复制。"
+
+msgid "Ativando o IPv6, aguarde."
+msgstr "正在启用 IPv6，请稍候。"
+
+msgid "Ativar o IPv6 neste adaptador (Admin)"
+msgstr "在此适配器上启用 IPv6（管理员）"
+
+msgid "Ativar ou Desativar IPv6 no Adaptador (Admin)"
+msgstr "启用或停用适配器上的 IPv6（管理员）"
+
+msgid "Confirmar Desativação do IPv6"
+msgstr "确认停用 IPv6"
+
+msgid "Consultando o IPv6 nos adaptadores, aguarde."
+msgstr "正在查询各适配器上的 IPv6，请稍候。"
+
+msgid "Desativando o IPv6, aguarde."
+msgstr "正在停用 IPv6，请稍候。"
+
+msgid ""
+"Desativar o IPv6 em \"{nome}\" pode afetar VPN, Hyper-V e outros programas "
+"que dependem dele. Continuar?"
+msgstr "在“{nome}”上停用 IPv6 可能影响 VPN、Hyper-V 以及依赖它的其他程序。要继续吗？"
+
+msgid "Desativar o IPv6 neste adaptador (Admin)"
+msgstr "在此适配器上停用 IPv6（管理员）"
+
+msgid "Erro ao alterar o IPv6: {detail}"
+msgstr "更改 IPv6 时出错：{detail}"
+
+msgid "IPv6 ativado"
+msgstr "IPv6 已启用"
+
+msgid ""
+"IPv6 ativado em {nome}. Aguarde cerca de 20 segundos antes de rodar o "
+"diagnóstico."
+msgstr "已在 {nome} 上启用 IPv6。请等待约 20 秒后再运行诊断。"
+
+msgid "IPv6 desativado"
+msgstr "IPv6 已停用"
+
+msgid "IPv6 desativado em {nome}."
+msgstr "已在 {nome} 上停用 IPv6。"
+
+msgid "IPv6 nos Adaptadores"
+msgstr "适配器上的 IPv6"
+
+msgid ""
+"IPv6 parece estar desativado neste adaptador. Use \"Ativar ou Desativar IPv6"
+" no Adaptador\" no menu IPv6."
+msgstr "此适配器上的 IPv6 似乎已停用。请使用 IPv6 菜单中的“启用或停用适配器上的 IPv6”。"
+
+msgid "Nenhum adaptador com IPv6 encontrado."
+msgstr "未找到支持 IPv6 的适配器。"
+
+msgid ""
+"Não foi possível consultar os adaptadores. O PowerShell pode não estar "
+"disponível neste computador (às vezes bloqueado por política do sistema) ou "
+"a consulta falhou."
+msgstr "无法查询适配器。此计算机上的 PowerShell 可能不可用（有时被系统策略阻止），或查询失败。"
+
+msgid "conectado"
+msgstr "已连接"
+
+msgid "desconectado"
+msgstr "已断开"

@@ -2272,3 +2272,78 @@ msgstr "Testa questa porta localmente"
 
 msgid "Valor copiado."
 msgstr "Valore copiato."
+
+msgid "Ativando o IPv6, aguarde."
+msgstr "Attivazione di IPv6, attendere."
+
+msgid "Ativar o IPv6 neste adaptador (Admin)"
+msgstr "Attiva IPv6 su questo adattatore (Admin)"
+
+msgid "Ativar ou Desativar IPv6 no Adaptador (Admin)"
+msgstr "Attiva o Disattiva IPv6 sull'Adattatore (Admin)"
+
+msgid "Confirmar Desativação do IPv6"
+msgstr "Conferma Disattivazione di IPv6"
+
+msgid "Consultando o IPv6 nos adaptadores, aguarde."
+msgstr "Consultazione di IPv6 sugli adattatori, attendere."
+
+msgid "Desativando o IPv6, aguarde."
+msgstr "Disattivazione di IPv6, attendere."
+
+msgid ""
+"Desativar o IPv6 em \"{nome}\" pode afetar VPN, Hyper-V e outros programas "
+"que dependem dele. Continuar?"
+msgstr ""
+"Disattivare IPv6 su \"{nome}\" può influire su VPN, Hyper-V e altri "
+"programmi che ne dipendono. Continuare?"
+
+msgid "Desativar o IPv6 neste adaptador (Admin)"
+msgstr "Disattiva IPv6 su questo adattatore (Admin)"
+
+msgid "Erro ao alterar o IPv6: {detail}"
+msgstr "Errore durante la modifica di IPv6: {detail}"
+
+msgid "IPv6 ativado"
+msgstr "IPv6 attivato"
+
+msgid ""
+"IPv6 ativado em {nome}. Aguarde cerca de 20 segundos antes de rodar o "
+"diagnóstico."
+msgstr ""
+"IPv6 attivato su {nome}. Attendi circa 20 secondi prima di eseguire la "
+"diagnosi."
+
+msgid "IPv6 desativado"
+msgstr "IPv6 disattivato"
+
+msgid "IPv6 desativado em {nome}."
+msgstr "IPv6 disattivato su {nome}."
+
+msgid "IPv6 nos Adaptadores"
+msgstr "IPv6 sugli Adattatori"
+
+msgid ""
+"IPv6 parece estar desativado neste adaptador. Use \"Ativar ou Desativar IPv6"
+" no Adaptador\" no menu IPv6."
+msgstr ""
+"IPv6 sembra disattivato su questo adattatore. Usa \"Attiva o Disattiva IPv6 "
+"sull'Adattatore\" nel menu IPv6."
+
+msgid "Nenhum adaptador com IPv6 encontrado."
+msgstr "Nessun adattatore con IPv6 trovato."
+
+msgid ""
+"Não foi possível consultar os adaptadores. O PowerShell pode não estar "
+"disponível neste computador (às vezes bloqueado por política do sistema) ou "
+"a consulta falhou."
+msgstr ""
+"Impossibile consultare gli adattatori. PowerShell potrebbe non essere "
+"disponibile su questo computer (a volte bloccato da criteri di sistema) o la"
+" consultazione non è riuscita."
+
+msgid "conectado"
+msgstr "connesso"
+
+msgid "desconectado"
+msgstr "disconnesso"

@@ -2268,3 +2268,77 @@ msgstr "Проверить этот порт локально"
 
 msgid "Valor copiado."
 msgstr "Значение скопировано."
+
+msgid "Ativando o IPv6, aguarde."
+msgstr "Включение IPv6, подождите."
+
+msgid "Ativar o IPv6 neste adaptador (Admin)"
+msgstr "Включить IPv6 на этом адаптере (Админ)"
+
+msgid "Ativar ou Desativar IPv6 no Adaptador (Admin)"
+msgstr "Включить или отключить IPv6 на адаптере (Админ)"
+
+msgid "Confirmar Desativação do IPv6"
+msgstr "Подтвердите отключение IPv6"
+
+msgid "Consultando o IPv6 nos adaptadores, aguarde."
+msgstr "Запрос состояния IPv6 на адаптерах, подождите."
+
+msgid "Desativando o IPv6, aguarde."
+msgstr "Отключение IPv6, подождите."
+
+msgid ""
+"Desativar o IPv6 em \"{nome}\" pode afetar VPN, Hyper-V e outros programas "
+"que dependem dele. Continuar?"
+msgstr ""
+"Отключение IPv6 на «{nome}» может повлиять на VPN, Hyper-V и другие "
+"программы, которые от него зависят. Продолжить?"
+
+msgid "Desativar o IPv6 neste adaptador (Admin)"
+msgstr "Отключить IPv6 на этом адаптере (Админ)"
+
+msgid "Erro ao alterar o IPv6: {detail}"
+msgstr "Ошибка при изменении IPv6: {detail}"
+
+msgid "IPv6 ativado"
+msgstr "IPv6 включён"
+
+msgid ""
+"IPv6 ativado em {nome}. Aguarde cerca de 20 segundos antes de rodar o "
+"diagnóstico."
+msgstr ""
+"IPv6 включён на {nome}. Подождите около 20 секунд перед запуском "
+"диагностики."
+
+msgid "IPv6 desativado"
+msgstr "IPv6 отключён"
+
+msgid "IPv6 desativado em {nome}."
+msgstr "IPv6 отключён на {nome}."
+
+msgid "IPv6 nos Adaptadores"
+msgstr "IPv6 на адаптерах"
+
+msgid ""
+"IPv6 parece estar desativado neste adaptador. Use \"Ativar ou Desativar IPv6"
+" no Adaptador\" no menu IPv6."
+msgstr ""
+"IPv6, похоже, отключён на этом адаптере. Используйте «Включить или отключить"
+" IPv6 на адаптере» в меню IPv6."
+
+msgid "Nenhum adaptador com IPv6 encontrado."
+msgstr "Адаптеры с IPv6 не найдены."
+
+msgid ""
+"Não foi possível consultar os adaptadores. O PowerShell pode não estar "
+"disponível neste computador (às vezes bloqueado por política do sistema) ou "
+"a consulta falhou."
+msgstr ""
+"Не удалось запросить адаптеры. PowerShell может быть недоступен на этом "
+"компьютере (иногда заблокирован политикой системы) или запрос не удался."
+
+msgid "conectado"
+msgstr "подключён"
+
+msgid "desconectado"
+msgstr "отключён"

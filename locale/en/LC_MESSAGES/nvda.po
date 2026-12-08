@@ -2249,3 +2249,76 @@ msgstr "Test this port locally"
 
 msgid "Valor copiado."
 msgstr "Value copied."
+
+msgid "Ativando o IPv6, aguarde."
+msgstr "Enabling IPv6, please wait."
+
+msgid "Ativar o IPv6 neste adaptador (Admin)"
+msgstr "Enable IPv6 on this adapter (Admin)"
+
+msgid "Ativar ou Desativar IPv6 no Adaptador (Admin)"
+msgstr "Enable or Disable IPv6 on the Adapter (Admin)"
+
+msgid "Confirmar Desativação do IPv6"
+msgstr "Confirm Disabling IPv6"
+
+msgid "Consultando o IPv6 nos adaptadores, aguarde."
+msgstr "Querying IPv6 on the adapters, please wait."
+
+msgid "Desativando o IPv6, aguarde."
+msgstr "Disabling IPv6, please wait."
+
+msgid ""
+"Desativar o IPv6 em \"{nome}\" pode afetar VPN, Hyper-V e outros programas "
+"que dependem dele. Continuar?"
+msgstr ""
+"Disabling IPv6 on \"{nome}\" may affect VPNs, Hyper-V and other programs "
+"that depend on it. Continue?"
+
+msgid "Desativar o IPv6 neste adaptador (Admin)"
+msgstr "Disable IPv6 on this adapter (Admin)"
+
+msgid "Erro ao alterar o IPv6: {detail}"
+msgstr "Error changing IPv6: {detail}"
+
+msgid "IPv6 ativado"
+msgstr "IPv6 enabled"
+
+msgid ""
+"IPv6 ativado em {nome}. Aguarde cerca de 20 segundos antes de rodar o "
+"diagnóstico."
+msgstr ""
+"IPv6 enabled on {nome}. Wait about 20 seconds before running the diagnosis."
+
+msgid "IPv6 desativado"
+msgstr "IPv6 disabled"
+
+msgid "IPv6 desativado em {nome}."
+msgstr "IPv6 disabled on {nome}."
+
+msgid "IPv6 nos Adaptadores"
+msgstr "IPv6 on Adapters"
+
+msgid ""
+"IPv6 parece estar desativado neste adaptador. Use \"Ativar ou Desativar IPv6"
+" no Adaptador\" no menu IPv6."
+msgstr ""
+"IPv6 seems to be disabled on this adapter. Use \"Enable or Disable IPv6 on "
+"the Adapter\" in the IPv6 menu."
+
+msgid "Nenhum adaptador com IPv6 encontrado."
+msgstr "No adapter with IPv6 found."
+
+msgid ""
+"Não foi possível consultar os adaptadores. O PowerShell pode não estar "
+"disponível neste computador (às vezes bloqueado por política do sistema) ou "
+"a consulta falhou."
+msgstr ""
+"Could not query the adapters. PowerShell may not be available on this "
+"computer (sometimes blocked by system policy) or the query failed."
+
+msgid "conectado"
+msgstr "connected"
+
+msgid "desconectado"
+msgstr "disconnected"

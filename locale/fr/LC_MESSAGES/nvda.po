@@ -2281,3 +2281,78 @@ msgstr "Tester ce port localement"
 
 msgid "Valor copiado."
 msgstr "Valeur copiée."
+
+msgid "Ativando o IPv6, aguarde."
+msgstr "Activation d'IPv6, veuillez patienter."
+
+msgid "Ativar o IPv6 neste adaptador (Admin)"
+msgstr "Activer IPv6 sur cet adaptateur (Admin)"
+
+msgid "Ativar ou Desativar IPv6 no Adaptador (Admin)"
+msgstr "Activer ou Désactiver IPv6 sur l'Adaptateur (Admin)"
+
+msgid "Confirmar Desativação do IPv6"
+msgstr "Confirmer la Désactivation d'IPv6"
+
+msgid "Consultando o IPv6 nos adaptadores, aguarde."
+msgstr "Consultation d'IPv6 sur les adaptateurs, veuillez patienter."
+
+msgid "Desativando o IPv6, aguarde."
+msgstr "Désactivation d'IPv6, veuillez patienter."
+
+msgid ""
+"Desativar o IPv6 em \"{nome}\" pode afetar VPN, Hyper-V e outros programas "
+"que dependem dele. Continuar?"
+msgstr ""
+"Désactiver IPv6 sur « {nome} » peut affecter les VPN, Hyper-V et d'autres "
+"programmes qui en dépendent. Continuer ?"
+
+msgid "Desativar o IPv6 neste adaptador (Admin)"
+msgstr "Désactiver IPv6 sur cet adaptateur (Admin)"
+
+msgid "Erro ao alterar o IPv6: {detail}"
+msgstr "Erreur lors de la modification d'IPv6 : {detail}"
+
+msgid "IPv6 ativado"
+msgstr "IPv6 activé"
+
+msgid ""
+"IPv6 ativado em {nome}. Aguarde cerca de 20 segundos antes de rodar o "
+"diagnóstico."
+msgstr ""
+"IPv6 activé sur {nome}. Attendez environ 20 secondes avant de lancer le "
+"diagnostic."
+
+msgid "IPv6 desativado"
+msgstr "IPv6 désactivé"
+
+msgid "IPv6 desativado em {nome}."
+msgstr "IPv6 désactivé sur {nome}."
+
+msgid "IPv6 nos Adaptadores"
+msgstr "IPv6 sur les Adaptateurs"
+
+msgid ""
+"IPv6 parece estar desativado neste adaptador. Use \"Ativar ou Desativar IPv6"
+" no Adaptador\" no menu IPv6."
+msgstr ""
+"IPv6 semble désactivé sur cet adaptateur. Utilisez « Activer ou Désactiver "
+"IPv6 sur l'Adaptateur » dans le menu IPv6."
+
+msgid "Nenhum adaptador com IPv6 encontrado."
+msgstr "Aucun adaptateur avec IPv6 trouvé."
+
+msgid ""
+"Não foi possível consultar os adaptadores. O PowerShell pode não estar "
+"disponível neste computador (às vezes bloqueado por política do sistema) ou "
+"a consulta falhou."
+msgstr ""
+"Impossible de consulter les adaptateurs. PowerShell n'est peut-être pas "
+"disponible sur cet ordinateur (parfois bloqué par une stratégie système) ou "
+"la consultation a échoué."
+
+msgid "conectado"
+msgstr "connecté"
+
+msgid "desconectado"
+msgstr "déconnecté"

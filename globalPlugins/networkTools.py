@@ -352,6 +352,8 @@ _IPV6_MENU = [
 	("ipv6_dns",   _("Teste de DNS IPv6")),
 	# translators: item do submenu IPv6 - roda todos os testes de uma vez e da uma conclusao unica
 	("ipv6_diag",  _("Diagnóstico IPv6 Completo")),
+	# translators: item do submenu IPv6 - liga ou desliga o protocolo IPv6 em cada adaptador de rede (requer Administrador)
+	("ipv6_toggle", _("Ativar ou Desativar IPv6 no Adaptador (Admin)")),
 ]
 
 # ---------------------------------------------------------------------------
@@ -827,6 +829,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			"ipv6_conn":  self._ipv6_conn,
 			"ipv6_dns":   self._ipv6_dns,
 			"ipv6_diag":  self._ipv6_diag,
+			"ipv6_toggle": self._ipv6_toggle,
 		}.get(choice, lambda: None)()
 
 	def _show_scan_menu(self):
@@ -2069,6 +2072,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# Tem endereco global (ou seja, recebeu prefixo do roteador),
 				# mas mesmo assim nao chega na internet.
 				conclusao = _("IPv6 presente, mas sem internet.")
+			elif iface and not addrs["link_local"]:
+				# Nem o endereco link-local (fe80::), que todo adaptador com
+				# IPv6 ligado tem mesmo sem provedor: o protocolo esta
+				# DESATIVADO neste adaptador - dizer "provedor nao oferece"
+				# seria enganoso, o computador nem pediu IPv6 ao roteador.
+				conclusao = _(
+					"IPv6 parece estar desativado neste adaptador. Use "
+					"\"Ativar ou Desativar IPv6 no Adaptador\" no menu IPv6."
+				)
 			elif has_gw:
 				# Existe uma rota padrao IPv6 anunciada na rede (o roteador
 				# sabe encaminhar para fora), mas este dispositivo nao
@@ -2085,6 +2097,96 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				(_("Conectividade de saída"), _("confirmada") if ok else _("falhou")),
 				(_("Conclusão"), conclusao),
 			))
+		su.run_bg(worker)
+
+	def _ipv6_toggle(self):
+		"""Lista os adaptadores com o estado do IPv6 em cada um e deixa
+		ligar/desligar (ver psh.ipv6_bindings / psh.set_ipv6_enabled)."""
+		ui.message(_("Consultando o IPv6 nos adaptadores, aguarde."))
+		def worker():
+			dados = psh.ipv6_bindings()
+			if dados is None:
+				wx.CallAfter(self._say, _(
+					"Não foi possível consultar os adaptadores. O PowerShell "
+					"pode não estar disponível neste computador (às vezes "
+					"bloqueado por política do sistema) ou a consulta falhou."
+				))
+				return
+			if not dados:
+				wx.CallAfter(self._say, _("Nenhum adaptador com IPv6 encontrado."))
+				return
+			self._v6_dados = dados
+			ativo = self._resolve_iface() or net.active_iface()
+			self._v6_idx = next((i for i, d in enumerate(dados) if d.get("Name") == ativo), 0)
+			wx.CallAfter(self._show_v6_list)
+		su.run_bg(worker)
+
+	@staticmethod
+	def _v6_linha(d):
+		status = {"Up": _("conectado"), "Disconnected": _("desconectado")}.get(d.get("Status"), d.get("Status") or "")
+		v6 = _("IPv6 ativado") if d.get("Enabled") else _("IPv6 desativado")
+		return " - ".join(x for x in (d.get("Name"), status, v6) if x)
+
+	def _show_v6_list(self):
+		self._return_menu = self._show_ipv6_menu
+		self._acao_na_lista = False
+		gui.mainFrame.prePopup()
+		with dlg.ListResultDialog(gui.mainFrame, _("IPv6 nos Adaptadores"), "",
+				[self._v6_linha(d) for d in self._v6_dados],
+				self._v6_acoes_para, self._v6_on_acao,
+				initial_index=self._v6_idx) as d:
+			ret = d.ShowModal()
+			escolha = d.chosen
+			self._v6_idx = d.selected_index
+		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and escolha:
+			wx.CallAfter(self._v6_executa, escolha[0], escolha[1])
+		else:
+			self._back()
+
+	def _v6_acoes_para(self, idx):
+		if self._v6_dados[idx].get("Enabled"):
+			# translators: acao sobre um adaptador da lista de IPv6 - desliga o protocolo IPv6 nele (requer Administrador)
+			return [("desativar", _("Desativar o IPv6 neste adaptador (Admin)"))]
+		# translators: acao sobre um adaptador da lista de IPv6 - liga o protocolo IPv6 nele (requer Administrador)
+		return [("ativar", _("Ativar o IPv6 neste adaptador (Admin)"))]
+
+	def _v6_on_acao(self, idx, acao):
+		return True
+
+	def _v6_executa(self, idx, acao):
+		d = self._v6_dados[idx]
+		nome = d.get("Name")
+		ativar = (acao == "ativar")
+		self._return_menu = self._show_v6_list
+		self._acao_na_lista = True
+		if not su.is_admin():
+			self._no_admin()
+			return
+		if not ativar and not self._confirm(
+			_("Confirmar Desativação do IPv6"),
+			_(
+				"Desativar o IPv6 em \"{nome}\" pode afetar VPN, Hyper-V e "
+				"outros programas que dependem dele. Continuar?"
+			).format(nome=nome)
+		):
+			self._back()
+			return
+		ui.message(_("Ativando o IPv6, aguarde.") if ativar else _("Desativando o IPv6, aguarde."))
+		def worker():
+			ok, saida = psh.set_ipv6_enabled(nome, ativar)
+			if ok:
+				d["Enabled"] = ativar
+				if ativar:
+					msg = _(
+						"IPv6 ativado em {nome}. Aguarde cerca de 20 segundos "
+						"antes de rodar o diagnóstico."
+					).format(nome=nome)
+				else:
+					msg = _("IPv6 desativado em {nome}.").format(nome=nome)
+				wx.CallAfter(self._back_say, msg)
+			else:
+				wx.CallAfter(self._say, _("Erro ao alterar o IPv6: {detail}").format(detail=(saida or "").strip()[:150]))
 		su.run_bg(worker)
 
 	def _tracert(self):
