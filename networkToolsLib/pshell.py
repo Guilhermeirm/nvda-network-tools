@@ -18,7 +18,7 @@ import subprocess
 import threading
 import time
 
-from .sysutils import log, sys_exe, popen_kwargs, run_rc
+from .sysutils import log, sys_exe, popen_kwargs, run_rc, log_command
 
 # Cache do resultado de powershell_available(). Um "sim" vale pela sessao
 # inteira do NVDA (o teste custa os mesmos poucos segundos de inicializacao
@@ -87,10 +87,13 @@ def _run_json(command, timeout=20):
 	tentar de novo ou usar as ferramentas nativas de sempre)."""
 	if not powershell_available():
 		return None
+	t0 = time.monotonic()
 	try:
 		r = subprocess.run(
 			_powershell_args(_UTF8_PREFIX + command),
 			capture_output=True, timeout=timeout, **popen_kwargs())
+		log_command("powershell -Command " + command[:400], r.returncode,
+			r.stdout.decode("utf-8-sig", errors="replace"), (time.monotonic() - t0) * 1000)
 		if r.returncode != 0:
 			return None
 		# A saida e forcada para UTF-8 por _UTF8_PREFIX; utf-8-sig tolera um

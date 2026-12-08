@@ -2360,3 +2360,115 @@ msgstr "El comando elevado no devolvió ningún resultado."
 
 msgid "Pedido de Administrador cancelado."
 msgstr "Solicitud de Administrador cancelada."
+
+msgid " - {n} vezes"
+msgstr " - {n} veces"
+
+msgid "Registrar os co&mandos executados (item Registro de Comandos do menu)"
+msgstr ""
+"Registrar los co&mandos ejecutados (elemento Registro de Comandos del menú)"
+
+msgid "(resposta oculta: pode conter dados sensíveis)"
+msgstr "(respuesta oculta: puede contener datos sensibles)"
+
+msgid "Arquivo de texto (*.txt)|*.txt"
+msgstr "Archivo de texto (*.txt)|*.txt"
+
+msgid "Comando"
+msgstr "Comando"
+
+msgid "Comando copiado."
+msgstr "Comando copiado."
+
+msgid "Copiar a resposta"
+msgstr "Copiar la respuesta"
+
+msgid "Copiar o comando"
+msgstr "Copiar el comando"
+
+msgid "Código de saída"
+msgstr "Código de salida"
+
+msgid "Duração"
+msgstr "Duración"
+
+msgid "Elevado"
+msgstr "Elevado"
+
+msgid "Execuções"
+msgstr "Ejecuciones"
+
+msgid "Hora"
+msgstr "Hora"
+
+msgid "Nenhum comando registrado ainda."
+msgstr "Aún no se ha registrado ningún comando."
+
+msgid "Não foi possível salvar o arquivo."
+msgstr "No se pudo guardar el archivo."
+
+msgid ""
+"O registro de comandos está desligado nas configurações do Network Tools."
+msgstr ""
+"El registro de comandos está desactivado en la configuración de Network "
+"Tools."
+
+msgid "Registro de Comandos"
+msgstr "Registro de Comandos"
+
+msgid "Registro de Comandos - {n} comandos"
+msgstr "Registro de Comandos - {n} comandos"
+
+msgid "Registro limpo."
+msgstr "Registro borrado."
+
+msgid "Registro salvo em {caminho}."
+msgstr "Registro guardado en {caminho}."
+
+msgid "Resposta"
+msgstr "Respuesta"
+
+msgid "Resposta copiada."
+msgstr "Respuesta copiada."
+
+msgid "Salvar Registro de Comandos"
+msgstr "Guardar Registro de Comandos"
+
+msgid "Ver detalhes do comando"
+msgstr "Ver detalles del comando"
+
+msgid "[Admin] "
+msgstr "[Admin] "
+
+msgid "código {rc}"
+msgstr "código {rc}"
+
+msgid "sem código"
+msgstr "sin código"
+
+msgid "Limpar as duas abas"
+msgstr "Borrar las dos pestañas"
+
+msgid "Limpar esta aba"
+msgstr "Borrar esta pestaña"
+
+msgid "Minhas ações ({n})"
+msgstr "Mis acciones ({n})"
+
+msgid "Nenhum comando do add-on registrado ainda."
+msgstr "Aún no se ha registrado ningún comando del complemento."
+
+msgid "Nenhum comando registrado."
+msgstr "Ningún comando registrado."
+
+msgid "Nenhum comando seu registrado ainda."
+msgstr "Aún no se ha registrado ningún comando tuyo."
+
+msgid "Salvar as duas abas em arquivo"
+msgstr "Guardar las dos pestañas en un archivo"
+
+msgid "Salvar esta aba em arquivo"
+msgstr "Guardar esta pestaña en un archivo"
+
+msgid "Segundo plano do add-on ({n})"
+msgstr "Segundo plano del complemento ({n})"

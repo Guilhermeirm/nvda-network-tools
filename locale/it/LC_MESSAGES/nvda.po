@@ -2360,3 +2360,113 @@ msgstr "Il comando con privilegi elevati non ha restituito alcun risultato."
 
 msgid "Pedido de Administrador cancelado."
 msgstr "Richiesta di Amministratore annullata."
+
+msgid " - {n} vezes"
+msgstr " - {n} volte"
+
+msgid "Registrar os co&mandos executados (item Registro de Comandos do menu)"
+msgstr "Registra i co&mandi eseguiti (voce Registro dei Comandi del menu)"
+
+msgid "(resposta oculta: pode conter dados sensíveis)"
+msgstr "(risposta nascosta: può contenere dati sensibili)"
+
+msgid "Arquivo de texto (*.txt)|*.txt"
+msgstr "File di testo (*.txt)|*.txt"
+
+msgid "Comando"
+msgstr "Comando"
+
+msgid "Comando copiado."
+msgstr "Comando copiato."
+
+msgid "Copiar a resposta"
+msgstr "Copia la risposta"
+
+msgid "Copiar o comando"
+msgstr "Copia il comando"
+
+msgid "Código de saída"
+msgstr "Codice di uscita"
+
+msgid "Duração"
+msgstr "Durata"
+
+msgid "Elevado"
+msgstr "Elevato"
+
+msgid "Execuções"
+msgstr "Esecuzioni"
+
+msgid "Hora"
+msgstr "Ora"
+
+msgid "Nenhum comando registrado ainda."
+msgstr "Nessun comando registrato finora."
+
+msgid "Não foi possível salvar o arquivo."
+msgstr "Impossibile salvare il file."
+
+msgid ""
+"O registro de comandos está desligado nas configurações do Network Tools."
+msgstr ""
+"Il registro dei comandi è disattivato nelle impostazioni di Network Tools."
+
+msgid "Registro de Comandos"
+msgstr "Registro dei Comandi"
+
+msgid "Registro de Comandos - {n} comandos"
+msgstr "Registro dei Comandi - {n} comandi"
+
+msgid "Registro limpo."
+msgstr "Registro cancellato."
+
+msgid "Registro salvo em {caminho}."
+msgstr "Registro salvato in {caminho}."
+
+msgid "Resposta"
+msgstr "Risposta"
+
+msgid "Resposta copiada."
+msgstr "Risposta copiata."
+
+msgid "Salvar Registro de Comandos"
+msgstr "Salva Registro dei Comandi"
+
+msgid "Ver detalhes do comando"
+msgstr "Visualizza i dettagli del comando"
+
+msgid "[Admin] "
+msgstr "[Admin] "
+
+msgid "código {rc}"
+msgstr "codice {rc}"
+
+msgid "sem código"
+msgstr "nessun codice"
+
+msgid "Limpar as duas abas"
+msgstr "Cancella le due schede"
+
+msgid "Limpar esta aba"
+msgstr "Cancella questa scheda"
+
+msgid "Minhas ações ({n})"
+msgstr "Le mie azioni ({n})"
+
+msgid "Nenhum comando do add-on registrado ainda."
+msgstr "Nessun comando del componente aggiuntivo registrato finora."
+
+msgid "Nenhum comando registrado."
+msgstr "Nessun comando registrato."
+
+msgid "Nenhum comando seu registrado ainda."
+msgstr "Nessun tuo comando registrato finora."
+
+msgid "Salvar as duas abas em arquivo"
+msgstr "Salva le due schede in un file"
+
+msgid "Salvar esta aba em arquivo"
+msgstr "Salva questa scheda in un file"
+
+msgid "Segundo plano do add-on ({n})"
+msgstr "Secondo piano del componente aggiuntivo ({n})"

@@ -23,6 +23,7 @@ from gui import guiHelper, nvdaControls
 from gui.settingsDialogs import SettingsPanel
 import config
 from . import netinfo as net
+from . import sysutils as su
 
 class NetworkToolsSettingsPanel(SettingsPanel):
 	# translators: titulo da categoria do Network Tools em Preferencias > Configuracoes do NVDA
@@ -31,6 +32,11 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 	def makeSettings(self, settingsSizer):
 		helper = guiHelper.BoxSizerHelper(self, sizer=settingsSizer)
 		conf = config.conf["networkTools"]
+
+		# translators: opcao para registrar (so em memoria) os comandos que o complemento executa, mostrados no item Registro de Comandos do menu
+		self._commandLog = helper.addItem(
+			wx.CheckBox(self, label=_("Registrar os co&mandos executados (item Registro de Comandos do menu)")))
+		self._commandLog.SetValue(conf["commandLog"])
 
 		# translators: opcao para iniciar o Monitor de Conexao automaticamente quando o NVDA inicia
 		self._autoStart = helper.addItem(
@@ -110,6 +116,8 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 
 	def onSave(self):
 		conf = config.conf["networkTools"]
+		conf["commandLog"] = self._commandLog.GetValue()
+		su.command_log_enabled = conf["commandLog"]
 		conf["monitorAutoStart"] = self._autoStart.GetValue()
 		conf["monitorInterval"] = self._interval.GetValue()
 		ids = [sid for sid, _label, _d, _u in self._speedtestSizes]

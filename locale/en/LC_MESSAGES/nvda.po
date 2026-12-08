@@ -2334,3 +2334,112 @@ msgstr "The elevated command returned no result."
 
 msgid "Pedido de Administrador cancelado."
 msgstr "Administrator request cancelled."
+
+msgid " - {n} vezes"
+msgstr " - {n} times"
+
+msgid "Registrar os co&mandos executados (item Registro de Comandos do menu)"
+msgstr "Record the executed co&mmands (Command Log menu item)"
+
+msgid "(resposta oculta: pode conter dados sensíveis)"
+msgstr "(response hidden: may contain sensitive data)"
+
+msgid "Arquivo de texto (*.txt)|*.txt"
+msgstr "Text file (*.txt)|*.txt"
+
+msgid "Comando"
+msgstr "Command"
+
+msgid "Comando copiado."
+msgstr "Command copied."
+
+msgid "Copiar a resposta"
+msgstr "Copy the response"
+
+msgid "Copiar o comando"
+msgstr "Copy the command"
+
+msgid "Código de saída"
+msgstr "Exit code"
+
+msgid "Duração"
+msgstr "Duration"
+
+msgid "Elevado"
+msgstr "Elevated"
+
+msgid "Execuções"
+msgstr "Executions"
+
+msgid "Hora"
+msgstr "Time"
+
+msgid "Nenhum comando registrado ainda."
+msgstr "No command recorded yet."
+
+msgid "Não foi possível salvar o arquivo."
+msgstr "Could not save the file."
+
+msgid ""
+"O registro de comandos está desligado nas configurações do Network Tools."
+msgstr "The command log is turned off in the Network Tools settings."
+
+msgid "Registro de Comandos"
+msgstr "Command Log"
+
+msgid "Registro de Comandos - {n} comandos"
+msgstr "Command Log - {n} commands"
+
+msgid "Registro limpo."
+msgstr "Log cleared."
+
+msgid "Registro salvo em {caminho}."
+msgstr "Log saved to {caminho}."
+
+msgid "Resposta"
+msgstr "Response"
+
+msgid "Resposta copiada."
+msgstr "Response copied."
+
+msgid "Salvar Registro de Comandos"
+msgstr "Save Command Log"
+
+msgid "Ver detalhes do comando"
+msgstr "View command details"
+
+msgid "[Admin] "
+msgstr "[Admin] "
+
+msgid "código {rc}"
+msgstr "code {rc}"
+
+msgid "sem código"
+msgstr "no code"
+
+msgid "Limpar as duas abas"
+msgstr "Clear both tabs"
+
+msgid "Limpar esta aba"
+msgstr "Clear this tab"
+
+msgid "Minhas ações ({n})"
+msgstr "My actions ({n})"
+
+msgid "Nenhum comando do add-on registrado ainda."
+msgstr "No add-on command recorded yet."
+
+msgid "Nenhum comando registrado."
+msgstr "No command recorded."
+
+msgid "Nenhum comando seu registrado ainda."
+msgstr "No command of yours recorded yet."
+
+msgid "Salvar as duas abas em arquivo"
+msgstr "Save both tabs to a file"
+
+msgid "Salvar esta aba em arquivo"
+msgstr "Save this tab to a file"
+
+msgid "Segundo plano do add-on ({n})"
+msgstr "Add-on background ({n})"

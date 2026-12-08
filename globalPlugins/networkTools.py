@@ -83,6 +83,7 @@ ADDON_SUMMARY = "Network Tools"
 # ---------------------------------------------------------------------------
 config.conf.spec["networkTools"] = {
 	"selectedInterface":   "string(default='')",
+	"commandLog":          "boolean(default=true)",
 	"monitorAutoStart":    "boolean(default=false)",
 	"monitorInterval":     "integer(default=10,min=3,max=300)",
 	"speedtestDefaultSize": "string(default='medium')",
@@ -104,6 +105,16 @@ def _get_saved_iface():
 		su.log.debugWarning("Network Tools: could not read the saved interface", exc_info=True)
 		return None
 	return val or None
+
+
+def _como_addon(fn):
+	"""Embrulha o alvo de uma thread do complemento (ex.: o Monitor de
+	Conexao) para os comandos dela entrarem na aba "Segundo plano do
+	add-on" do Registro de Comandos."""
+	def _w():
+		with su.como_addon():
+			fn()
+	return _w
 
 
 def _set_saved_iface(name):
@@ -153,6 +164,8 @@ _MENU = [
 	("monitor",   _("Monitor de Conexão (submenu)")),
 	# translators: item de menu - MTU, metrica de rota e contadores de erro/descarte de pacotes do adaptador, via PowerShell (opcional, so se disponivel)
 	("psh",       _("Diagnóstico Avançado do Adaptador (PowerShell)")),
+	# translators: item de menu - lista dos comandos que o complemento executou nesta sessao, com a resposta de cada um
+	("cmdlog",    _("Registro de Comandos")),
 ]
 
 # ---------------------------------------------------------------------------
@@ -431,6 +444,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# usuario ficaria em silencio depois do "aguarde" (ver su.run_bg).
 		su.worker_error_handler = lambda: wx.CallAfter(
 			self._say, _("Ocorreu um erro inesperado. Detalhes no log do NVDA."))
+		su.command_log_enabled = config.conf["networkTools"]["commandLog"]
 		# Aviso falado logo antes do pedido de permissao de Administrador
 		# (ver su.run_rc(admin=True)): o Windows mostra o UAC em seguida.
 		su.elevation_notice = lambda: wx.CallAfter(ui.message, _(
@@ -513,7 +527,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def _refresh_interfaces(self):
 		"""Le a lista de interfaces agora (netsh) e guarda. Nao guarda uma
 		leitura vazia (falha do netsh) para nao esconder as interfaces."""
-		lista = net.list_interfaces()
+		with su.como_addon():
+			lista = net.list_interfaces()
 		if lista:
 			self._ifaces_cache = lista
 			self._ifaces_ts = time.time()
@@ -582,7 +597,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		reaproveitar mesmo."""
 		if iface_name is None:
 			if interfaces is None:
-				interfaces = net.list_interfaces()
+				with su.como_addon():
+					interfaces = net.list_interfaces()
 			show_wifi = any(
 				self._iface_is_wifi(i["name"]) and i["connected"]
 				for i in interfaces
@@ -728,6 +744,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			"tracert":   self._tracert,
 			"scan":      self._show_scan_menu,
 			"speedtest": self._speedtest,
+			"cmdlog":    self._cmdlog,
 			"static_ip": self._static_ip,
 			"dhcp":      self._dhcp,
 			"flush":     self._show_flush_menu,
@@ -1912,6 +1929,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			ui.message(_("Testando porta TCP {porta} de {host}, aguarde.").format(porta=porta, host=t))
 			def worker_tcp():
 				d = net.tcp_ping(t, porta, count=count)
+				su.log_command("TCP connect %s:%s (%d)" % (t, porta, count), 0 if d.get("recv") else 1,
+					"sent=%s recv=%s avg=%s ms" % (d.get("sent"), d.get("recv"), d.get("avg")))
 				if not d.get("recv"):
 					wx.CallAfter(self._say, _("Sem resposta de {host} na porta {porta}.").format(host=t, porta=porta))
 					return
@@ -2180,6 +2199,158 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			else:
 				wx.CallAfter(self._say, _("Erro ao alterar o IPv6: {detail}").format(detail=(saida or "").strip()[:150]))
 		su.run_bg(worker)
+
+	# --- Registro de Comandos ---
+
+	def _cmdlog(self):
+		"""Lista os comandos que o complemento executou nesta sessao (ver
+		su.log_command), em duas abas: os que a pessoa acionou e os que o
+		complemento fez sozinho. Do mais recente para o mais antigo."""
+		self._cl_idx = (0, 0)
+		self._show_cmdlog_list()
+
+	def _cmdlog_linha(self, r):
+		hora = time.strftime("%H:%M:%S", time.localtime(r["t"]))
+		res = _("código {rc}").format(rc=r["rc"]) if r["rc"] is not None else _("sem código")
+		linha = "{hora} - {pref}{cmd} - {res}".format(
+			hora=hora, pref=_("[Admin] ") if r["elev"] else "", cmd=r["cmd"], res=res)
+		if r["n"] > 1:
+			linha += _(" - {n} vezes").format(n=r["n"])
+		return linha
+
+	def _cmdlog_bloco(self, r):
+		resposta = _("(resposta oculta: pode conter dados sensíveis)") if r["oculto"] else r["out"]
+		return su.fmt(
+			(_("Comando"), r["cmd"]),
+			(_("Hora"), time.strftime("%H:%M:%S", time.localtime(r["t"]))),
+			(_("Código de saída"), str(r["rc"]) if r["rc"] is not None else None),
+			(_("Duração"), _("{ms} ms").format(ms=r["ms"])),
+			(_("Execuções"), str(r["n"]) if r["n"] > 1 else None),
+			(_("Elevado"), _("sim") if r["elev"] else None),
+			(_("Resposta"), resposta),
+		)
+
+	def _cmdlog_rotulos(self):
+		"""Rotulos das duas abas, com a quantidade de cada uma."""
+		return (_("Minhas ações ({n})").format(n=len(self._cl[0])),
+			_("Segundo plano do add-on ({n})").format(n=len(self._cl[1])))
+
+	def _show_cmdlog_list(self):
+		self._return_menu = self._show_menu
+		self._acao_na_lista = False
+		self._cl = (list(reversed(su.command_log(su.ORIGEM_USUARIO))),
+			list(reversed(su.command_log(su.ORIGEM_ADDON))))
+		if not self._cl[0] and not self._cl[1]:
+			if not su.command_log_enabled:
+				ui.message(_("O registro de comandos está desligado nas configurações do Network Tools."))
+			else:
+				ui.message(_("Nenhum comando registrado ainda."))
+			return
+		r_minhas, r_addon = self._cmdlog_rotulos()
+		tabs = [
+			(r_minhas, [self._cmdlog_linha(r) for r in self._cl[0]],
+				_("Nenhum comando seu registrado ainda.")),
+			(r_addon, [self._cmdlog_linha(r) for r in self._cl[1]],
+				_("Nenhum comando do add-on registrado ainda.")),
+		]
+		aba, idx = self._cl_idx
+		aba = min(max(aba, 0), 1)
+		idx = min(idx, max(len(self._cl[aba]) - 1, 0))
+		gui.mainFrame.prePopup()
+		with dlg.ListResultDialog(gui.mainFrame,
+				_("Registro de Comandos - {n} comandos").format(n=len(self._cl[0]) + len(self._cl[1])), "",
+				[], self._cmdlog_acoes_para, self._cmdlog_on_acao,
+				initial_index=(aba, idx), tabs=tabs) as d:
+			ret = d.ShowModal()
+			escolha = d.chosen
+			self._cl_idx = d.selected_index
+		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and escolha:
+			wx.CallAfter(self._cmdlog_executa, escolha[0], escolha[1])
+		else:
+			self._back()
+
+	def _cmdlog_acoes_para(self, item):
+		aba, idx = item
+		r = self._cl[aba][idx]
+		acoes = [
+			# translators: acao sobre um comando do Registro de Comandos - mostra todos os campos (comando, hora, codigo, resposta)
+			("detalhes", _("Ver detalhes do comando")),
+			# translators: acao sobre um comando do Registro de Comandos - copia a linha de comando para colar no PowerShell
+			("copy_cmd", _("Copiar o comando")),
+		]
+		if r["out"]:
+			# translators: acao sobre um comando do Registro de Comandos - copia a resposta que o Windows devolveu
+			acoes.append(("copy_out", _("Copiar a resposta")))
+		acoes += [
+			("copy_line", _("Copiar a linha inteira")),
+			# translators: acao do Registro de Comandos - grava os comandos e respostas da aba aberta num arquivo de texto escolhido pelo usuario
+			("salvar", _("Salvar esta aba em arquivo")),
+			# translators: acao do Registro de Comandos - grava os comandos e respostas das duas abas num arquivo de texto escolhido pelo usuario
+			("salvar_tudo", _("Salvar as duas abas em arquivo")),
+			# translators: acao do Registro de Comandos - apaga os registros da aba aberta
+			("limpar", _("Limpar esta aba")),
+			# translators: acao do Registro de Comandos - apaga os registros das duas abas
+			("limpar_tudo", _("Limpar as duas abas")),
+		]
+		return acoes
+
+	def _cmdlog_texto(self, abas=(0, 1)):
+		"""Texto de uma ou das duas abas; com as duas, cada uma leva o
+		seu titulo."""
+		def aba_txt(a):
+			return "\n\n".join(self._cmdlog_bloco(r) for r in self._cl[a])
+		if len(abas) == 1:
+			return aba_txt(abas[0])
+		rot = self._cmdlog_rotulos()
+		return "\n\n".join(rot[a] + "\n\n" + (aba_txt(a) or _("Nenhum comando registrado.")) for a in abas)
+
+	def _cmdlog_on_acao(self, item, acao):
+		if acao == "copy_all":
+			texto, msg = self._cmdlog_texto((item[0],)), _("Lista copiada.")
+		elif acao == "copy_cmd":
+			texto, msg = self._cl[item[0]][item[1]]["cmd"], _("Comando copiado.")
+		elif acao == "copy_out":
+			texto, msg = self._cl[item[0]][item[1]]["out"], _("Resposta copiada.")
+		elif acao == "copy_line":
+			texto, msg = self._cmdlog_linha(self._cl[item[0]][item[1]]), _("Linha copiada.")
+		else:
+			return True
+		self._copiar_falando(texto, msg)
+		return False
+
+	def _cmdlog_executa(self, item, acao):
+		aba, idx = item
+		self._return_menu = self._show_cmdlog_list
+		self._acao_na_lista = True
+		if acao == "detalhes":
+			self._show(_("Registro de Comandos"), self._cmdlog_bloco(self._cl[aba][idx]))
+		elif acao in ("limpar", "limpar_tudo"):
+			su.clear_command_log((su.ORIGEM_USUARIO, su.ORIGEM_ADDON)[aba] if acao == "limpar" else None)
+			self._cl_idx = (aba, 0)
+			self._back_say(_("Registro limpo."))
+		elif acao in ("salvar", "salvar_tudo"):
+			gui.mainFrame.prePopup()
+			with wx.FileDialog(gui.mainFrame, _("Salvar Registro de Comandos"),
+					defaultFile="network-tools-comandos.txt",
+					wildcard=_("Arquivo de texto (*.txt)|*.txt"),
+					style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT) as fd:
+				ret = fd.ShowModal()
+				caminho = fd.GetPath()
+			gui.mainFrame.postPopup()
+			if ret != wx.ID_OK:
+				self._back()
+				return
+			try:
+				with open(caminho, "w", encoding="utf-8", newline="\r\n") as f:
+					f.write(self._cmdlog_texto((aba,) if acao == "salvar" else (0, 1)) + "\n")
+				msg = _("Registro salvo em {caminho}.").format(caminho=caminho)
+			except OSError:
+				su.log.debugWarning("Network Tools: could not save the command log", exc_info=True)
+				msg = _("Não foi possível salvar o arquivo.")
+			self._back_say(msg)
+		else:
+			self._back()
 
 	def _tracert(self):
 		padrao_hops = config.conf["networkTools"]["tracertDefaultHops"]
@@ -2496,7 +2667,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			# aparelho nenhum, entao o tempo total da varredura e
 			# dominado pelo caso NEGATIVO (sem resposta), nao pelo
 			# positivo.
-			ok, out = su.run(["ping", "-n", "1", "-w", "400", ip], timeout=2)
+			ok, out = su.run(["ping", "-n", "1", "-w", "400", ip], timeout=2, quiet=True)
 			if ok and rx.RX_PING_TTL.search(out):
 				reachable = True
 				via = "ping"
@@ -2610,6 +2781,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		su.log.info("Network Tools: device scan of %s (active block %s, %d addresses tested) found %d device(s) in %.1f s: %s",
 			netw, alvo, max(alvo.num_addresses - 2, 0), len(found), time.time() - t_inicio,
 			", ".join("%s=%d" % kv for kv in por_metodo.items()))
+		su.log_command("device scan %s (ICMP + ARP)" % alvo, 0,
+			"%d addresses tested, %d device(s) found: %s" % (max(alvo.num_addresses - 2, 0), len(found),
+				", ".join("%s=%d" % kv for kv in por_metodo.items())), (time.time() - t_inicio) * 1000)
 
 		# O IP do PROPRIO computador nunca aparece na tabela ARP do
 		# sistema - ARP resolve o MAC de OUTROS hosts; a maquina local ja
@@ -3912,9 +4086,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					# normalmente como rede de seguranca.
 					return
 
-		self._mon = threading.Thread(target=loop, daemon=True)
+		self._mon = threading.Thread(target=_como_addon(loop), daemon=True)
 		self._mon.start()
-		threading.Thread(target=watcher, daemon=True).start()
+		threading.Thread(target=_como_addon(watcher), daemon=True).start()
 		self._mon_on = True
 		if announce:
 			ui.message(_("Monitor ativado. NVDA avisará sobre quedas de rede."))

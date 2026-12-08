@@ -2354,3 +2354,112 @@ msgstr "Команда с повышенными правами не верну�
 
 msgid "Pedido de Administrador cancelado."
 msgstr "Запрос прав администратора отменён."
+
+msgid " - {n} vezes"
+msgstr " - {n} раз"
+
+msgid "Registrar os co&mandos executados (item Registro de Comandos do menu)"
+msgstr "Записывать выполненные ко&манды (пункт меню «Журнал команд»)"
+
+msgid "(resposta oculta: pode conter dados sensíveis)"
+msgstr "(ответ скрыт: может содержать конфиденциальные данные)"
+
+msgid "Arquivo de texto (*.txt)|*.txt"
+msgstr "Текстовый файл (*.txt)|*.txt"
+
+msgid "Comando"
+msgstr "Команда"
+
+msgid "Comando copiado."
+msgstr "Команда скопирована."
+
+msgid "Copiar a resposta"
+msgstr "Копировать ответ"
+
+msgid "Copiar o comando"
+msgstr "Копировать команду"
+
+msgid "Código de saída"
+msgstr "Код завершения"
+
+msgid "Duração"
+msgstr "Длительность"
+
+msgid "Elevado"
+msgstr "С повышенными правами"
+
+msgid "Execuções"
+msgstr "Запусков"
+
+msgid "Hora"
+msgstr "Время"
+
+msgid "Nenhum comando registrado ainda."
+msgstr "Команды ещё не записаны."
+
+msgid "Não foi possível salvar o arquivo."
+msgstr "Не удалось сохранить файл."
+
+msgid ""
+"O registro de comandos está desligado nas configurações do Network Tools."
+msgstr "Журнал команд отключён в настройках Network Tools."
+
+msgid "Registro de Comandos"
+msgstr "Журнал команд"
+
+msgid "Registro de Comandos - {n} comandos"
+msgstr "Журнал команд - {n} команд"
+
+msgid "Registro limpo."
+msgstr "Журнал очищен."
+
+msgid "Registro salvo em {caminho}."
+msgstr "Журнал сохранён в {caminho}."
+
+msgid "Resposta"
+msgstr "Ответ"
+
+msgid "Resposta copiada."
+msgstr "Ответ скопирован."
+
+msgid "Salvar Registro de Comandos"
+msgstr "Сохранить журнал команд"
+
+msgid "Ver detalhes do comando"
+msgstr "Показать сведения о команде"
+
+msgid "[Admin] "
+msgstr "[Админ] "
+
+msgid "código {rc}"
+msgstr "код {rc}"
+
+msgid "sem código"
+msgstr "без кода"
+
+msgid "Limpar as duas abas"
+msgstr "Очистить обе вкладки"
+
+msgid "Limpar esta aba"
+msgstr "Очистить эту вкладку"
+
+msgid "Minhas ações ({n})"
+msgstr "Мои действия ({n})"
+
+msgid "Nenhum comando do add-on registrado ainda."
+msgstr "Команды дополнения ещё не записаны."
+
+msgid "Nenhum comando registrado."
+msgstr "Команды не записаны."
+
+msgid "Nenhum comando seu registrado ainda."
+msgstr "Ваши команды ещё не записаны."
+
+msgid "Salvar as duas abas em arquivo"
+msgstr "Сохранить обе вкладки в файл"
+
+msgid "Salvar esta aba em arquivo"
+msgstr "Сохранить эту вкладку в файл"
+
+msgid "Segundo plano do add-on ({n})"
+msgstr "Фоновая работа дополнения ({n})"

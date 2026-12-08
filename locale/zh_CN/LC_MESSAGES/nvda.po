@@ -2249,3 +2249,112 @@ msgstr "提升权限的命令没有返回结果。"
 
 msgid "Pedido de Administrador cancelado."
 msgstr "管理员权限请求已取消。"
+
+msgid " - {n} vezes"
+msgstr " - {n} 次"
+
+msgid "Registrar os co&mandos executados (item Registro de Comandos do menu)"
+msgstr "记录已执行的命令(&M)（菜单项“命令日志”）"
+
+msgid "(resposta oculta: pode conter dados sensíveis)"
+msgstr "（响应已隐藏：可能包含敏感数据）"
+
+msgid "Arquivo de texto (*.txt)|*.txt"
+msgstr "文本文件 (*.txt)|*.txt"
+
+msgid "Comando"
+msgstr "命令"
+
+msgid "Comando copiado."
+msgstr "命令已复制。"
+
+msgid "Copiar a resposta"
+msgstr "复制响应"
+
+msgid "Copiar o comando"
+msgstr "复制命令"
+
+msgid "Código de saída"
+msgstr "退出代码"
+
+msgid "Duração"
+msgstr "耗时"
+
+msgid "Elevado"
+msgstr "已提升权限"
+
+msgid "Execuções"
+msgstr "执行次数"
+
+msgid "Hora"
+msgstr "时间"
+
+msgid "Nenhum comando registrado ainda."
+msgstr "尚未记录任何命令。"
+
+msgid "Não foi possível salvar o arquivo."
+msgstr "无法保存文件。"
+
+msgid ""
+"O registro de comandos está desligado nas configurações do Network Tools."
+msgstr "命令日志已在 Network Tools 设置中关闭。"
+
+msgid "Registro de Comandos"
+msgstr "命令日志"
+
+msgid "Registro de Comandos - {n} comandos"
+msgstr "命令日志 - {n} 条命令"
+
+msgid "Registro limpo."
+msgstr "日志已清除。"
+
+msgid "Registro salvo em {caminho}."
+msgstr "日志已保存到 {caminho}。"
+
+msgid "Resposta"
+msgstr "响应"
+
+msgid "Resposta copiada."
+msgstr "响应已复制。"
+
+msgid "Salvar Registro de Comandos"
+msgstr "保存命令日志"
+
+msgid "Ver detalhes do comando"
+msgstr "查看命令详细信息"
+
+msgid "[Admin] "
+msgstr "[管理员] "
+
+msgid "código {rc}"
+msgstr "代码 {rc}"
+
+msgid "sem código"
+msgstr "无代码"
+
+msgid "Limpar as duas abas"
+msgstr "清除两个选项卡"
+
+msgid "Limpar esta aba"
+msgstr "清除此选项卡"
+
+msgid "Minhas ações ({n})"
+msgstr "我的操作 ({n})"
+
+msgid "Nenhum comando do add-on registrado ainda."
+msgstr "尚未记录任何插件命令。"
+
+msgid "Nenhum comando registrado."
+msgstr "未记录任何命令。"
+
+msgid "Nenhum comando seu registrado ainda."
+msgstr "尚未记录您的任何命令。"
+
+msgid "Salvar as duas abas em arquivo"
+msgstr "将两个选项卡保存到文件"
+
+msgid "Salvar esta aba em arquivo"
+msgstr "将此选项卡保存到文件"
+
+msgid "Segundo plano do add-on ({n})"
+msgstr "插件后台 ({n})"

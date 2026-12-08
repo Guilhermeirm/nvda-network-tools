@@ -250,7 +250,8 @@ class ListResultDialog(wx.Dialog):
 	foi resolvida ali mesmo (ex.: copiar para a area de transferencia) e a
 	lista continua aberta; qualquer outro retorno fecha o dialogo com
 	wx.ID_OK, e quem abriu le `chosen` (i, id_da_acao) e executa a acao.
-	O botao "Copiar tudo" chama on_action(-1, "copy_all") e nunca fecha.
+	O botao "Copiar tudo" chama on_action(-1, "copy_all") (com abas, o item
+	e (aba_atual, -1)) e nunca fecha.
 
 	tabs (opcional): lista de (rotulo_da_aba, labels, texto_se_vazia). Com
 	ela o dialogo mostra uma lista POR ABA (wx.Notebook, Ctrl+Tab troca),
@@ -337,7 +338,8 @@ class ListResultDialog(wx.Dialog):
 		self.SetSizer(s)
 		s.Fit(self)
 		b_acoes.Bind(wx.EVT_BUTTON, lambda e: self._abrir_acoes())
-		b_tudo.Bind(wx.EVT_BUTTON, lambda e: self._on_action(-1, "copy_all"))
+		b_tudo.Bind(wx.EVT_BUTTON, lambda e: self._on_action(
+			(self._aba_atual(), -1) if self._nb is not None else -1, "copy_all"))
 		b_fechar.Bind(wx.EVT_BUTTON, lambda e: self._fechar())
 		for lb in self._lbs:
 			lb.Bind(wx.EVT_CONTEXT_MENU, lambda e: self._abrir_acoes())

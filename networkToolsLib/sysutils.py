@@ -5,6 +5,7 @@
 # entao pode ser testado isoladamente sem o NVDA rodando.
 
 import os
+import collections
 import threading
 import time
 import subprocess
@@ -1075,7 +1076,104 @@ def popen_kwargs():
 	}
 
 
-def _exec(args, timeout):
+# ---------------------------------------------------------------------------
+# Registro de comandos
+# ---------------------------------------------------------------------------
+# Tudo o que o complemento executa (comandos do sistema, consultas HTTP,
+# ping/varredura nativos) fica anotado aqui, SO EM MEMORIA, para a tela
+# "Registro de Comandos": o tecnico ve exatamente o que rodou, copia o
+# comando e confere a resposta do Windows. Nada vai para o disco sem o
+# usuario pedir. Um comando repetido (ex.: as consultas periodicas do
+# Monitor) nao gera uma linha por execucao: atualiza a mesma linha e soma
+# ao contador. A resposta do comando que le a senha do Wi-Fi nunca e guardada.
+
+_LOG_MAX = 200
+_RESP_MAX = 4000
+_cmd_log = collections.OrderedDict()
+_cmd_log_lock = threading.Lock()
+# O plugin copia aqui a opcao das configuracoes (config.conf).
+command_log_enabled = True
+
+# De quem e cada comando: "usuario" (algo que a pessoa acionou - item de
+# menu, atalho, acao de uma lista) ou "addon" (o complemento fazendo por
+# conta propria - preparar o menu, o Monitor de Conexao). O padrao e
+# "usuario"; os trechos que rodam sozinhos se declaram com como_addon().
+# A marca e por thread, e run_bg() a repassa para a thread que cria.
+ORIGEM_USUARIO = "usuario"
+ORIGEM_ADDON = "addon"
+_origem_ctx = threading.local()
+
+
+def origem_atual():
+	return getattr(_origem_ctx, "o", ORIGEM_USUARIO)
+
+
+class como_addon:
+	"""with como_addon(): os comandos executados dentro do bloco (nesta
+	thread e nas criadas por run_bg) entram na aba do complemento."""
+
+	def __enter__(self):
+		self._ant = origem_atual()
+		_origem_ctx.o = ORIGEM_ADDON
+		return self
+
+	def __exit__(self, *exc):
+		_origem_ctx.o = self._ant
+		return False
+
+
+def _cmdline(args):
+	"""O comando como o usuario o digitaria (sem o caminho completo de
+	System32 que sys_exe acrescenta)."""
+	try:
+		return subprocess.list2cmdline([str(a) for a in args])
+	except Exception:
+		return " ".join(str(a) for a in args)
+
+
+def log_command(comando, rc=None, saida="", ms=0, elevado=False, oculto=False):
+	"""Anota uma execucao. Nunca levanta excecao: o registro e acessorio e
+	jamais pode quebrar o comando que ele descreve."""
+	if not command_log_enabled:
+		return
+	try:
+		reg = {
+			"cmd": str(comando), "rc": rc, "ms": int(ms), "elev": bool(elevado),
+			"oculto": bool(oculto), "out": "" if oculto else str(saida or "")[:_RESP_MAX],
+			"t": time.time(), "n": 1, "orig": origem_atual(),
+		}
+		chave = (reg["cmd"], reg["elev"], reg["orig"])
+		with _cmd_log_lock:
+			antigo = _cmd_log.pop(chave, None)
+			if antigo:
+				reg["n"] = antigo["n"] + 1
+			_cmd_log[chave] = reg
+			# O limite vale para cada origem: o Monitor, que roda o tempo
+			# todo, nunca empurra os comandos do usuario para fora.
+			mesma = [k for k in _cmd_log if k[2] == reg["orig"]]
+			for k in mesma[:max(0, len(mesma) - _LOG_MAX)]:
+				del _cmd_log[k]
+	except Exception:
+		log.debugWarning("Network Tools: could not record the command", exc_info=True)
+
+
+def command_log(origem=None):
+	"""Copia do registro, do mais antigo para o mais recente. Com `origem`
+	("usuario" ou "addon") devolve so os comandos dessa origem."""
+	with _cmd_log_lock:
+		return [dict(r) for r in _cmd_log.values() if origem is None or r["orig"] == origem]
+
+
+def clear_command_log(origem=None):
+	with _cmd_log_lock:
+		if origem is None:
+			_cmd_log.clear()
+		else:
+			for k in [k for k in _cmd_log if k[2] == origem]:
+				del _cmd_log[k]
+
+
+def _exec_raw(args, timeout):
 	"""Roda o comando (executavel resolvido por sys_exe) e devolve
 	(returncode, texto). Em caso de erro de saida (returncode != 0) com
 	texto em stdout E em stderr, junta os dois, para a mensagem real do
@@ -1091,15 +1189,36 @@ def _exec(args, timeout):
 	return p.returncode, decode_console_bytes(raw)
 
 
-def run(args, timeout=30):
+def _exec(args, timeout):
+	"""_exec_raw + anotacao no registro de comandos."""
+	t0 = time.monotonic()
+	try:
+		rc, txt = _exec_raw(args, timeout)
+	except subprocess.TimeoutExpired:
+		log_command(_cmdline(args), None, _("Tempo esgotado."), (time.monotonic() - t0) * 1000)
+		raise
+	except Exception as e:
+		log_command(_cmdline(args), None, str(e), (time.monotonic() - t0) * 1000)
+		raise
+	# key=clear faz o netsh mostrar a SENHA do Wi-Fi: a resposta nao e guardada.
+	sensivel = any(isinstance(a, str) and a.lower() == "key=clear" for a in args)
+	log_command(_cmdline(args), rc, txt, (time.monotonic() - t0) * 1000, oculto=sensivel)
+	return rc, txt
+
+
+def run(args, timeout=30, quiet=False):
 	"""Roda um comando. Devolve (ok, texto), onde ok significa so "o
 	processo rodou e terminou no prazo" - NAO "o comando teve sucesso":
 	varios comandos de diagnostico (ping, nslookup, arp) usam codigo de
 	saida diferente de zero para resultados normais, e o texto deles e
 	interpretado por quem chama. Para acoes que mudam o sistema, use
-	run_rc() e confira o codigo de saida."""
+	run_rc() e confira o codigo de saida.
+
+	quiet=True nao anota no registro de comandos - para um comando
+	repetido dezenas de vezes com argumentos diferentes (um ping por
+	endereco da varredura), que afogaria o registro."""
 	try:
-		_rc, txt = _exec(args, timeout)
+		_rc, txt = (_exec_raw if quiet else _exec)(args, timeout)
 		return True, txt
 	except subprocess.TimeoutExpired:
 		log.debugWarning("Network Tools: command timed out after %ss: %s", timeout, _nome_comando(args))
@@ -1187,7 +1306,7 @@ def _script_elevado(comandos, parar_no_erro, caminho_saida):
 	return "\n".join(linhas)
 
 
-def _run_elevated(comandos, timeout, parar_no_erro=False):
+def _run_elevated_raw(comandos, timeout, parar_no_erro=False):
 	"""Roda os comandos num unico processo PowerShell ELEVADO (um so pedido
 	de permissao para todos). Devolve a lista de (returncode, texto), um por
 	comando executado (menos que o total se parar_no_erro interrompeu). Se
@@ -1273,6 +1392,26 @@ def _run_elevated(comandos, timeout, parar_no_erro=False):
 			pass
 
 
+def _run_elevated(comandos, timeout, parar_no_erro=False):
+	"""_run_elevated_raw + anotacao no registro de comandos (um registro
+	por comando, marcado como elevado)."""
+	t0 = time.monotonic()
+	res = _run_elevated_raw(comandos, timeout, parar_no_erro)
+	ms = (time.monotonic() - t0) * 1000
+	try:
+		if len(res) == 1 and res[0][0] is None and len(comandos) >= 1:
+			# Falha geral (pedido recusado, timeout...): vale para todos.
+			for args in comandos:
+				log_command(_cmdline(args), None, res[0][1], ms, elevado=True)
+		else:
+			for args, (rc, txt) in zip(comandos, res):
+				log_command(_cmdline(args), rc, txt, ms, elevado=True,
+					oculto=any(isinstance(a, str) and a.lower() == "key=clear" for a in args))
+	except Exception:
+		log.debugWarning("Network Tools: could not record the elevated command", exc_info=True)
+	return res
+
+
 def run_rc_multi(comandos, timeout=30, admin=False, stop_on_error=False):
 	"""Roda varios comandos em sequencia e devolve a lista de (rc, texto).
 	Com admin=True e o NVDA sem elevacao, todos rodam num UNICO processo
@@ -1326,7 +1465,9 @@ def run_bg(fn):
 	dentro de fn() deixaria o usuario do leitor de tela em silencio total
 	depois do "aguarde": aqui ela vai para o log do NVDA e o
 	worker_error_handler (se houver) avisa por voz."""
+	origem = origem_atual()
 	def _guard():
+		_origem_ctx.o = origem
 		try:
 			fn()
 		except Exception:
@@ -1360,14 +1501,19 @@ def http(url, timeout=10):
 	publicos de leitura (geolocalizacao de IP, teste de velocidade) - nada
 	no complemento precisa mais de POST desde que o teste de porta externo
 	(canyouseeme.org) foi substituido por um teste local."""
+	t0 = time.monotonic()
 	try:
 		req = urllib.request.Request(
 			url, headers={"User-Agent": "Mozilla/5.0 NVDA-NetworkTools/9"}
 		)
 		with urllib.request.urlopen(req, timeout=timeout) as r:
-			return True, r.read().decode("utf-8", errors="replace")
+			corpo = r.read().decode("utf-8", errors="replace")
+			log_command("HTTP GET " + url, getattr(r, "status", 200), "%d characters" % len(corpo),
+				(time.monotonic() - t0) * 1000)
+			return True, corpo
 	except Exception as e:
 		log.debugWarning("Network Tools: HTTP request failed: %s", url, exc_info=True)
+		log_command("HTTP GET " + url, None, str(e), (time.monotonic() - t0) * 1000)
 		return False, str(e)
 
 

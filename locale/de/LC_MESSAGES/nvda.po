@@ -2366,3 +2366,113 @@ msgstr "Der Befehl mit erhöhten Rechten hat kein Ergebnis geliefert."
 
 msgid "Pedido de Administrador cancelado."
 msgstr "Administratoranforderung abgebrochen."
+
+msgid " - {n} vezes"
+msgstr " - {n} Mal"
+
+msgid "Registrar os co&mandos executados (item Registro de Comandos do menu)"
+msgstr "Ausgeführte Be&fehle aufzeichnen (Menüpunkt Befehlsprotokoll)"
+
+msgid "(resposta oculta: pode conter dados sensíveis)"
+msgstr "(Antwort ausgeblendet: kann vertrauliche Daten enthalten)"
+
+msgid "Arquivo de texto (*.txt)|*.txt"
+msgstr "Textdatei (*.txt)|*.txt"
+
+msgid "Comando"
+msgstr "Befehl"
+
+msgid "Comando copiado."
+msgstr "Befehl kopiert."
+
+msgid "Copiar a resposta"
+msgstr "Antwort kopieren"
+
+msgid "Copiar o comando"
+msgstr "Befehl kopieren"
+
+msgid "Código de saída"
+msgstr "Exitcode"
+
+msgid "Duração"
+msgstr "Dauer"
+
+msgid "Elevado"
+msgstr "Erhöht"
+
+msgid "Execuções"
+msgstr "Ausführungen"
+
+msgid "Hora"
+msgstr "Uhrzeit"
+
+msgid "Nenhum comando registrado ainda."
+msgstr "Noch kein Befehl aufgezeichnet."
+
+msgid "Não foi possível salvar o arquivo."
+msgstr "Die Datei konnte nicht gespeichert werden."
+
+msgid ""
+"O registro de comandos está desligado nas configurações do Network Tools."
+msgstr ""
+"Das Befehlsprotokoll ist in den Network-Tools-Einstellungen ausgeschaltet."
+
+msgid "Registro de Comandos"
+msgstr "Befehlsprotokoll"
+
+msgid "Registro de Comandos - {n} comandos"
+msgstr "Befehlsprotokoll - {n} Befehle"
+
+msgid "Registro limpo."
+msgstr "Protokoll geleert."
+
+msgid "Registro salvo em {caminho}."
+msgstr "Protokoll gespeichert unter {caminho}."
+
+msgid "Resposta"
+msgstr "Antwort"
+
+msgid "Resposta copiada."
+msgstr "Antwort kopiert."
+
+msgid "Salvar Registro de Comandos"
+msgstr "Befehlsprotokoll speichern"
+
+msgid "Ver detalhes do comando"
+msgstr "Befehlsdetails anzeigen"
+
+msgid "[Admin] "
+msgstr "[Admin] "
+
+msgid "código {rc}"
+msgstr "Code {rc}"
+
+msgid "sem código"
+msgstr "kein Code"
+
+msgid "Limpar as duas abas"
+msgstr "Beide Registerkarten leeren"
+
+msgid "Limpar esta aba"
+msgstr "Diese Registerkarte leeren"
+
+msgid "Minhas ações ({n})"
+msgstr "Meine Aktionen ({n})"
+
+msgid "Nenhum comando do add-on registrado ainda."
+msgstr "Noch kein Befehl des Add-ons aufgezeichnet."
+
+msgid "Nenhum comando registrado."
+msgstr "Kein Befehl aufgezeichnet."
+
+msgid "Nenhum comando seu registrado ainda."
+msgstr "Noch kein Befehl von Ihnen aufgezeichnet."
+
+msgid "Salvar as duas abas em arquivo"
+msgstr "Beide Registerkarten in einer Datei speichern"
+
+msgid "Salvar esta aba em arquivo"
+msgstr "Diese Registerkarte in einer Datei speichern"
+
+msgid "Segundo plano do add-on ({n})"
+msgstr "Hintergrund des Add-ons ({n})"

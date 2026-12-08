@@ -2369,3 +2369,114 @@ msgstr "La commande élevée n'a renvoyé aucun résultat."
 
 msgid "Pedido de Administrador cancelado."
 msgstr "Demande d'Administrateur annulée."
+
+msgid " - {n} vezes"
+msgstr " - {n} fois"
+
+msgid "Registrar os co&mandos executados (item Registro de Comandos do menu)"
+msgstr ""
+"Enregistrer les co&mmandes exécutées (élément Journal des Commandes du menu)"
+
+msgid "(resposta oculta: pode conter dados sensíveis)"
+msgstr "(réponse masquée : peut contenir des données sensibles)"
+
+msgid "Arquivo de texto (*.txt)|*.txt"
+msgstr "Fichier texte (*.txt)|*.txt"
+
+msgid "Comando"
+msgstr "Commande"
+
+msgid "Comando copiado."
+msgstr "Commande copiée."
+
+msgid "Copiar a resposta"
+msgstr "Copier la réponse"
+
+msgid "Copiar o comando"
+msgstr "Copier la commande"
+
+msgid "Código de saída"
+msgstr "Code de sortie"
+
+msgid "Duração"
+msgstr "Durée"
+
+msgid "Elevado"
+msgstr "Élevé"
+
+msgid "Execuções"
+msgstr "Exécutions"
+
+msgid "Hora"
+msgstr "Heure"
+
+msgid "Nenhum comando registrado ainda."
+msgstr "Aucune commande enregistrée pour l'instant."
+
+msgid "Não foi possível salvar o arquivo."
+msgstr "Impossible d'enregistrer le fichier."
+
+msgid ""
+"O registro de comandos está desligado nas configurações do Network Tools."
+msgstr ""
+"Le journal des commandes est désactivé dans les paramètres de Network Tools."
+
+msgid "Registro de Comandos"
+msgstr "Journal des Commandes"
+
+msgid "Registro de Comandos - {n} comandos"
+msgstr "Journal des Commandes - {n} commandes"
+
+msgid "Registro limpo."
+msgstr "Journal effacé."
+
+msgid "Registro salvo em {caminho}."
+msgstr "Journal enregistré dans {caminho}."
+
+msgid "Resposta"
+msgstr "Réponse"
+
+msgid "Resposta copiada."
+msgstr "Réponse copiée."
+
+msgid "Salvar Registro de Comandos"
+msgstr "Enregistrer le Journal des Commandes"
+
+msgid "Ver detalhes do comando"
+msgstr "Voir les détails de la commande"
+
+msgid "[Admin] "
+msgstr "[Admin] "
+
+msgid "código {rc}"
+msgstr "code {rc}"
+
+msgid "sem código"
+msgstr "sans code"
+
+msgid "Limpar as duas abas"
+msgstr "Effacer les deux onglets"
+
+msgid "Limpar esta aba"
+msgstr "Effacer cet onglet"
+
+msgid "Minhas ações ({n})"
+msgstr "Mes actions ({n})"
+
+msgid "Nenhum comando do add-on registrado ainda."
+msgstr "Aucune commande du module enregistrée pour l'instant."
+
+msgid "Nenhum comando registrado."
+msgstr "Aucune commande enregistrée."
+
+msgid "Nenhum comando seu registrado ainda."
+msgstr "Aucune commande de votre part enregistrée pour l'instant."
+
+msgid "Salvar as duas abas em arquivo"
+msgstr "Enregistrer les deux onglets dans un fichier"
+
+msgid "Salvar esta aba em arquivo"
+msgstr "Enregistrer cet onglet dans un fichier"
+
+msgid "Segundo plano do add-on ({n})"
+msgstr "Arrière-plan du module ({n})"
