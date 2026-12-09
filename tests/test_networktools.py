@@ -622,5 +622,31 @@ class RegexLanguageTests(unittest.TestCase):
 			self.assertIsNotNone(rx.RX_PING_SUMMARY.search(linha), linha)
 
 
+class WindowStatsTests(unittest.TestCase):
+	def test_window_filters_by_time(self):
+		amostras = [(100, 500.0), (900, 10.0), (950, 30.0), (990, 20.0)]
+		st = net.window_stats(amostras, 1000, 300)
+		self.assertEqual(st["n"], 3)
+		self.assertEqual(st["median"], 20.0)
+		self.assertEqual(st["max"], 30.0)
+		self.assertEqual(st["max_t"], 950)
+		self.assertEqual(st["min_t"], 900)
+
+	def test_zero_window_is_everything(self):
+		amostras = [(1, 5.0), (2, 7.0)]
+		self.assertEqual(net.window_stats(amostras, 1000, 0)["n"], 2)
+
+	def test_empty_and_single(self):
+		self.assertIsNone(net.window_stats([], 1000, 60))
+		self.assertIsNone(net.window_stats([(1, 5.0)], 1000, 60))
+		st = net.window_stats([(990, 5.0)], 1000, 60)
+		self.assertEqual((st["n"], st["jitter"], st["std"], st["p95"]), (1, 0.0, 0.0, 5.0))
+
+	def test_p95_nearest_rank(self):
+		amostras = [(i, float(i)) for i in range(1, 101)]
+		self.assertEqual(net.window_stats(amostras, 1000, 0)["p95"], 95.0)
+		self.assertEqual(net.window_stats(amostras, 1000, 0)["jitter"], 1.0)
+
+
 if __name__ == "__main__":
 	unittest.main()

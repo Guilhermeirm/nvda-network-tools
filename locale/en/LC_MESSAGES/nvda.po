@@ -2717,3 +2717,106 @@ msgstr "Speak the percentage of pr&ogress in long tasks"
 
 msgid "Bip a cada salto (&hop) do Rastreio de Rota"
 msgstr "Beep at each hop (&hop) of the Traceroute"
+
+msgid "95% das verificações ficaram abaixo de {ms} ms"
+msgstr "95% of checks were below {ms} ms"
+
+msgid "As estatísticas agora consideram: {periodo}."
+msgstr "Statistics now cover: {periodo}."
+
+msgid ""
+"As estatísticas do Monitor devem considerar quantos minutos para trás (0 = "
+"desde que o Monitor ligou, até 1440)?"
+msgstr ""
+"How many minutes back should the Monitor statistics cover (0 = since the "
+"Monitor was turned on, up to 1440)?"
+
+msgid "Conectado. Sem verificações nos {periodo}."
+msgstr "Connected. No checks in the {periodo}."
+
+msgid "DNS/internet"
+msgstr "DNS/internet"
+
+msgid "Digite um número de minutos entre 0 e 1440."
+msgstr "Enter a number of minutes between 0 and 1440."
+
+msgid "Mediana: {ms} ms"
+msgstr "Median: {ms} ms"
+
+msgid "Máxima: {ms} ms (às {hora})"
+msgstr "Maximum: {ms} ms (at {hora})"
+
+msgid "Média: {ms} ms"
+msgstr "Average: {ms} ms"
+
+msgid "Mínima: {ms} ms (às {hora})"
+msgstr "Minimum: {ms} ms (at {hora})"
+
+msgid "Período das estatísticas"
+msgstr "Statistics period"
+
+msgid "Período das estatísticas de latência"
+msgstr "Latency statistics period"
+
+msgid "Período das estatísticas do Monitor (min&utos; 0 = desde que ligou):"
+msgstr "Monitor statistics period (min&utes; 0 = since turned on):"
+
+msgid "Período: {periodo}."
+msgstr "Period: {periodo}."
+
+msgid "Quedas: {n}"
+msgstr "Drops: {n}"
+
+msgid "Relatório de latência"
+msgstr "Latency report"
+
+msgid "Relatório de latência de {rede} - {periodo}"
+msgstr "Latency report for {rede} - {periodo}"
+
+msgid "Roteador ({iface})"
+msgstr "Router ({iface})"
+
+msgid "Sem verificações no período."
+msgstr "No checks in the period."
+
+msgid "Verificações: {n}"
+msgstr "Checks: {n}"
+
+msgid "desde que o Monitor ligou"
+msgstr "since the Monitor was turned on"
+
+msgid "últimos {n} min"
+msgstr "last {n} min"
+
+msgid "Eventos ({n})"
+msgstr "Events ({n})"
+
+msgid "Maior latência do DNS/internet: {ms} ms (às {hora})"
+msgstr "Highest DNS/internet latency: {ms} ms (at {hora})"
+
+msgid "Maior latência do roteador: {ms} ms (às {hora})"
+msgstr "Highest router latency: {ms} ms (at {hora})"
+
+msgid "Nenhum evento no período."
+msgstr "No events in the period."
+
+msgid "Períodos de latência alta (acima de {limite} ms): {n}"
+msgstr "High-latency periods (above {limite} ms): {n}"
+
+msgid "Resumo"
+msgstr "Summary"
+
+msgid "Aviso de latência alta: desligado."
+msgstr "High-latency alert: off."
+
+msgid "Mudar o período das estatísticas"
+msgstr "Change the statistics period"
+
+msgid "Relatório salvo em {caminho}."
+msgstr "Report saved to {caminho}."
+
+msgid "Salvar o relatório em arquivo"
+msgstr "Save the report to a file"
+
+msgid "Salvar relatório de latência"
+msgstr "Save latency report"

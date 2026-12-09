@@ -18,6 +18,7 @@ import ipaddress
 import time
 import random
 import statistics
+import math
 import threading
 import urllib.request
 import urllib.error
@@ -1253,6 +1254,43 @@ def save_dns_list(path, texto):
 	except Exception:
 		return False, None
 	return True, None
+
+
+def window_slice(samples, now, window_s):
+	"""As amostras (t, ms) dos ultimos `window_s` segundos antes de `now`
+	(0 ou None = todas)."""
+	if window_s and window_s > 0:
+		corte = now - window_s
+		return [(t, v) for t, v in samples if t >= corte]
+	return list(samples)
+
+
+def window_stats(samples, now, window_s):
+	"""Estatisticas de uma serie de amostras (t, ms) do Monitor numa JANELA
+	de tempo: so entram as amostras dos ultimos `window_s` segundos antes de
+	`now` (0 ou None = todas). Devolve None se nao ha amostra; senao um dict
+	com n, avg, median, p95 (posto mais proximo), min e max (cada um com o
+	instante t em que ocorreu: min_t, max_t), jitter (media da variacao
+	absoluta entre amostras consecutivas) e std (desvio padrao amostral).
+	Valores sem arredondar - quem mostra arredonda."""
+	pts = window_slice(samples, now, window_s)
+	if not pts:
+		return None
+	vals = [v for _t, v in pts]
+	n = len(vals)
+	menor = min(pts, key=lambda p: p[1])
+	maior = max(pts, key=lambda p: p[1])
+	ordenado = sorted(vals)
+	p95 = ordenado[max(0, math.ceil(0.95 * n) - 1)]
+	if n >= 2:
+		jitter = sum(abs(vals[i] - vals[i - 1]) for i in range(1, n)) / (n - 1)
+		std = statistics.stdev(vals)
+	else:
+		jitter = 0.0
+		std = 0.0
+	return {"n": n, "avg": sum(vals) / n, "median": statistics.median(vals), "p95": p95,
+		"min": menor[1], "min_t": menor[0], "max": maior[1], "max_t": maior[0],
+		"jitter": jitter, "std": std}
 
 
 def latency_stats(times, sent):

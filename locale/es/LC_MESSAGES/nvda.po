@@ -2751,3 +2751,107 @@ msgstr "Decir el porcentaje de pr&ogreso en las tareas largas"
 
 msgid "Bip a cada salto (&hop) do Rastreio de Rota"
 msgstr "Pitido en cada salto (&hop) del Rastreo de ruta"
+
+msgid "95% das verificações ficaram abaixo de {ms} ms"
+msgstr "El 95 % de las comprobaciones estuvo por debajo de {ms} ms"
+
+msgid "As estatísticas agora consideram: {periodo}."
+msgstr "Las estadísticas ahora consideran: {periodo}."
+
+msgid ""
+"As estatísticas do Monitor devem considerar quantos minutos para trás (0 = "
+"desde que o Monitor ligou, até 1440)?"
+msgstr ""
+"¿Cuántos minutos hacia atrás deben considerar las estadísticas del Monitor "
+"(0 = desde que se activó el Monitor, hasta 1440)?"
+
+msgid "Conectado. Sem verificações nos {periodo}."
+msgstr "Conectado. Sin comprobaciones en el período ({periodo})."
+
+msgid "DNS/internet"
+msgstr "DNS/internet"
+
+msgid "Digite um número de minutos entre 0 e 1440."
+msgstr "Escriba un número de minutos entre 0 y 1440."
+
+msgid "Mediana: {ms} ms"
+msgstr "Mediana: {ms} ms"
+
+msgid "Máxima: {ms} ms (às {hora})"
+msgstr "Máxima: {ms} ms (a las {hora})"
+
+msgid "Média: {ms} ms"
+msgstr "Media: {ms} ms"
+
+msgid "Mínima: {ms} ms (às {hora})"
+msgstr "Mínima: {ms} ms (a las {hora})"
+
+msgid "Período das estatísticas"
+msgstr "Período de las estadísticas"
+
+msgid "Período das estatísticas de latência"
+msgstr "Período de las estadísticas de latencia"
+
+msgid "Período das estatísticas do Monitor (min&utos; 0 = desde que ligou):"
+msgstr ""
+"Período de las estadísticas del Monitor (min&utos; 0 = desde que se activó):"
+
+msgid "Período: {periodo}."
+msgstr "Período: {periodo}."
+
+msgid "Quedas: {n}"
+msgstr "Caídas: {n}"
+
+msgid "Relatório de latência"
+msgstr "Informe de latencia"
+
+msgid "Relatório de latência de {rede} - {periodo}"
+msgstr "Informe de latencia de {rede} - {periodo}"
+
+msgid "Roteador ({iface})"
+msgstr "Router ({iface})"
+
+msgid "Sem verificações no período."
+msgstr "Sin comprobaciones en el período."
+
+msgid "Verificações: {n}"
+msgstr "Comprobaciones: {n}"
+
+msgid "desde que o Monitor ligou"
+msgstr "desde que se activó el Monitor"
+
+msgid "últimos {n} min"
+msgstr "últimos {n} min"
+
+msgid "Eventos ({n})"
+msgstr "Eventos ({n})"
+
+msgid "Maior latência do DNS/internet: {ms} ms (às {hora})"
+msgstr "Mayor latencia de DNS/internet: {ms} ms (a las {hora})"
+
+msgid "Maior latência do roteador: {ms} ms (às {hora})"
+msgstr "Mayor latencia del router: {ms} ms (a las {hora})"
+
+msgid "Nenhum evento no período."
+msgstr "Ningún evento en el período."
+
+msgid "Períodos de latência alta (acima de {limite} ms): {n}"
+msgstr "Períodos de latencia alta (por encima de {limite} ms): {n}"
+
+msgid "Resumo"
+msgstr "Resumen"
+
+msgid "Aviso de latência alta: desligado."
+msgstr "Aviso de latencia alta: desactivado."
+
+msgid "Mudar o período das estatísticas"
+msgstr "Cambiar el período de las estadísticas"
+
+msgid "Relatório salvo em {caminho}."
+msgstr "Informe guardado en {caminho}."
+
+msgid "Salvar o relatório em arquivo"
+msgstr "Guardar el informe en un archivo"
+
+msgid "Salvar relatório de latência"
+msgstr "Guardar informe de latencia"

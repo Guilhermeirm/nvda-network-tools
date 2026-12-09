@@ -105,6 +105,11 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 			_("Avisar quando a &latência do Monitor passar de (ms; 0 = não avisar):"),
 			nvdaControls.SelectOnFocusSpinCtrl,
 			min=0, max=10000, initial=conf["monitorLatencyLimit"])
+		self._statsWindow = h.addLabeledControl(
+			# translators: rotulo do campo do periodo das estatisticas do Monitor, em minutos; 0 = desde que o Monitor ligou
+			_("Período das estatísticas do Monitor (min&utos; 0 = desde que ligou):"),
+			nvdaControls.SelectOnFocusSpinCtrl,
+			min=0, max=1440, initial=conf["monitorStatsWindow"])
 
 		# ---- Teste de Velocidade ----
 		# translators: titulo do grupo de opcoes do Teste de Velocidade no painel de configuracoes
@@ -221,6 +226,7 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 		self._autoStart.SetValue(d["monitorAutoStart"])
 		self._interval.SetValue(d["monitorInterval"])
 		self._latLimit.SetValue(d["monitorLatencyLimit"])
+		self._statsWindow.SetValue(d["monitorStatsWindow"])
 		self._select_speed_size(d["speedtestDefaultSize"])
 		self._speedtestConnections.SetValue(d["speedtestConnections"])
 		self._pingCount.SetValue(d["pingDefaultCount"])
@@ -276,6 +282,7 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 		conf["monitorAutoStart"] = self._autoStart.GetValue()
 		conf["monitorInterval"] = self._interval.GetValue()
 		conf["monitorLatencyLimit"] = self._latLimit.GetValue()
+		conf["monitorStatsWindow"] = self._statsWindow.GetValue()
 		ids = [sid for sid, _label, _d, _u in self._speedtestSizes]
 		idx = self._speedtestChoice.GetSelection()
 		# wx.NOT_FOUND (-1) nao pode virar "o ultimo item" da lista.

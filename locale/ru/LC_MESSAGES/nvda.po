@@ -2739,3 +2739,106 @@ msgstr "Озвучивать процент выполнения д&олгих �
 
 msgid "Bip a cada salto (&hop) do Rastreio de Rota"
 msgstr "Сигнал на каждом прыжке (&hop) трассировки маршрута"
+
+msgid "95% das verificações ficaram abaixo de {ms} ms"
+msgstr "95% проверок уложились в {ms} мс"
+
+msgid "As estatísticas agora consideram: {periodo}."
+msgstr "Теперь статистика учитывает: {periodo}."
+
+msgid ""
+"As estatísticas do Monitor devem considerar quantos minutos para trás (0 = "
+"desde que o Monitor ligou, até 1440)?"
+msgstr ""
+"За сколько последних минут учитывать статистику монитора (0 = с момента "
+"включения монитора, до 1440)?"
+
+msgid "Conectado. Sem verificações nos {periodo}."
+msgstr "Подключено. Нет проверок за период ({periodo})."
+
+msgid "DNS/internet"
+msgstr "DNS/интернет"
+
+msgid "Digite um número de minutos entre 0 e 1440."
+msgstr "Введите число минут от 0 до 1440."
+
+msgid "Mediana: {ms} ms"
+msgstr "Медиана: {ms} мс"
+
+msgid "Máxima: {ms} ms (às {hora})"
+msgstr "Максимум: {ms} мс (в {hora})"
+
+msgid "Média: {ms} ms"
+msgstr "Среднее: {ms} мс"
+
+msgid "Mínima: {ms} ms (às {hora})"
+msgstr "Минимум: {ms} мс (в {hora})"
+
+msgid "Período das estatísticas"
+msgstr "Период статистики"
+
+msgid "Período das estatísticas de latência"
+msgstr "Период статистики задержки"
+
+msgid "Período das estatísticas do Monitor (min&utos; 0 = desde que ligou):"
+msgstr "Период статистики монитора (мин&уты; 0 = с момента включения):"
+
+msgid "Período: {periodo}."
+msgstr "Период: {periodo}."
+
+msgid "Quedas: {n}"
+msgstr "Обрывы: {n}"
+
+msgid "Relatório de latência"
+msgstr "Отчёт о задержке"
+
+msgid "Relatório de latência de {rede} - {periodo}"
+msgstr "Отчёт о задержке для {rede} - {periodo}"
+
+msgid "Roteador ({iface})"
+msgstr "Маршрутизатор ({iface})"
+
+msgid "Sem verificações no período."
+msgstr "Нет проверок за период."
+
+msgid "Verificações: {n}"
+msgstr "Проверок: {n}"
+
+msgid "desde que o Monitor ligou"
+msgstr "с момента включения монитора"
+
+msgid "últimos {n} min"
+msgstr "последние {n} мин"
+
+msgid "Eventos ({n})"
+msgstr "События ({n})"
+
+msgid "Maior latência do DNS/internet: {ms} ms (às {hora})"
+msgstr "Наибольшая задержка DNS/интернета: {ms} мс (в {hora})"
+
+msgid "Maior latência do roteador: {ms} ms (às {hora})"
+msgstr "Наибольшая задержка маршрутизатора: {ms} мс (в {hora})"
+
+msgid "Nenhum evento no período."
+msgstr "Нет событий за период."
+
+msgid "Períodos de latência alta (acima de {limite} ms): {n}"
+msgstr "Периоды высокой задержки (выше {limite} мс): {n}"
+
+msgid "Resumo"
+msgstr "Сводка"
+
+msgid "Aviso de latência alta: desligado."
+msgstr "Оповещение о высокой задержке: выключено."
+
+msgid "Mudar o período das estatísticas"
+msgstr "Изменить период статистики"
+
+msgid "Relatório salvo em {caminho}."
+msgstr "Отчёт сохранён: {caminho}."
+
+msgid "Salvar o relatório em arquivo"
+msgstr "Сохранить отчёт в файл"
+
+msgid "Salvar relatório de latência"
+msgstr "Сохранить отчёт о задержке"

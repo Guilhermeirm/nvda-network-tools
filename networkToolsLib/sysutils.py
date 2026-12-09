@@ -1479,7 +1479,9 @@ class Progress:
 		self._tick_beeps = tick_beeps
 		self._next_pct = self._pct_step
 		self._last_announce = time.monotonic()
-		self._last_beep = 0.0
+		# -inf: o primeiro bip sai sempre, mesmo logo apos ligar o computador
+		# (time.monotonic() pequeno).
+		self._last_beep = float("-inf")
 		self._lock = threading.Lock()
 		self._ticker = None
 		self._ticker_stop = threading.Event()

@@ -87,6 +87,7 @@ config.conf.spec["networkTools"] = {
 	"monitorAutoStart":    "boolean(default=false)",
 	"monitorInterval":     "integer(default=10,min=3,max=300)",
 	"monitorLatencyLimit": "integer(default=0,min=0,max=10000)",
+	"monitorStatsWindow":  "integer(default=5,min=0,max=1440)",
 	"speedtestDefaultSize": "string(default='medium')",
 	"speedtestConnections": "integer(default=4,min=1,max=8)",
 	"pingDefaultCount":    "integer(default=4,min=1,max=1000)",
@@ -354,6 +355,9 @@ _MONITOR_LAT_CONFIRM = 2
 _MONITOR_LAT_RECOVER = 0.8
 # Eventos guardados por rede no historico do Monitor.
 _MONITOR_EVENTS_MAX = 200
+# Amostras de latencia guardadas por rede e por alvo (roteador / DNS): com
+# verificacao a cada 3 s sao cerca de 16 h; as mais antigas saem primeiro.
+_MONITOR_SAMPLES_MAX = 20000
 # Duracao maxima de uma pausa do Monitor, em minutos.
 _MONITOR_PAUSE_MAX_MINUTES = 240
 
@@ -581,17 +585,22 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				msg += " — " + motivo
 			elif rede["last_scope"] == "local":
 				msg += " " + _("O roteador também não está respondendo.")
-		elif rede["latencies"]:
-			media = sum(rede["latencies"]) / len(rede["latencies"])
-			if rede["gw_latencies"]:
-				gw_media = sum(rede["gw_latencies"]) / len(rede["gw_latencies"])
+		elif rede["amostras_dns"]:
+			st_dns = self._mon_stats(rede, "amostras_dns")
+			st_gw = self._mon_stats(rede, "amostras_gw")
+			if st_dns is None:
+				# Conectado, mas sem nenhuma verificacao dentro do periodo.
+				msg = _("Conectado. Sem verificações nos {periodo}.").format(periodo=self._mon_janela_txt())
+			elif st_gw is not None:
 				nome_iface = rede["iface_name"] or _("adaptador de rede")
 				msg = _(
 					"Conectado. Latência média de {iface}: {gw} ms. "
 					"Latência média do DNS/internet: {dns} ms."
-				).format(iface=nome_iface, gw=round(gw_media), dns=round(media))
+				).format(iface=nome_iface, gw=round(st_gw["avg"]), dns=round(st_dns["avg"]))
+				msg += " " + _("Período: {periodo}.").format(periodo=self._mon_janela_txt())
 			else:
-				msg = _("Conectado. Latência média do DNS/internet: {ms} ms.").format(ms=round(media))
+				msg = _("Conectado. Latência média do DNS/internet: {ms} ms.").format(ms=round(st_dns["avg"]))
+				msg += " " + _("Período: {periodo}.").format(periodo=self._mon_janela_txt())
 		else:
 			msg = _("Monitor ativo, ainda aguardando a primeira verificação.")
 		ui.message(msg)
@@ -783,8 +792,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				"target": target,
 				"gateway": gateway,
 				"iface_name": iface_name,
-				"latencies": [],
-				"gw_latencies": [],
+				"amostras_dns": [],
+				"amostras_gw": [],
 				"drop_count": 0,
 				"down_since": None,
 				"offline_since": None,
@@ -817,6 +826,32 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		return rede
 
 	# --- Historico de eventos do Monitor ---
+
+	def _mon_amostra(self, rede, chave, t, ms):
+		"""Guarda uma amostra (instante, ms) de latencia da rede, no maximo
+		_MONITOR_SAMPLES_MAX por alvo (as mais antigas saem primeiro)."""
+		lista = rede[chave]
+		lista.append((t, ms))
+		if len(lista) > _MONITOR_SAMPLES_MAX:
+			del lista[:len(lista) - _MONITOR_SAMPLES_MAX]
+
+	def _mon_janela_min(self):
+		"""Periodo das estatisticas, em minutos (0 = desde que o Monitor ligou)."""
+		return config.conf["networkTools"]["monitorStatsWindow"]
+
+	def _mon_janela_txt(self):
+		"""O periodo das estatisticas como texto falavel."""
+		m = self._mon_janela_min()
+		if m <= 0:
+			# translators: periodo das estatisticas do Monitor - todas as verificacoes desde que ele ligou
+			return _("desde que o Monitor ligou")
+		# translators: periodo das estatisticas do Monitor - {n} minutos para tras
+		return _("últimos {n} min").format(n=m)
+
+	def _mon_stats(self, rede, chave):
+		"""Estatisticas da janela configurada para um alvo da rede (ver
+		net.window_stats); None se nao ha amostra no periodo."""
+		return net.window_stats(rede[chave], time.time(), self._mon_janela_min() * 60)
 
 	def _ev_abre(self, rede, tipo, t, escopo=None, ms=None, chave="evento_aberto"):
 		"""Abre um evento no historico da rede (tipo "queda", "adaptador" ou
@@ -994,6 +1029,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			("monitor_check", _("Verificar agora")),
 			# translators: item do submenu de Monitor - lista as quedas, adaptadores desconectados e periodos de latencia alta registrados
 			("monitor_history", _("Histórico de eventos")),
+			# translators: item do submenu de Monitor - relatorio de latencia (minimo, maximo com horario, media, mediana, percentil 95) do periodo escolhido
+			("monitor_report", _("Relatório de latência")),
+			# translators: item do submenu de Monitor - escolhe quantos minutos para tras as estatisticas consideram
+			("monitor_window", _("Período das estatísticas")),
 			("monitor_pause", self._monitor_pause_label()),
 			# translators: item do submenu de Monitor - apaga as estatisticas e o historico sem desligar o Monitor
 			("monitor_reset", _("Zerar as estatísticas")),
@@ -1015,6 +1054,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			"monitor_status": self._monitor_status,
 			"monitor_check":   self._monitor_check_now,
 			"monitor_history": self._monitor_history_abrir,
+			"monitor_report":  self._monitor_report,
+			"monitor_window":  self._monitor_window,
 			"monitor_pause":   self._monitor_pause,
 			"monitor_reset":   self._monitor_reset,
 		}.get(choice, lambda: None)()
@@ -4141,7 +4182,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					gw_up = pr["gw_ok"]
 					rede["last_gw_latency_ms"] = pr["gw_ms"]
 					if gw_up and pr["gw_ms"] is not None:
-						rede["gw_latencies"].append(pr["gw_ms"])
+						self._mon_amostra(rede, "amostras_gw", agora, pr["gw_ms"])
 					dns = pr["dns"] or {}
 					dns_ok = bool(dns.get("ok"))
 					dns_viva = dns.get("reason") in ("ok", "rcode", "noanswer")  # o servidor respondeu algo
@@ -4165,7 +4206,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 						rede["last_scope"] = None
 						rede["adapter_state"] = None
 						rede["adapter_check_ts"] = 0
-						rede["latencies"].append(latencia_ms)
+						self._mon_amostra(rede, "amostras_dns", agora, latencia_ms)
 					else:
 						rede["last_latency_ms"] = None
 						# Causa MEDIDA da falha, da camada mais baixa para a mais
@@ -4499,21 +4540,19 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			if tempo_monitorada > 0 else 100.0
 		)
 
-		if rede["latencies"]:
-			media = sum(rede["latencies"]) / len(rede["latencies"])
-			latencia_media = _("{ms} ms").format(ms=round(media))
-			latencia_min_max = _("{min} ms / {max} ms").format(
-				min=round(min(rede["latencies"])), max=round(max(rede["latencies"])))
+		st_dns = self._mon_stats(rede, "amostras_dns")
+		if st_dns:
+			latencia_media = _("{ms} ms").format(ms=round(st_dns["avg"]))
+			latencia_min_max = _("{min} ms / {max} ms").format(min=round(st_dns["min"]), max=round(st_dns["max"]))
 		else:
 			latencia_media = _("sem dados ainda")
 			latencia_min_max = _("sem dados ainda")
 
 		nome_iface = rede["iface_name"] or _("adaptador de rede")
-		if rede["gw_latencies"]:
-			gw_media = sum(rede["gw_latencies"]) / len(rede["gw_latencies"])
-			gw_latencia_media = _("{ms} ms").format(ms=round(gw_media))
-			gw_latencia_min_max = _("{min} ms / {max} ms").format(
-				min=round(min(rede["gw_latencies"])), max=round(max(rede["gw_latencies"])))
+		st_gw = self._mon_stats(rede, "amostras_gw")
+		if st_gw:
+			gw_latencia_media = _("{ms} ms").format(ms=round(st_gw["avg"]))
+			gw_latencia_min_max = _("{min} ms / {max} ms").format(min=round(st_gw["min"]), max=round(st_gw["max"]))
 		elif not rede["gateway"]:
 			gw_latencia_media = gw_latencia_min_max = _("roteador não detectado")
 		else:
@@ -4521,20 +4560,19 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 		# Jitter (variacao de latencia entre uma verificacao e a proxima)
 		# e o que costuma causar "travadas" em chamada de voz/video, mais
-		# do que a latencia media sozinha - uma conexao com 150 ms
-		# ESTAVEIS costuma incomodar menos que uma com 40 ms que varia
-		# entre 10 e 200. Mesma definicao usada na Ping Inteligente (ver
-		# _jitter_stats).
-		jitter_dns, std_dns = self._jitter_stats(rede["latencies"])
+		# do que a latencia media sozinha. Mesma definicao da Ping
+		# Inteligente (ver _jitter_stats), agora sobre o periodo escolhido.
+		jitter_dns, std_dns = self._jitter_stats([ms for _t, ms in net.window_slice(rede["amostras_dns"], time.time(), self._mon_janela_min() * 60)])
 		jitter_dns_txt = _("{j} ms (desvio padrão: {std} ms)").format(
 			j=round(jitter_dns, 1), std=round(std_dns, 1)) if jitter_dns is not None else _("sem dados ainda")
-		jitter_gw, std_gw = self._jitter_stats(rede["gw_latencies"])
+		jitter_gw, std_gw = self._jitter_stats([ms for _t, ms in net.window_slice(rede["amostras_gw"], time.time(), self._mon_janela_min() * 60)])
 		jitter_gw_txt = _("{j} ms (desvio padrão: {std} ms)").format(
 			j=round(jitter_gw, 1), std=round(std_gw, 1)) if jitter_gw is not None else _("sem dados ainda")
 
 		return [
 			(_("Conexão"),                       estado),
 			(_("Última verificação"),            ultima),
+			(_("Período das estatísticas de latência"), self._mon_janela_txt()),
 			(_("Monitorando esta rede há"),      self._fmt_duration(tempo_monitorada)),
 			(_("Latência média ({iface} - roteador)").format(iface=nome_iface),      gw_latencia_media),
 			(_("Latência mínima / máxima ({iface})").format(iface=nome_iface),       gw_latencia_min_max),
@@ -4599,6 +4637,183 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._back_say(_("Monitor pausado por {min} min, até {hora}.").format(
 			min=minutos, hora=time.strftime("%H:%M", time.localtime(self._mon_pause_until))))
 
+	def _monitor_window(self):
+		"""Escolhe o periodo das estatisticas do Monitor (minutos para tras;
+		0 = desde que o Monitor ligou). Guardado na configuracao, a mesma do
+		painel de configuracoes do NVDA."""
+		def valida(v):
+			t = v["valor"]
+			if not (t.isascii() and t.isdigit()) or int(t) > 1440:
+				return _("Digite um número de minutos entre 0 e 1440."), "valor"
+			return None
+		txt = self._ask(_("Período das estatísticas"),
+			_("As estatísticas do Monitor devem considerar quantos minutos para trás (0 = desde que o Monitor ligou, até 1440)?"),
+			str(self._mon_janela_min()), validate=valida)
+		if txt is None:
+			self._back()
+			return
+		config.conf["networkTools"]["monitorStatsWindow"] = int(txt)
+		self._back_say(_("As estatísticas agora consideram: {periodo}.").format(periodo=self._mon_janela_txt()))
+
+	def _mon_linhas_latencia(self, st):
+		"""Linhas (uma por dado) de uma aba do relatorio de latencia, a
+		partir das estatisticas da janela (net.window_stats). [] sem dados."""
+		if st is None:
+			return []
+		hora = lambda t: time.strftime("%H:%M:%S", time.localtime(t))
+		return [
+			_("Verificações: {n}").format(n=st["n"]),
+			_("Mínima: {ms} ms (às {hora})").format(ms=round(st["min"]), hora=hora(st["min_t"])),
+			_("Máxima: {ms} ms (às {hora})").format(ms=round(st["max"]), hora=hora(st["max_t"])),
+			_("Média: {ms} ms").format(ms=round(st["avg"])),
+			_("Mediana: {ms} ms").format(ms=round(st["median"])),
+			_("95% das verificações ficaram abaixo de {ms} ms").format(ms=round(st["p95"])),
+			_("Jitter: {j} ms").format(j=round(st["jitter"], 1)),
+		]
+
+	def _mon_relatorio_dados(self, rede):
+		"""[(rotulo, [(texto, evento_ou_None)], texto_se_vazia)] das abas do
+		relatorio de latencia da rede no periodo configurado: Resumo,
+		Roteador, DNS/internet e Eventos."""
+		agora = time.time()
+		janela = self._mon_janela_min() * 60
+		corte = agora - janela if janela > 0 else 0
+		nome_iface = rede["iface_name"] or _("adaptador de rede")
+		st_gw = self._mon_stats(rede, "amostras_gw")
+		st_dns = self._mon_stats(rede, "amostras_dns")
+		hora = lambda t: time.strftime("%H:%M:%S", time.localtime(t))
+		evs = sorted((e for e in rede["eventos"] if e.get("fim") is None or e["fim"] >= corte),
+			key=lambda e: e["t"], reverse=True)
+		quedas = sum(1 for e in evs if e["tipo"] == "queda")
+		lat_altas = sum(1 for e in evs if e["tipo"] == "latencia")
+		limite = config.conf["networkTools"]["monitorLatencyLimit"]
+		if limite > 0:
+			lat_alta = _("Períodos de latência alta (acima de {limite} ms): {n}").format(limite=limite, n=lat_altas)
+		else:
+			lat_alta = _("Aviso de latência alta: desligado.")
+		resumo = [_("Relatório de latência de {rede} - {periodo}").format(
+			rede=rede["label"], periodo=self._mon_janela_txt())]
+		if st_gw:
+			resumo.append(_("Maior latência do roteador: {ms} ms (às {hora})").format(
+				ms=round(st_gw["max"]), hora=hora(st_gw["max_t"])))
+		if st_dns:
+			resumo.append(_("Maior latência do DNS/internet: {ms} ms (às {hora})").format(
+				ms=round(st_dns["max"]), hora=hora(st_dns["max_t"])))
+		if not st_gw and not st_dns:
+			resumo.append(_("Sem verificações no período."))
+		resumo += [_("Quedas: {n}").format(n=quedas), lat_alta]
+		sem_dados = _("Sem verificações no período.")
+		return [
+			(_("Resumo"), [(t, None) for t in resumo], ""),
+			(_("Roteador ({iface})").format(iface=nome_iface),
+				[(t, None) for t in self._mon_linhas_latencia(st_gw)],
+				sem_dados if rede["gateway"] else _("roteador não detectado")),
+			(_("DNS/internet"), [(t, None) for t in self._mon_linhas_latencia(st_dns)], sem_dados),
+			(_("Eventos ({n})").format(n=len(evs)), [(self._mon_ev_linha(e), e) for e in evs],
+				_("Nenhum evento no período.")),
+		]
+
+	def _monitor_report(self):
+		"""Relatorio de latencia da rede atual no periodo escolhido, em
+		listas (uma por aba) com acoes sobre o item selecionado."""
+		if not self._mon_on:
+			self._say(_("O monitor de conexão está desligado no momento."))
+			return
+		if not self._mon_networks.get(self._mon_current_network_id):
+			self._say(_("Monitor ativo, ainda aguardando a primeira verificação."))
+			return
+		self._rl_idx = (0, 0)
+		self._monitor_report_show()
+
+	def _monitor_report_show(self):
+		self._return_menu = self._show_monitor_menu
+		self._acao_na_lista = False
+		rede = self._mon_networks.get(self._mon_current_network_id)
+		if not rede:
+			self._say(_("Monitor ativo, ainda aguardando a primeira verificação."))
+			return
+		self._rl = self._mon_relatorio_dados(rede)
+		tabs = [(rot, [t for t, _ev in itens], vazio) for rot, itens, vazio in self._rl]
+		aba, idx = getattr(self, "_rl_idx", (0, 0))
+		aba = min(max(aba, 0), len(self._rl) - 1)
+		gui.mainFrame.prePopup()
+		with dlg.ListResultDialog(gui.mainFrame, _("Relatório de latência"), "", [],
+				self._rl_acoes_para, self._rl_on_acao, initial_index=(aba, idx), tabs=tabs) as d:
+			ret = d.ShowModal()
+			escolha = d.chosen
+			self._rl_idx = d.selected_index
+		gui.mainFrame.postPopup()
+		if ret == wx.ID_OK and escolha:
+			wx.CallAfter(self._rl_executa, escolha[0], escolha[1])
+		else:
+			self._back()
+
+	def _rl_acoes_para(self, item):
+		aba, idx = item
+		acoes = [("copy_line", _("Copiar a linha inteira"))]
+		if self._rl[aba][1][idx][1] is not None:
+			acoes = [("detalhes", _("Ver detalhes do evento")), acoes[0],
+				("copy_det", _("Copiar os detalhes do evento"))]
+		acoes += [
+			# translators: acao do Relatorio de latencia - reabre o relatorio depois de mudar quantos minutos as estatisticas consideram
+			("periodo", _("Mudar o período das estatísticas")),
+			# translators: acao do Relatorio de latencia - grava o relatorio (todas as abas) num arquivo de texto escolhido pelo usuario
+			("salvar", _("Salvar o relatório em arquivo")),
+		]
+		return acoes
+
+	def _rl_texto(self, aba=None):
+		abas = range(len(self._rl)) if aba is None else (aba,)
+		partes = []
+		for a in abas:
+			rot, itens, vazio = self._rl[a]
+			partes.append(rot + "\n" + ("\n".join(t for t, _ev in itens) or vazio))
+		return "\n\n".join(partes)
+
+	def _rl_on_acao(self, item, acao):
+		aba, idx = item
+		if acao == "copy_all":
+			texto, msg = self._rl_texto(aba), _("Lista copiada.")
+		elif acao == "copy_line":
+			texto, msg = self._rl[aba][1][idx][0], _("Linha copiada.")
+		elif acao == "copy_det":
+			texto, msg = self._mon_ev_bloco(self._rl[aba][1][idx][1]), _("Detalhes copiados.")
+		else:
+			return True
+		self._copiar_falando(texto, msg)
+		return False
+
+	def _rl_executa(self, item, acao):
+		aba, idx = item
+		self._return_menu = self._monitor_report_show
+		self._acao_na_lista = True
+		if acao == "detalhes":
+			self._show(_("Relatório de latência"), self._mon_ev_bloco(self._rl[aba][1][idx][1]))
+		elif acao == "periodo":
+			self._monitor_window()
+		elif acao == "salvar":
+			gui.mainFrame.prePopup()
+			with wx.FileDialog(gui.mainFrame, _("Salvar relatório de latência"),
+					defaultFile="network-tools-latencia.txt",
+					wildcard=_("Arquivo de texto (*.txt)|*.txt"),
+					style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT) as fd:
+				ret = fd.ShowModal()
+				caminho = fd.GetPath()
+			gui.mainFrame.postPopup()
+			if ret != wx.ID_OK:
+				self._back()
+				return
+			try:
+				with open(caminho, "w", encoding="utf-8", newline="\r\n") as f:
+					f.write(self._rl_texto() + "\n")
+				msg = _("Relatório salvo em {caminho}.").format(caminho=caminho)
+			except OSError:
+				su.log.debugWarning("Network Tools: could not save the latency report", exc_info=True)
+				msg = _("Não foi possível salvar o arquivo.")
+			self._back_say(msg)
+		else:
+			self._back()
+
 	def _monitor_reset(self):
 		"""Zera as estatisticas e o historico SEM desligar o Monitor. So a
 		rede atual continua (recomeca do zero); as outras visitadas somem. Se
@@ -4623,8 +4838,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				del self._mon_networks[nid]
 		rede = self._mon_networks.get(atual)
 		if rede:
-			rede["latencies"] = []
-			rede["gw_latencies"] = []
+			rede["amostras_dns"] = []
+			rede["amostras_gw"] = []
 			rede["total_down_seconds"] = 0.0
 			rede["total_checks"] = 0
 			rede["drop_count"] = 1 if rede["down_since"] else 0

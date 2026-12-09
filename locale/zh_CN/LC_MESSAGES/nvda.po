@@ -2603,3 +2603,104 @@ msgstr "在长时间任务中朗读进度百分比(&O)"
 
 msgid "Bip a cada salto (&hop) do Rastreio de Rota"
 msgstr "路由跟踪每一跳发出提示音 (&hop)"
+
+msgid "95% das verificações ficaram abaixo de {ms} ms"
+msgstr "95% 的检测低于 {ms} 毫秒"
+
+msgid "As estatísticas agora consideram: {periodo}."
+msgstr "统计现在涵盖：{periodo}。"
+
+msgid ""
+"As estatísticas do Monitor devem considerar quantos minutos para trás (0 = "
+"desde que o Monitor ligou, até 1440)?"
+msgstr "监控统计应涵盖过去多少分钟（0 = 自监控开启以来，最多 1440）？"
+
+msgid "Conectado. Sem verificações nos {periodo}."
+msgstr "已连接。该时段（{periodo}）内没有检测。"
+
+msgid "DNS/internet"
+msgstr "DNS/互联网"
+
+msgid "Digite um número de minutos entre 0 e 1440."
+msgstr "请输入 0 到 1440 之间的分钟数。"
+
+msgid "Mediana: {ms} ms"
+msgstr "中位数：{ms} 毫秒"
+
+msgid "Máxima: {ms} ms (às {hora})"
+msgstr "最大值：{ms} 毫秒（{hora}）"
+
+msgid "Média: {ms} ms"
+msgstr "平均值：{ms} 毫秒"
+
+msgid "Mínima: {ms} ms (às {hora})"
+msgstr "最小值：{ms} 毫秒（{hora}）"
+
+msgid "Período das estatísticas"
+msgstr "统计时段"
+
+msgid "Período das estatísticas de latência"
+msgstr "延迟统计时段"
+
+msgid "Período das estatísticas do Monitor (min&utos; 0 = desde que ligou):"
+msgstr "监控统计时段（分钟(&U)；0 = 自开启以来）："
+
+msgid "Período: {periodo}."
+msgstr "时段：{periodo}。"
+
+msgid "Quedas: {n}"
+msgstr "断线次数：{n}"
+
+msgid "Relatório de latência"
+msgstr "延迟报告"
+
+msgid "Relatório de latência de {rede} - {periodo}"
+msgstr "{rede} 的延迟报告 - {periodo}"
+
+msgid "Roteador ({iface})"
+msgstr "路由器（{iface}）"
+
+msgid "Sem verificações no período."
+msgstr "该时段内没有检测。"
+
+msgid "Verificações: {n}"
+msgstr "检测次数：{n}"
+
+msgid "desde que o Monitor ligou"
+msgstr "自监控开启以来"
+
+msgid "últimos {n} min"
+msgstr "最近 {n} 分钟"
+
+msgid "Eventos ({n})"
+msgstr "事件（{n}）"
+
+msgid "Maior latência do DNS/internet: {ms} ms (às {hora})"
+msgstr "DNS/互联网最高延迟：{ms} 毫秒（{hora}）"
+
+msgid "Maior latência do roteador: {ms} ms (às {hora})"
+msgstr "路由器最高延迟：{ms} 毫秒（{hora}）"
+
+msgid "Nenhum evento no período."
+msgstr "该时段内没有事件。"
+
+msgid "Períodos de latência alta (acima de {limite} ms): {n}"
+msgstr "高延迟时段（超过 {limite} 毫秒）：{n}"
+
+msgid "Resumo"
+msgstr "摘要"
+
+msgid "Aviso de latência alta: desligado."
+msgstr "高延迟提醒：已关闭。"
+
+msgid "Mudar o período das estatísticas"
+msgstr "更改统计时段"
+
+msgid "Relatório salvo em {caminho}."
+msgstr "报告已保存到 {caminho}。"
+
+msgid "Salvar o relatório em arquivo"
+msgstr "将报告保存到文件"
+
+msgid "Salvar relatório de latência"
+msgstr "保存延迟报告"

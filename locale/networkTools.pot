@@ -2186,3 +2186,104 @@ msgstr ""
 
 msgid "✔ Proteção ativa — bloqueio de porta 53 contornado"
 msgstr ""
+
+msgid "95% das verificações ficaram abaixo de {ms} ms"
+msgstr ""
+
+msgid "As estatísticas agora consideram: {periodo}."
+msgstr ""
+
+msgid ""
+"As estatísticas do Monitor devem considerar quantos minutos para trás (0 = "
+"desde que o Monitor ligou, até 1440)?"
+msgstr ""
+
+msgid "Conectado. Sem verificações nos {periodo}."
+msgstr ""
+
+msgid "DNS/internet"
+msgstr ""
+
+msgid "Digite um número de minutos entre 0 e 1440."
+msgstr ""
+
+msgid "Mediana: {ms} ms"
+msgstr ""
+
+msgid "Máxima: {ms} ms (às {hora})"
+msgstr ""
+
+msgid "Média: {ms} ms"
+msgstr ""
+
+msgid "Mínima: {ms} ms (às {hora})"
+msgstr ""
+
+msgid "Período das estatísticas"
+msgstr ""
+
+msgid "Período das estatísticas de latência"
+msgstr ""
+
+msgid "Período das estatísticas do Monitor (min&utos; 0 = desde que ligou):"
+msgstr ""
+
+msgid "Período: {periodo}."
+msgstr ""
+
+msgid "Quedas: {n}"
+msgstr ""
+
+msgid "Relatório de latência"
+msgstr ""
+
+msgid "Relatório de latência de {rede} - {periodo}"
+msgstr ""
+
+msgid "Roteador ({iface})"
+msgstr ""
+
+msgid "Sem verificações no período."
+msgstr ""
+
+msgid "Verificações: {n}"
+msgstr ""
+
+msgid "desde que o Monitor ligou"
+msgstr ""
+
+msgid "últimos {n} min"
+msgstr ""
+
+msgid "Eventos ({n})"
+msgstr ""
+
+msgid "Maior latência do DNS/internet: {ms} ms (às {hora})"
+msgstr ""
+
+msgid "Maior latência do roteador: {ms} ms (às {hora})"
+msgstr ""
+
+msgid "Nenhum evento no período."
+msgstr ""
+
+msgid "Períodos de latência alta (acima de {limite} ms): {n}"
+msgstr ""
+
+msgid "Resumo"
+msgstr ""
+
+msgid "Aviso de latência alta: desligado."
+msgstr ""
+
+msgid "Mudar o período das estatísticas"
+msgstr ""
+
+msgid "Relatório salvo em {caminho}."
+msgstr ""
+
+msgid "Salvar o relatório em arquivo"
+msgstr ""
+
+msgid "Salvar relatório de latência"
+msgstr ""
