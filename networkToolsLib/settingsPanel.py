@@ -28,6 +28,7 @@ from gui.settingsDialogs import SettingsPanel
 import config
 from . import netinfo as net
 from . import sysutils as su
+from . import menuitems
 
 _SPEC_DEFAULT_RX = re.compile(r"default=('[^']*'|[^,)]*)")
 
@@ -49,6 +50,8 @@ def factory_defaults():
 		bruto = m.group(1).strip()
 		if texto.startswith("boolean"):
 			out[key] = bruto.lower() == "true"
+		elif texto.startswith("string_list"):
+			out[key] = []
 		elif texto.startswith("integer"):
 			out[key] = int(bruto)
 		else:
@@ -87,6 +90,37 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 	def makeSettings(self, settingsSizer):
 		root = guiHelper.BoxSizerHelper(self, sizer=settingsSizer)
 		conf = config.conf["networkTools"]
+
+		# ---- Menu principal ----
+		# translators: titulo do grupo de opcoes do menu principal no painel de configuracoes
+		h, box = self._group(root, _("Menu principal"))
+		self._menuIds = [sid for sid, _lbl in menuitems.MAIN_MENU]
+		self._menuList = h.addLabeledControl(
+			# translators: rotulo da lista de itens do menu principal; marcado = aparece, desmarcado = fica oculto e deixa de funcionar
+			_("&Quais itens do menu principal ficam visíveis (desmarque para ocultar):"),
+			# CustomCheckListBox (do proprio NVDA): fala marcado/desmarcado ao apertar Espaco;
+			# o wx.CheckListBox comum nao anuncia a mudanca de estado.
+			nvdaControls.CustomCheckListBox, choices=[lbl for _sid, lbl in menuitems.MAIN_MENU])
+		self._set_menu_checks(conf["hiddenMenus"])
+		# translators: opcao do painel de configuracoes - a faixa de abas Interface de Rede do menu principal passa a listar so os adaptadores conectados
+		self._ifacesOnlyActive = h.addItem(
+			wx.CheckBox(box, label=_("Mostrar só as interfaces ativas na &faixa Interface de Rede")))
+		self._ifacesOnlyActive.SetValue(conf["ifacesOnlyActive"])
+
+		# Interfaces detectadas agora, mais as ja ocultas que nao aparecem
+		# neste momento (assim ainda da para reexibi-las).
+		ocultas = list(conf["hiddenIfaces"])
+		try:
+			nomes = [i["name"] for i in net.list_interfaces()]
+		except Exception:
+			nomes = []
+		self._ifaceNames = nomes + [n for n in ocultas if n not in nomes]
+		self._ifaceList = h.addLabeledControl(
+			# translators: rotulo da lista de interfaces de rede do painel de configuracoes; marcada = aparece na faixa Interface de Rede do menu, desmarcada = oculta da faixa
+			_("Interfaces mostradas na fai&xa Interface de Rede (desmarque para ocultar):"),
+			nvdaControls.CustomCheckListBox,
+			choices=[n if n in nomes else _("{name} (não detectada agora)").format(name=n) for n in self._ifaceNames])
+		self._set_iface_checks(ocultas)
 
 		# ---- Monitor de Conexao ----
 		# translators: titulo do grupo de opcoes do Monitor de Conexao no painel de configuracoes
@@ -218,7 +252,18 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 		finally:
 			box.Destroy()
 
+	def _set_menu_checks(self, ocultos):
+		for i, sid in enumerate(self._menuIds):
+			self._menuList.Check(i, sid not in ocultos)
+
+	def _set_iface_checks(self, ocultas):
+		for i, nome in enumerate(self._ifaceNames):
+			self._ifaceList.Check(i, nome not in ocultas)
+
 	def _set_controls_from(self, d):
+		self._set_iface_checks(d["hiddenIfaces"])
+		self._set_menu_checks(d["hiddenMenus"])
+		self._ifacesOnlyActive.SetValue(d["ifacesOnlyActive"])
 		self._commandLog.SetValue(d["commandLog"])
 		self._soundProgressBeeps.SetValue(d["soundProgressBeeps"])
 		self._soundProgressSpeech.SetValue(d["soundProgressSpeech"])
@@ -283,6 +328,9 @@ class NetworkToolsSettingsPanel(SettingsPanel):
 		conf["monitorInterval"] = self._interval.GetValue()
 		conf["monitorLatencyLimit"] = self._latLimit.GetValue()
 		conf["monitorStatsWindow"] = self._statsWindow.GetValue()
+		conf["ifacesOnlyActive"] = self._ifacesOnlyActive.GetValue()
+		conf["hiddenIfaces"] = [n for i, n in enumerate(self._ifaceNames) if not self._ifaceList.IsChecked(i)]
+		conf["hiddenMenus"] = [sid for i, sid in enumerate(self._menuIds) if not self._menuList.IsChecked(i)]
 		ids = [sid for sid, _label, _d, _u in self._speedtestSizes]
 		idx = self._speedtestChoice.GetSelection()
 		# wx.NOT_FOUND (-1) nao pode virar "o ultimo item" da lista.

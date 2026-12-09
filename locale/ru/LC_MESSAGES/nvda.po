@@ -2842,3 +2842,36 @@ msgstr "Сохранить отчёт в файл"
 
 msgid "Salvar relatório de latência"
 msgstr "Сохранить отчёт о задержке"
+
+msgid ""
+"&Quais itens do menu principal ficam visíveis (desmarque para ocultar):"
+msgstr ""
+"&Какие пункты главного меню остаются видимыми (снимите флажок, чтобы "
+"скрыть):"
+
+msgid "Função oculta nas configurações do Network Tools."
+msgstr "Функция скрыта в настройках Network Tools."
+
+msgid "Menu principal"
+msgstr "Главное меню"
+
+msgid ""
+"Todos os itens do menu estão ocultos. Reative alguns em Preferências, "
+"Configurações, Network Tools."
+msgstr ""
+"Все пункты меню скрыты. Включите некоторые в разделе «Параметры», "
+"«Настройки», Network Tools."
+
+msgid "Mostrar só as interfaces ativas na &faixa Interface de Rede"
+msgstr "Показывать только активные интерфейсы в &полосе «Сетевой интерфейс»"
+
+msgid "{name} (desconectada)"
+msgstr "{name} (отключён)"
+
+msgid ""
+"Interfaces mostradas na fai&xa Interface de Rede (desmarque para ocultar):"
+msgstr ""
+"Интерфейсы в полосе «Сетевой интерфейс» (снимите флажок, чтобы скр&ыть):"
+
+msgid "{name} (não detectada agora)"
+msgstr "{name} (сейчас не обнаружен)"

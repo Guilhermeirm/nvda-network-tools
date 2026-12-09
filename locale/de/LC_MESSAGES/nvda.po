@@ -2861,3 +2861,38 @@ msgstr "Bericht in Datei speichern"
 
 msgid "Salvar relatório de latência"
 msgstr "Latenzbericht speichern"
+
+msgid ""
+"&Quais itens do menu principal ficam visíveis (desmarque para ocultar):"
+msgstr ""
+"&Welche Einträge des Hauptmenüs sichtbar bleiben (zum Ausblenden Haken "
+"entfernen):"
+
+msgid "Função oculta nas configurações do Network Tools."
+msgstr "Funktion in den Network-Tools-Einstellungen ausgeblendet."
+
+msgid "Menu principal"
+msgstr "Hauptmenü"
+
+msgid ""
+"Todos os itens do menu estão ocultos. Reative alguns em Preferências, "
+"Configurações, Network Tools."
+msgstr ""
+"Alle Menüeinträge sind ausgeblendet. Aktivieren Sie einige unter "
+"Einstellungen, Network Tools wieder."
+
+msgid "Mostrar só as interfaces ativas na &faixa Interface de Rede"
+msgstr ""
+"Nur aktive Schnittstellen in der Leiste Netzwerk&schnittstelle anzeigen"
+
+msgid "{name} (desconectada)"
+msgstr "{name} (getrennt)"
+
+msgid ""
+"Interfaces mostradas na fai&xa Interface de Rede (desmarque para ocultar):"
+msgstr ""
+"In der Leiste Netzwerkschnittstelle ange&zeigte Schnittstellen (zum "
+"Ausblenden Haken entfernen):"
+
+msgid "{name} (não detectada agora)"
+msgstr "{name} (derzeit nicht erkannt)"

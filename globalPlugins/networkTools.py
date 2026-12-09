@@ -71,6 +71,7 @@ from networkToolsLib import probes
 from networkToolsLib import firewall as fw
 from networkToolsLib import dialogs as dlg
 from networkToolsLib import pshell as psh
+from networkToolsLib import menuitems
 from networkToolsLib.settingsPanel import NetworkToolsSettingsPanel
 from gui.settingsDialogs import NVDASettingsDialog
 
@@ -88,6 +89,9 @@ config.conf.spec["networkTools"] = {
 	"monitorInterval":     "integer(default=10,min=3,max=300)",
 	"monitorLatencyLimit": "integer(default=0,min=0,max=10000)",
 	"monitorStatsWindow":  "integer(default=5,min=0,max=1440)",
+	"hiddenMenus":         "string_list(default=list())",
+	"ifacesOnlyActive":    "boolean(default=false)",
+	"hiddenIfaces":        "string_list(default=list())",
 	"speedtestDefaultSize": "string(default='medium')",
 	"speedtestConnections": "integer(default=4,min=1,max=8)",
 	"pingDefaultCount":    "integer(default=4,min=1,max=1000)",
@@ -132,46 +136,10 @@ def _set_saved_iface(name):
 # ---------------------------------------------------------------------------
 # Menu principal
 # ---------------------------------------------------------------------------
-# Cada item e um par (id_estavel, rotulo_traduzido). O id_estavel nunca
-# muda e e usado internamente para despachar a acao; o rotulo e o unico
-# texto que aparece, na tela e por voz, e que varia conforme o idioma.
+# A lista de itens (id_estavel, rotulo_traduzido) mora em
+# networkToolsLib/menuitems.py, compartilhada com o painel de configuracoes.
 
-_MENU = [
-	# translators: item de menu - consultar IP, mascara e gateway
-	("ip_info",   _("Status de IP e Gateway")),
-	# translators: item de menu - abre o submenu DNS (ver servidores atuais / aplicar DNS personalizado)
-	("dns",       _("DNS (submenu)")),
-	# translators: item de menu - abre o submenu com os diagnosticos de IPv6
-	("ipv6",      _("IPv6 (submenu)")),
-	# translators: item de menu - consultar dados e senha do Wi-Fi
-	("wifi",      _("Informações e Senha Wi-Fi")),
-	# translators: item de menu - descobrir o IP publico
-	("pub_ip",    _("Descobrir IP Público")),
-	# translators: item de menu - localizar geograficamente um IP
-	("whois",     _("Localizar IP Externo")),
-	# translators: item de menu - testar latencia com ping
-	("ping",      _("Ping Inteligente")),
-	# translators: item de menu - rastrear a rota ate um destino
-	("tracert",   _("Rastreio de Rota")),
-	# translators: item de menu - abre o submenu de varredura de dispositivos (varrer, e atualizar a base de fabricantes)
-	("scan",      _("Varredura de Dispositivos (submenu)")),
-	# translators: item de menu - testar velocidade de download e upload da internet
-	("speedtest", _("Teste de Velocidade da Internet")),
-	# translators: item de menu - definir IP estatico (requer admin)
-	("static_ip", _("Definir IP Estático (Admin)")),
-	# translators: item de menu - voltar a obter IP via DHCP (requer admin)
-	("dhcp",      _("Voltar para IP Dinâmico (Admin)")),
-	# translators: item de menu - abre o submenu de reparo e limpeza de rede
-	("flush",     _("Reparo e Limpeza DNS (submenu)")),
-	# translators: item de menu - abre o submenu com as ferramentas de firewall/portas
-	("firewall",  _("Firewall (submenu)")),
-	# translators: item de menu - abre o submenu do monitor de conexao (ligar/desligar, ver status)
-	("monitor",   _("Monitor de Conexão (submenu)")),
-	# translators: item de menu - MTU, metrica de rota e contadores de erro/descarte de pacotes do adaptador, via PowerShell (opcional, so se disponivel)
-	("psh",       _("Diagnóstico Avançado do Adaptador (PowerShell)")),
-	# translators: item de menu - lista dos comandos que o complemento executou nesta sessao, com a resposta de cada um
-	("cmdlog",    _("Registro de Comandos")),
-]
+_MENU = menuitems.MAIN_MENU
 
 # ---------------------------------------------------------------------------
 # Submenu Firewall
@@ -480,7 +448,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 		NVDASettingsDialog.categoryClasses.append(NetworkToolsSettingsPanel)
 		self._prefetch_interfaces()
-		if config.conf["networkTools"]["monitorAutoStart"]:
+		if config.conf["networkTools"]["monitorAutoStart"] and not self._oculto("monitor"):
 			self._monitor_start(announce=False)
 
 	# Atalho NVDA+Shift+R - padrao exato do Developer Guide oficial
@@ -498,6 +466,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		gesture="kb:NVDA+shift+c",
 	)
 	def script_connectionStatus(self, gesture):
+		if self._oculto("monitor"):
+			ui.message(_("Função oculta nas configurações do Network Tools."))
+			return
 		wx.CallAfter(self._speak_connection_status)
 
 	def _task_start(self, total=0, beeps=False, rotulo=None, tick_beeps=True):
@@ -647,6 +618,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		iface_tabs, initial_idx = self._build_iface_tabs(interfaces)
 		initial_iface = iface_tabs[initial_idx][0] if iface_tabs else None
 		menu_items = self._menu_items_for_iface(initial_iface, interfaces)
+		if not menu_items:
+			ui.message(_("Todos os itens do menu estão ocultos. Reative alguns em Preferências, Configurações, Network Tools."))
+			return
 		gui.mainFrame.prePopup()
 		with dlg.MenuDialog(gui.mainFrame, ADDON_SUMMARY, menu_items,
 				iface_tabs=iface_tabs, initial_tab_index=initial_idx,
@@ -663,6 +637,17 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		Wi-Fi (mesmo criterio locale-independente ja usado no restante do
 		complemento, via RX_WIFI_IFACE_NAME)."""
 		return bool(name) and bool(rx.RX_WIFI_IFACE_NAME.search(name))
+
+	@staticmethod
+	def _oculto(item_id):
+		"""True se o usuario ocultou este item do menu principal (Configuracoes
+		> Network Tools). Item oculto nao aparece no menu e tambem nao roda
+		por outro caminho (atalho, inicio automatico, acoes dentro de listas)."""
+		try:
+			return item_id in config.conf["networkTools"]["hiddenMenus"]
+		except Exception:
+			su.log.debugWarning("Network Tools: could not read hiddenMenus", exc_info=True)
+			return False
 
 	def _menu_items_for_iface(self, iface_name, interfaces=None):
 		"""Filtra o item "Informacoes e Senha Wi-Fi" fora da lista de
@@ -692,9 +677,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			)
 		else:
 			show_wifi = self._iface_is_wifi(iface_name)
-		if show_wifi:
-			return _MENU
-		return [item for item in _MENU if item[0] != "wifi"]
+		return [item for item in _MENU
+			if not self._oculto(item[0]) and (show_wifi or item[0] != "wifi")]
 
 	def _build_iface_tabs(self, interfaces):
 		"""Monta a lista de abas de interface (id, rotulo) para o menu
@@ -708,10 +692,27 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# translators: rotulo curto da primeira aba de interface (modo automatico) - aparece dentro de uma faixa de abas, entao precisa ser curto
 		tabs = [(None, _("Automático"))]
 		initial_idx = 0
-		for i, iface in enumerate(interfaces, start=1):
-			tabs.append((iface["name"], iface["name"]))
+		# As ativas (conectadas) vem primeiro; as desconectadas ficam marcadas
+		# no rotulo da aba (o id continua sendo o nome puro do adaptador, que
+		# e o que se salva). Com "so as ativas" ligado nas Configuracoes, as
+		# desconectadas somem - menos a escolhida (senao a escolha sumiria sem
+		# aviso) - e, se nenhuma esta ativa, mostra todas para nao ficar sem
+		# opcao.
+		# Interfaces que o usuario escolheu ocultar da faixa (Configuracoes): so
+		# a faixa muda - a deteccao automatica e as funcoes nao sao afetadas. A
+		# escolhida continua visivel e, se sobrar nenhuma, mostra todas.
+		ocultas = set(config.conf["networkTools"]["hiddenIfaces"])
+		restantes = [x for x in interfaces if x["name"] not in ocultas or x["name"] == saved]
+		interfaces = restantes or interfaces
+		ativas = [x for x in interfaces if x["connected"]]
+		desconectadas = [x for x in interfaces if not x["connected"]]
+		if config.conf["networkTools"]["ifacesOnlyActive"] and ativas:
+			desconectadas = [x for x in desconectadas if x["name"] == saved]
+		for iface in ativas + desconectadas:
+			rotulo = iface["name"] if iface["connected"] else _("{name} (desconectada)").format(name=iface["name"])
+			tabs.append((iface["name"], rotulo))
 			if saved and iface["name"] == saved:
-				initial_idx = i
+				initial_idx = len(tabs) - 1
 		return tabs, initial_idx
 
 	def _on_iface_tab_changed(self, iface_name):
@@ -930,6 +931,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _dispatch(self, choice):
 		self._return_menu = self._show_menu
+		if self._oculto(choice):
+			return
 		{
 			"ip_info":   self._ip_info,
 			"dns":       self._show_dns_menu,
@@ -1309,10 +1312,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def _info_acoes_para(self, item):
 		it = self._info_item(item)
 		acoes = []
-		if it["ip"]:
+		if it["ip"] and not self._oculto("ping"):
 			# translators: acao sobre uma linha de informacao que traz um endereco IP - pinga esse endereco
 			acoes.append(("ping", _("Pingar este endereço")))
-		if it["proto"]:
+		if it["proto"] and not self._oculto("firewall"):
 			# translators: acao sobre uma porta em escuta - testa a porta localmente
 			acoes.append(("testar", _("Testar esta porta localmente")))
 		if it["val"]:
@@ -1337,9 +1340,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		it = self._info_item(item)
 		self._return_menu = self._show_info_list
 		self._acao_na_lista = True
-		if acao == "ping" and it["ip"]:
+		if acao == "ping" and it["ip"] and not self._oculto("ping"):
 			self._ping_run(it["ip"], config.conf["networkTools"]["pingDefaultCount"])
-		elif acao == "testar" and it["proto"]:
+		elif acao == "testar" and it["proto"] and not self._oculto("firewall"):
 			self._fw_local_test_run(it["porta"], it["proto"])
 		else:
 			self._back()
@@ -2815,13 +2818,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		linha pode ser copiada."""
 		acoes = []
 		if self._tr_hops[idx]["ip"]:
-			acoes += [
+			if not self._oculto("ping"):
 				# translators: acao sobre um salto do traceroute - pinga o IP desse salto
-				("ping",    _("Pingar este salto")),
+				acoes.append(("ping", _("Pingar este salto")))
+			if not self._oculto("whois"):
 				# translators: acao sobre um salto do traceroute - consulta o Whois do IP desse salto (so faz sentido para IPs publicos)
-				("whois",   _("Consultar o Whois deste salto")),
-				("copy_ip", _("Copiar o IP")),
-			]
+				acoes.append(("whois", _("Consultar o Whois deste salto")))
+			acoes.append(("copy_ip", _("Copiar o IP")))
 		acoes.append(("copy_line", _("Copiar a linha inteira")))
 		return acoes
 
@@ -2840,9 +2843,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		ip = self._tr_hops[idx]["ip"]
 		self._return_menu = self._show_tracert_list
 		self._acao_na_lista = True
-		if acao == "ping" and ip:
+		if acao == "ping" and ip and not self._oculto("ping"):
 			self._ping_run(ip, config.conf["networkTools"]["pingDefaultCount"])
-		elif acao == "whois" and ip:
+		elif acao == "whois" and ip and not self._oculto("whois"):
 			self._whois_run(ip)
 		else:
 			self._back()
@@ -3295,7 +3298,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			acoes.append(("copy_mac", _("Copiar o MAC")))
 		# translators: acao sobre um dispositivo da varredura - copia a linha inteira (IP, MAC e fabricante) para a area de transferencia
 		acoes.append(("copy_line", _("Copiar a linha inteira")))
-		return acoes
+		# Ping e Rastreio de Rota ocultos no menu: tambem somem daqui.
+		oculta = {"ping": self._oculto("ping"), "route": self._oculto("tracert")}
+		return [a for a in acoes if not oculta.get(a[0])]
 
 	def _scan_on_acao(self, idx, acao):
 		"""Chamado pelo dialogo da lista quando uma acao e escolhida.
@@ -3331,9 +3336,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		ip = it["ip"]
 		self._return_menu = self._show_scan_list
 		self._acao_na_lista = True
-		if acao == "ping":
+		if acao == "ping" and not self._oculto("ping"):
 			self._ping_run(ip, config.conf["networkTools"]["pingDefaultCount"])
-		elif acao == "route":
+		elif acao == "route" and not self._oculto("tracert"):
 			self._tracert_run(ip, config.conf["networkTools"]["tracertDefaultHops"])
 		elif acao == "port":
 			self._scan_porta(ip)

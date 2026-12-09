@@ -2704,3 +2704,31 @@ msgstr "将报告保存到文件"
 
 msgid "Salvar relatório de latência"
 msgstr "保存延迟报告"
+
+msgid ""
+"&Quais itens do menu principal ficam visíveis (desmarque para ocultar):"
+msgstr "主菜单中哪些项目保持可见（取消勾选即隐藏）(&Q)："
+
+msgid "Função oculta nas configurações do Network Tools."
+msgstr "该功能已在 Network Tools 设置中隐藏。"
+
+msgid "Menu principal"
+msgstr "主菜单"
+
+msgid ""
+"Todos os itens do menu estão ocultos. Reative alguns em Preferências, "
+"Configurações, Network Tools."
+msgstr "所有菜单项都已隐藏。请在“首选项”“设置”“Network Tools”中重新启用部分项目。"
+
+msgid "Mostrar só as interfaces ativas na &faixa Interface de Rede"
+msgstr "在“网络接口”标签栏中只显示活动接口(&F)"
+
+msgid "{name} (desconectada)"
+msgstr "{name}（已断开）"
+
+msgid ""
+"Interfaces mostradas na fai&xa Interface de Rede (desmarque para ocultar):"
+msgstr "“网络接口”标签栏中显示的接口（取消勾选即隐藏）(&X)："
+
+msgid "{name} (não detectada agora)"
+msgstr "{name}（当前未检测到）"

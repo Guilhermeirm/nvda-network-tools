@@ -2855,3 +2855,35 @@ msgstr "Guardar el informe en un archivo"
 
 msgid "Salvar relatório de latência"
 msgstr "Guardar informe de latencia"
+
+msgid ""
+"&Quais itens do menu principal ficam visíveis (desmarque para ocultar):"
+msgstr ""
+"&Qué elementos del menú principal quedan visibles (desmarque para ocultar):"
+
+msgid "Função oculta nas configurações do Network Tools."
+msgstr "Función oculta en la configuración de Network Tools."
+
+msgid "Menu principal"
+msgstr "Menú principal"
+
+msgid ""
+"Todos os itens do menu estão ocultos. Reative alguns em Preferências, "
+"Configurações, Network Tools."
+msgstr ""
+"Todos los elementos del menú están ocultos. Reactive alguno en Preferencias,"
+" Configuración, Network Tools."
+
+msgid "Mostrar só as interfaces ativas na &faixa Interface de Rede"
+msgstr "Mostrar solo las interfaces activas en la &franja Interfaz de red"
+
+msgid "{name} (desconectada)"
+msgstr "{name} (desconectada)"
+
+msgid ""
+"Interfaces mostradas na fai&xa Interface de Rede (desmarque para ocultar):"
+msgstr ""
+"Interfaces mostradas en la fran&ja Interfaz de red (desmarque para ocultar):"
+
+msgid "{name} (não detectada agora)"
+msgstr "{name} (no detectada ahora)"

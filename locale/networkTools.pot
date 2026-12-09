@@ -2287,3 +2287,31 @@ msgstr ""
 
 msgid "Salvar relatório de latência"
 msgstr ""
+
+msgid ""
+"&Quais itens do menu principal ficam visíveis (desmarque para ocultar):"
+msgstr ""
+
+msgid "Função oculta nas configurações do Network Tools."
+msgstr ""
+
+msgid "Menu principal"
+msgstr ""
+
+msgid ""
+"Todos os itens do menu estão ocultos. Reative alguns em Preferências, "
+"Configurações, Network Tools."
+msgstr ""
+
+msgid "Mostrar só as interfaces ativas na &faixa Interface de Rede"
+msgstr ""
+
+msgid "{name} (desconectada)"
+msgstr ""
+
+msgid ""
+"Interfaces mostradas na fai&xa Interface de Rede (desmarque para ocultar):"
+msgstr ""
+
+msgid "{name} (não detectada agora)"
+msgstr ""

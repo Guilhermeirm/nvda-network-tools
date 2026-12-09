@@ -648,5 +648,14 @@ class WindowStatsTests(unittest.TestCase):
 		self.assertEqual(net.window_stats(amostras, 1000, 0)["jitter"], 1.0)
 
 
+class MenuItemsTests(unittest.TestCase):
+	def test_ids_are_unique_and_stable(self):
+		from networkToolsLib import menuitems
+		ids = [i for i, _label in menuitems.MAIN_MENU]
+		self.assertEqual(len(ids), len(set(ids)))
+		for esperado in ("ip_info", "ping", "monitor", "firewall", "static_ip", "wifi"):
+			self.assertIn(esperado, ids)
+
+
 if __name__ == "__main__":
 	unittest.main()

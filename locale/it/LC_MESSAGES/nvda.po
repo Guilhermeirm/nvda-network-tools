@@ -2854,3 +2854,37 @@ msgstr "Salva il rapporto in un file"
 
 msgid "Salvar relatório de latência"
 msgstr "Salva rapporto di latenza"
+
+msgid ""
+"&Quais itens do menu principal ficam visíveis (desmarque para ocultar):"
+msgstr ""
+"&Quali voci del menu principale restano visibili (deseleziona per "
+"nascondere):"
+
+msgid "Função oculta nas configurações do Network Tools."
+msgstr "Funzione nascosta nelle impostazioni di Network Tools."
+
+msgid "Menu principal"
+msgstr "Menu principale"
+
+msgid ""
+"Todos os itens do menu estão ocultos. Reative alguns em Preferências, "
+"Configurações, Network Tools."
+msgstr ""
+"Tutte le voci del menu sono nascoste. Riattivane alcune in Preferenze, "
+"Impostazioni, Network Tools."
+
+msgid "Mostrar só as interfaces ativas na &faixa Interface de Rede"
+msgstr "Mostra solo le interfacce attive nella &barra Interfaccia di rete"
+
+msgid "{name} (desconectada)"
+msgstr "{name} (disconnessa)"
+
+msgid ""
+"Interfaces mostradas na fai&xa Interface de Rede (desmarque para ocultar):"
+msgstr ""
+"Interfacce mostrate nella bar&ra Interfaccia di rete (deseleziona per "
+"nascondere):"
+
+msgid "{name} (não detectada agora)"
+msgstr "{name} (non rilevata ora)"
