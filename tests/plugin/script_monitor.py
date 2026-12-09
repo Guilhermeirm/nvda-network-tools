@@ -16,8 +16,8 @@ def espera(cond, t=8.0):
     return False
 
 # tempos curtos
-NT._MONITOR_FAST_SECONDS = 0.2; NT._MONITOR_DROP_CONFIRM_SECONDS = 0.1; NT._MONITOR_LINK_POLL_SECONDS = 0.2
-NT._MONITOR_RESUME_GRACE_SECONDS = 2.0
+NT.mon._MONITOR_FAST_SECONDS = 0.2; NT.mon._MONITOR_DROP_CONFIRM_SECONDS = 0.1; NT.mon._MONITOR_LINK_POLL_SECONDS = 0.2
+NT.mon._MONITOR_RESUME_GRACE_SECONDS = 2.0
 conf = NT.config.conf["networkTools"]; conf["monitorInterval"] = 1; conf["monitorLatencyLimit"] = 0
 
 estado = {"dns_ok": True, "rtt": 20.0, "inet": True, "gw": True}
@@ -26,7 +26,7 @@ def sondas(target, gateway):
             "dns": {"ok": estado["dns_ok"], "rtt_ms": estado["rtt"] if estado["dns_ok"] else None,
                     "reason": "ok" if estado["dns_ok"] else "timeout"},
             "inet_ok": estado["inet"]}
-NT.probes.run_probes = sondas
+NT.mon.probes.run_probes = sondas
 NT.net.get_ip_config = lambda iface=None: {"dns": ["1.1.1.1"], "gateway": "192.168.1.1", "iface": "Wi-Fi"}
 NT.net.wifi_ssid_for_iface = lambda i: "RedeTeste"
 pl = NT.GlobalPlugin()
