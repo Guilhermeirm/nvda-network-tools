@@ -235,8 +235,8 @@ check(conf["monitorStatsWindow"] == 15, "cancelar nao muda o periodo")
 vistos = []
 v = lambda x: x
 check(pl._mon_amostra(r, "amostras_gw", agora, 1.0) is None, "guardar amostra")
-for i in range(NT._MONITOR_SAMPLES_MAX + 5): pl._mon_amostra(r, "amostras_gw", agora, 1.0)
-check(len(r["amostras_gw"]) == NT._MONITOR_SAMPLES_MAX, "amostras limitadas ao maximo")
+for i in range(NT.mon._MONITOR_SAMPLES_MAX + 5): pl._mon_amostra(r, "amostras_gw", agora, 1.0)
+check(len(r["amostras_gw"]) == NT.mon._MONITOR_SAMPLES_MAX, "amostras limitadas ao maximo")
 conf["monitorStatsWindow"] = 5
 
 # ---- desligar limpa a pausa
