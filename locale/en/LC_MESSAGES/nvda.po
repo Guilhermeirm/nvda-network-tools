@@ -1534,10 +1534,10 @@ msgid "Reparo Completo (Admin)"
 msgstr "Full Repair (Admin)"
 
 msgid "Reparo e Limpeza DNS"
-msgstr "DNS Repair & Cleanup"
+msgstr "DNS Repair and Cleanup"
 
 msgid "Reparo e Limpeza DNS (submenu)"
-msgstr "DNS Repair & Cleanup (submenu)"
+msgstr "DNS Repair and Cleanup (submenu)"
 
 msgid "Resetar Pilha TCP/IP"
 msgstr "Reset TCP/IP Stack"
