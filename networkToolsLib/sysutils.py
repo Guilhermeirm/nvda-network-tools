@@ -744,8 +744,6 @@ class PowerEvents:
 	  last_display_off_ts / last_display_on_ts  relogio de parede do ultimo
 	                    apagar / acender.
 	  suspended         True entre o aviso de "vou suspender" e o de retomada.
-	  last_suspend_ts / last_resume_ts          idem, para suspender/retomar.
-	  events_seen       quantos eventos de energia ja chegaram.
 
 	Quem quiser ser acordado quando algo muda registra um threading.Event
 	com add_listener()."""
@@ -755,9 +753,6 @@ class PowerEvents:
 		self.last_display_off_ts = 0.0
 		self.last_display_on_ts = 0.0
 		self.suspended = False
-		self.last_suspend_ts = 0.0
-		self.last_resume_ts = 0.0
-		self.events_seen = 0
 		self.registered = []
 		self._sinais = {}
 		self._listeners = []
@@ -847,7 +842,6 @@ class PowerEvents:
 		"""Callback de configuracao de energia (thread do sistema). NUNCA
 		pode levantar excecao: qualquer erro aqui vira log e retorno 0."""
 		try:
-			self.events_seen += 1
 			if tipo != _PBT_POWERSETTINGCHANGE or not setting:
 				return 0
 			dado = ctypes.cast(setting, ctypes.POINTER(_PowerBroadcastSetting)).contents
@@ -880,15 +874,11 @@ class PowerEvents:
 	def _on_suspend_event(self, contexto, tipo, setting):
 		"""Callback de suspender/retomar. Mesmas regras: nunca levanta."""
 		try:
-			self.events_seen += 1
-			agora = time.time()
 			if tipo == _PBT_APMSUSPEND:
 				self.suspended = True
-				self.last_suspend_ts = agora
 				log.info("Network Tools: system is suspending")
 			elif tipo in (_PBT_APMRESUMESUSPEND, _PBT_APMRESUMEAUTOMATIC):
 				self.suspended = False
-				self.last_resume_ts = agora
 				log.info("Network Tools: system resumed (event %s)", tipo)
 			else:
 				return 0

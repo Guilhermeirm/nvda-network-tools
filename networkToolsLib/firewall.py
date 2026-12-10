@@ -199,14 +199,6 @@ def list_firewall_rules(direction="in"):
 	return regras
 
 
-def list_active_rules(direction="in"):
-	"""So as regras (na direcao pedida) que estao de fato ATIVAS agora - e
-	o que responde "o que esta permitido entrar/sair desta maquina hoje",
-	que e a pergunta real por tras do item de menu "Ver regras de firewall
-	ativas". Direction "in" = entrada, "out" = saida."""
-	return [r for r in list_firewall_rules(direction) if r.get("ativa")]
-
-
 def list_listed_rules(direction, registradas):
 	"""Regras para a lista do complemento: todas as ATIVAS mais as
 	DESATIVADAS que foram criadas por este complemento (prefixo ou

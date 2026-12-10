@@ -2111,7 +2111,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		def worker():
 			iface = self._resolve_iface() or net.active_iface()
 			addrs = net.ipv6_addresses(iface) if iface else {"global": None, "link_local": None}
-			has_gw, gw_addr = net.ipv6_default_route()
+			has_gw, _gw = net.ipv6_default_route()
 			ok, provedor = net.ipv6_connectivity_test()
 			veredito = net.ipv6_verdict(ok, addrs["global"], addrs["link_local"], has_gw,
 				adaptador_conhecido=bool(iface))

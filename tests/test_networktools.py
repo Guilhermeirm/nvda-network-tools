@@ -376,9 +376,9 @@ class FirewallRulesTests(unittest.TestCase):
 		self.assertEqual(r[0]["localport"], "8080")
 		self.assertEqual(r[0]["action"], "Permitir")
 
-	def test_active_rules_only(self):
+	def test_listed_rules_without_own_are_only_the_active_ones(self):
 		with mock.patch.object(fw, "run", return_value=(True, RULES_EN)):
-			self.assertEqual([x["nome"] for x in fw.list_active_rules("in")], ["Web Server", "Core Networking - ICMP"])
+			self.assertEqual([x["nome"] for x in fw.list_listed_rules("in", set())], ["Web Server", "Core Networking - ICMP"])
 
 	def test_listed_rules_keep_disabled_own_rules(self):
 		with mock.patch.object(fw, "run", return_value=(True, RULES_EN)):
