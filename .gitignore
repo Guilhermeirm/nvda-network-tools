@@ -1,25 +1,45 @@
 # Claude Code project instructions (local only)
 CLAUDE.md
+.claude/
+*.patch
 
 # Python
 __pycache__/
 *.py[cod]
 *.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
 
-# Packaged add-on output
+# Segredos e configuracao local (nunca versionar)
+.env
+.env.*
+*.pem
+*.key
+
+# Pacotes e saidas de empacotamento
 *.nvda-addon
 build/
 dist/
+zi??????
+_to_delete/
+
+# Logs, temporarios e backups
+*.log
+*.tmp
+*.bak
+*.swp
+*~
 
 # Editor/IDE
 .vscode/
 .idea/
 
-# OS
+# SO
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Arquivos locais do Claude e patches de trabalho
-.claude/
-*.patch
