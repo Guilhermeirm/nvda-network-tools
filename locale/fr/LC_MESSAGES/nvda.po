@@ -2898,3 +2898,6 @@ msgstr ""
 
 msgid "{name} (não detectada agora)"
 msgstr "{name} (non détectée actuellement)"
+
+msgid "não há (rede aberta)"
+msgstr "aucun (réseau ouvert)"

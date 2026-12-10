@@ -2875,3 +2875,6 @@ msgstr ""
 
 msgid "{name} (não detectada agora)"
 msgstr "{name} (сейчас не обнаружен)"
+
+msgid "não há (rede aberta)"
+msgstr "нет (открытая сеть)"

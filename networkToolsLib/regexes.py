@@ -101,6 +101,13 @@ RX_AUTH = re.compile(
 	_label_alt(r"Autenticaci[oó]n", "Authentication", r"Autentica.{1,5}o",
 		"Authentifizierung", "Autenticazione", "Проверка подлинности", "身份验证")
 	+ r"\s*:\s*(.+)", re.I)
+# Valor do campo de autenticacao de uma rede SEM senha (aberta): nao ha chave
+# para mostrar, entao a ausencia de "Key Content" nao significa falta de
+# permissao. Confianca alta so em EN/ES/PT (rede aberta real: "Abierta");
+# os demais idiomas sao melhor esforco.
+RX_AUTH_ABERTA = re.compile(
+	r"^\s*(open|enhanced\s+open|owe|abiert[ao]|aberta|abierta|ouvert[e]?|offen|aperta|"
+	r"открыт\w*|开放)\b", re.I)
 RX_KEY = re.compile(
 	_label_alt(r"Contenido\s+de\s+la\s+clave", "Key\\s+Content",
 		r"Conte.{1,3}do\s+da\s+.{1,6}have", r"Contenu\s+de\s+la\s+cl[eé]",

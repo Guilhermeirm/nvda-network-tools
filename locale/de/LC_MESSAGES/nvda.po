@@ -2896,3 +2896,6 @@ msgstr ""
 
 msgid "{name} (não detectada agora)"
 msgstr "{name} (derzeit nicht erkannt)"
+
+msgid "não há (rede aberta)"
+msgstr "keines (offenes Netzwerk)"

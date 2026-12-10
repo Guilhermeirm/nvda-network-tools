@@ -621,6 +621,13 @@ class RegexLanguageTests(unittest.TestCase):
 				"Paquets : envoyés = 4, reçus = 4, perdus = 0 (perte 0%),"):
 			self.assertIsNotNone(rx.RX_PING_SUMMARY.search(linha), linha)
 
+	def test_open_network_auth_detection(self):
+		from networkToolsLib import regexes as rx
+		for auth in ("Abierta", "Open", "Aberta", "Ouverte", "Offen", "Aperta", "Открытая", "开放"):
+			self.assertIsNotNone(rx.RX_AUTH_ABERTA.search(auth), auth)
+		for auth in ("WPA2-Personal", "WPA3-Personal", "WPA2-Enterprise", "?"):
+			self.assertIsNone(rx.RX_AUTH_ABERTA.search(auth), auth)
+
 
 class WindowStatsTests(unittest.TestCase):
 	def test_window_filters_by_time(self):

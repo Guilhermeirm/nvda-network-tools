@@ -2850,3 +2850,6 @@ msgstr "Interfaces shown in the Network Interface stri&p (clear to hide):"
 
 msgid "{name} (não detectada agora)"
 msgstr "{name} (not detected right now)"
+
+msgid "não há (rede aberta)"
+msgstr "none (open network)"

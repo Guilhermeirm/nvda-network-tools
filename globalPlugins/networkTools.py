@@ -1879,7 +1879,8 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 					(_("Tipo de rádio"), radio or _("não detectado")),
 					(_("BSSID (roteador)"), bssid or _("não detectado")),
 					(_("Velocidade do link Wi-Fi"), _("{v} Mbps").format(v=rate) if rate else _("não detectada")),
-					(_("Senha"),         pwd or _("não disponível (requer Admin)")),
+					(_("Senha"),         pwd or (_("não há (rede aberta)") if rx.RX_AUTH_ABERTA.search(auth)
+						else _("não disponível (requer Admin)"))),
 				))
 			su.run_async(["netsh","wlan","show","profile",f"name={ssid}","key=clear"], cb_prof)
 		su.run_async(["netsh","wlan","show","interfaces"], cb_iface)

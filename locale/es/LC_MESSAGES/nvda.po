@@ -2887,3 +2887,6 @@ msgstr ""
 
 msgid "{name} (não detectada agora)"
 msgstr "{name} (no detectada ahora)"
+
+msgid "não há (rede aberta)"
+msgstr "ninguna (red abierta)"

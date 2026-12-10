@@ -2732,3 +2732,6 @@ msgstr "“网络接口”标签栏中显示的接口（取消勾选即隐藏）
 
 msgid "{name} (não detectada agora)"
 msgstr "{name}（当前未检测到）"
+
+msgid "não há (rede aberta)"
+msgstr "无（开放网络）"
