@@ -3178,23 +3178,22 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			if not ok:
 				wx.CallAfter(self._say, _("Erro ao consultar {ip}.").format(ip=ip))
 				return
-			try:
-				d = json.loads(body)
-			except Exception:
+			d = net.parse_geo(body)
+			if d is None:
 				wx.CallAfter(self._say, _("Resposta inválida."))
 				return
-			if d.get("status") != "success":
+			if not d["ok"]:
 				wx.CallAfter(self._say, _("IP {ip} não encontrado ou privado.").format(ip=ip))
 				return
 			wx.CallAfter(self._show, _("Whois - {ip}").format(ip=ip), su.fmt(
-				(_("IP"),         d.get("query", ip)),
-				(_("País"),       d.get("country","?")),
-				(_("Estado"),     d.get("regionName","?")),
-				(_("Cidade"),     d.get("city","?")),
-				(_("Fuso horário"), d.get("timezone","?")),
-				(_("Provedor"),   d.get("isp","?")),
-				(_("Organização"), d.get("org","?")),
-				(_("ASN"),        d.get("as","?")),
+				(_("IP"),         d["ip"] or ip),
+				(_("País"),       d["country"] or "?"),
+				(_("Estado"),     d["region"] or "?"),
+				(_("Cidade"),     d["city"] or "?"),
+				(_("Fuso horário"), d["timezone"] or "?"),
+				(_("Provedor"),   d["isp"] or "?"),
+				(_("Organização"), d["org"] or "?"),
+				(_("ASN"),        d["asn"] or "?"),
 			))
 		su.http_async(net.GEO_URL.format(ip=ip), cb)
 

@@ -12,6 +12,7 @@ import re
 import os
 import csv
 import io
+import json
 import socket
 import struct
 import ipaddress
@@ -156,12 +157,36 @@ KNOWN_DNS_PROVIDERS = {
 # sem precisar de nenhuma atualizacao do addon pra isso.
 DEFAULT_DNS_CANDIDATES = [ip for ip in KNOWN_DNS_PROVIDERS if ":" not in ip]
 
-# HTTP (nao HTTPS) e proposital aqui: o plano gratuito da API ip-api.com nao
-# oferece suporte a HTTPS (isso exige plano pago). E seguro porque so
-# consultamos o proprio IP publico do usuario (nenhum dado sensivel e
-# enviado), entao o uso de HTTP simples e uma decisao tecnica aceitavel,
-# nao um descuido.
-GEO_URL = "http://ip-api.com/json/{ip}?lang=pt-BR&fields=status,country,regionName,city,timezone,isp,org,as,query"
+# Localizacao/Whois de um IP: ipwho.is, por HTTPS e sem chave de API. O servico
+# anterior (ip-api.com) so oferece HTTPS no plano pago, e este recurso consulta
+# QUALQUER IP (o digitado, os saltos do rastreio): em HTTP simples, quem observa
+# a rede veria quais IPs o tecnico esta investigando. Limite gratuito do
+# ipwho.is: 1000 consultas por dia por IP de origem (HTTP 429 depois disso).
+GEO_URL = "https://ipwho.is/{ip}?lang=pt-BR"
+
+
+def parse_geo(body):
+	"""Le a resposta do GEO_URL. Devolve None se nao for um JSON valido;
+	{"ok": False, "message": ...} quando o servico recusa o IP (privado,
+	reservado ou invalido); senao {"ok": True, ip, country, region, city,
+	timezone, isp, org, asn}, com None nos campos que nao vieram (asn ja no
+	formato "AS15169")."""
+	try:
+		d = json.loads(body)
+	except (TypeError, ValueError):
+		return None
+	if not isinstance(d, dict):
+		return None
+	if d.get("success") is not True:
+		return {"ok": False, "message": str(d.get("message") or "")}
+	conn = d.get("connection") if isinstance(d.get("connection"), dict) else {}
+	tz = d.get("timezone")
+	asn = conn.get("asn")
+	return {
+		"ok": True, "ip": d.get("ip"), "country": d.get("country"), "region": d.get("region"),
+		"city": d.get("city"), "timezone": tz.get("id") if isinstance(tz, dict) else tz,
+		"isp": conn.get("isp"), "org": conn.get("org"), "asn": ("AS%s" % asn) if asn else None,
+	}
 
 
 # Prefixos de MAC (OUI) conhecidos de adaptadores de virtualizacao. Existem

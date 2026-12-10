@@ -265,12 +265,17 @@ pw = NT.GlobalPlugin(); shw = []
 pw._show = lambda t, x: shw.append((t, x)); pw._say = lambda t: shw.append(("say", t))
 import json as _json
 NT.net.GEO_URL = "http://x/{ip}"
-NT.su.http_async = lambda url, cb: cb(True, _json.dumps({"status": "success", "query": "8.8.8.8", "country": "US", "isp": "Google"}))
-pw._whois_run("8.8.8.8"); check(shw[-1][0] == "Whois - 8.8.8.8" and "Google" in shw[-1][1], "_whois_run mostra o resultado como antes")
-NT.su.http_async = lambda url, cb: cb(True, _json.dumps({"status": "fail"}))
+NT.su.http_async = lambda url, cb: cb(True, _json.dumps({"success": True, "ip": "8.8.8.8", "country": "US", "connection": {"isp": "Google", "asn": 15169}}))
+pw._whois_run("8.8.8.8"); check(shw[-1][0] == "Whois - 8.8.8.8" and "Google" in shw[-1][1] and "ASN: AS15169" in shw[-1][1], "_whois_run mostra o resultado como antes")
+NT.su.http_async = lambda url, cb: cb(True, _json.dumps({"success": False, "message": "Reserved range"}))
 pw._whois_run("192.168.1.1"); check(shw[-1] == ("say", "IP 192.168.1.1 não encontrado ou privado."), "_whois_run IP privado: avisa")
 pw._ask = lambda *a, **k: "1.1.1.1"; r_ = []; pw._whois_run = lambda ip: r_.append(ip); pw._whois()
 check(r_ == ["1.1.1.1"], "_whois continua perguntando e chama _whois_run")
+NT.su.http_async = lambda url, cb: cb(True, "<html>nao e json</html>")
+pw2 = NT.GlobalPlugin(); sh2 = []; pw2._say = lambda t: sh2.append(t); NT.GlobalPlugin._whois_run(pw2, "8.8.8.8")
+check(sh2 == ["Resposta inválida."], "_whois_run: resposta que nao e JSON")
+NT.su.http_async = lambda url, cb: cb(False, "")
+sh2.clear(); NT.GlobalPlugin._whois_run(pw2, "8.8.8.8"); check(sh2 == ["Erro ao consultar 8.8.8.8."], "_whois_run: erro de rede")
 
 # ---------- parte D: firewall em lista ----------
 class FNb:

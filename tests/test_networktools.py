@@ -26,6 +26,32 @@ from networkToolsLib import sysutils as su  # noqa: E402
 from networkToolsLib import pshell as psh  # noqa: E402
 
 
+class GeoParseTests(unittest.TestCase):
+	def test_url_is_https_without_key(self):
+		self.assertTrue(net.GEO_URL.startswith("https://"))
+		self.assertNotIn("key", net.GEO_URL.lower())
+
+	def test_success(self):
+		d = net.parse_geo('{"success": true, "ip": "8.8.8.8", "country": "Estados Unidos", "region": "Califórnia",'
+			' "city": "Mountain View", "timezone": {"id": "America/Los_Angeles"},'
+			' "connection": {"asn": 15169, "org": "Google LLC", "isp": "Google LLC"}}')
+		self.assertTrue(d["ok"])
+		self.assertEqual((d["ip"], d["country"], d["timezone"], d["asn"], d["org"], d["isp"]),
+			("8.8.8.8", "Estados Unidos", "America/Los_Angeles", "AS15169", "Google LLC", "Google LLC"))
+
+	def test_refused_ip(self):
+		d = net.parse_geo('{"success": false, "message": "Reserved range"}')
+		self.assertEqual(d, {"ok": False, "message": "Reserved range"})
+		self.assertFalse(net.parse_geo('{"ip": "x"}')["ok"])
+
+	def test_missing_fields_and_garbage(self):
+		d = net.parse_geo('{"success": true, "ip": "1.1.1.1"}')
+		self.assertTrue(d["ok"])
+		self.assertIsNone(d["asn"]); self.assertIsNone(d["city"]); self.assertIsNone(d["timezone"])
+		for lixo in ("", "<html>", "[]", "null", None):
+			self.assertIsNone(net.parse_geo(lixo), repr(lixo))
+
+
 class HostFromTextTests(unittest.TestCase):
 	def test_extracts_host(self):
 		f = net.host_from_text

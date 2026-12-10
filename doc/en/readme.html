@@ -57,7 +57,7 @@
 <p>Displays the public IP address used by the internet connection.</p>
 
 <h3>Locate External IP</h3>
-<p>Displays country, state, city, time zone, provider, organization, and ASN for any given IP address.</p>
+<p>Displays country, state, city, time zone, provider, organization, and ASN for any given IP address. The query goes over HTTPS to the free ipwho.is service (no account or key; about 1,000 queries per day per source address). Private or reserved addresses are reported as not found.</p>
 
 <h3>Smart Ping</h3>
 <p>Prompts for the destination (a name, an IP, or even an address pasted from the browser, from which only the host is used) and, optionally, the packet count (the default is set under Preferences &gt; Settings when the field is left blank) and a TCP port. Without a port, it performs a traditional ICMP ping. With a port specified, it instead tests the reachability of a TCP connection on that specific port — useful when ICMP is blocked by a firewall but the service itself responds normally (for example, testing port 443 on a server). Displays the entered destination, the resolved destination IP, packets sent and received, packet loss, minimum, average, and maximum latency, standard deviation, jitter, TTL (ICMP mode only), and an overall verdict (Excellent, Stable, or Unstable), based on packet loss and jitter.</p>
