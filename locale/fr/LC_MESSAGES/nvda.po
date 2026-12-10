@@ -36,7 +36,7 @@ msgstr "Traceroute"
 
 #: globalPlugins/networkTools.py:80
 msgid "Varredura de Dispositivos"
-msgstr "Recherche d'appareils"
+msgstr "Analyse d'Appareils"
 
 #: globalPlugins/networkTools.py:82
 msgid "Localizar IP Externo"

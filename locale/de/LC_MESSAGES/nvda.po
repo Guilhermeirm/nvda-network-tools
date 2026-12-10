@@ -36,7 +36,7 @@ msgstr "Routenverfolgung"
 
 #: globalPlugins/networkTools.py:80
 msgid "Varredura de Dispositivos"
-msgstr "Gerätesuche"
+msgstr "Geräte-Scan"
 
 #: globalPlugins/networkTools.py:82
 msgid "Localizar IP Externo"
@@ -2742,7 +2742,7 @@ msgid "Teste de velocidade cancelado."
 msgstr "Geschwindigkeitstest abgebrochen."
 
 msgid "Varredura cancelada."
-msgstr "Suche abgebrochen."
+msgstr "Scan abgebrochen."
 
 msgid "{pct}% concluído."
 msgstr "{pct} % abgeschlossen."
@@ -2751,7 +2751,7 @@ msgid "Sons"
 msgstr "Töne"
 
 msgid "&Bip durante tarefas longas (varredura e teste de velocidade)"
-msgstr "&Signalton bei langen Aufgaben (Suche und Geschwindigkeitstest)"
+msgstr "&Signalton bei langen Aufgaben (Scan und Geschwindigkeitstest)"
 
 msgid "Falar a porcentagem de pr&ogresso nas tarefas longas"
 msgstr "Fortschritt in Prozent bei langen Aufgaben an&sagen"

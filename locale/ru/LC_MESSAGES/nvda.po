@@ -36,7 +36,7 @@ msgstr "Трассировка маршрута"
 
 #: globalPlugins/networkTools.py:80
 msgid "Varredura de Dispositivos"
-msgstr "Поиск устройств"
+msgstr "Сканирование устройств"
 
 #: globalPlugins/networkTools.py:82
 msgid "Localizar IP Externo"
