@@ -162,7 +162,21 @@ DEFAULT_DNS_CANDIDATES = [ip for ip in KNOWN_DNS_PROVIDERS if ":" not in ip]
 # QUALQUER IP (o digitado, os saltos do rastreio): em HTTP simples, quem observa
 # a rede veria quais IPs o tecnico esta investigando. Limite gratuito do
 # ipwho.is: 1000 consultas por dia por IP de origem (HTTP 429 depois disso).
-GEO_URL = "https://ipwho.is/{ip}?lang=pt-BR"
+GEO_URL = "https://ipwho.is/{ip}?lang={lang}"
+_GEO_LANGS = ("en", "ru", "de", "es", "fr", "ja")
+
+
+def geo_lang(code):
+	"""Idioma pedido ao ipwho.is (nomes de pais, regiao e cidade) a partir do
+	idioma do NVDA ("pt_BR", "es", "zh_CN"...). O servico so conhece en, ru, de,
+	es, fr, ja, pt-BR e zh-CN; qualquer outro (ex.: italiano) cai em ingles."""
+	c = (code or "").replace("-", "_").lower()
+	if c in ("pt", "pt_br"):
+		return "pt-BR"
+	if c == "zh_cn":
+		return "zh-CN"
+	base = c.split("_")[0]
+	return base if base in _GEO_LANGS else "en"
 
 
 def parse_geo(body):

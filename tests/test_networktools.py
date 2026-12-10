@@ -31,6 +31,14 @@ class GeoParseTests(unittest.TestCase):
 		self.assertTrue(net.GEO_URL.startswith("https://"))
 		self.assertNotIn("key", net.GEO_URL.lower())
 
+	def test_language_follows_nvda(self):
+		f = net.geo_lang
+		for entrada, esperado in [("pt_BR", "pt-BR"), ("pt", "pt-BR"), ("zh_CN", "zh-CN"), ("es", "es"),
+				("es_ES", "es"), ("en", "en"), ("en_GB", "en"), ("fr", "fr"), ("de", "de"), ("ru", "ru"),
+				("it", "en"), ("zh_TW", "en"), ("", "en"), (None, "en")]:
+			self.assertEqual(f(entrada), esperado, entrada)
+		self.assertIn("lang=pt-BR", net.GEO_URL.format(ip="8.8.8.8", lang=f("pt_BR")))
+
 	def test_success(self):
 		d = net.parse_geo('{"success": true, "ip": "8.8.8.8", "country": "Estados Unidos", "region": "Califórnia",'
 			' "city": "Mountain View", "timezone": {"id": "America/Los_Angeles"},'

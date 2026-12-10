@@ -3195,7 +3195,12 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 				(_("Organização"), d["org"] or "?"),
 				(_("ASN"),        d["asn"] or "?"),
 			))
-		su.http_async(net.GEO_URL.format(ip=ip), cb)
+		try:
+			import languageHandler
+			lang = net.geo_lang(languageHandler.getLanguage())
+		except Exception:
+			lang = "en"
+		su.http_async(net.GEO_URL.format(ip=ip, lang=lang), cb)
 
 	def _speedtest(self):
 		# A escolha de tamanho, que antes era perguntada TODA vez via
