@@ -26,6 +26,24 @@ from networkToolsLib import sysutils as su  # noqa: E402
 from networkToolsLib import pshell as psh  # noqa: E402
 
 
+class HostFromTextTests(unittest.TestCase):
+	def test_extracts_host(self):
+		f = net.host_from_text
+		for entrada, esperado in [
+				("https://www.gov.br/pt-br", "www.gov.br"),
+				("http://user:pw@exemplo.com:8080/a?b=1#c", "exemplo.com"),
+				("www.gov.br/pt-br", "www.gov.br"),
+				("exemplo.com:443", "exemplo.com"),
+				("  google.com  ", "google.com"),
+				("8.8.8.8", "8.8.8.8"),
+				("::1", "::1"),
+				("2001:db8::1", "2001:db8::1"),
+				("[2001:db8::1]:443", "2001:db8::1"),
+				("https://[2001:db8::1]/x", "2001:db8::1"),
+				("", "")]:
+			self.assertEqual(f(entrada), esperado, entrada)
+
+
 class IPv4Tests(unittest.TestCase):
 	def test_is_ipv4_valid(self):
 		for ip in ("0.0.0.0", "8.8.8.8", "192.168.1.1", "255.255.255.255", " 10.0.0.1 "):

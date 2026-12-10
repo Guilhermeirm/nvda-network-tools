@@ -1936,7 +1936,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		if host is None:
 			self._back()
 			return
-		t = host or "8.8.8.8"
+		t = net.host_from_text(host) or "8.8.8.8"
 		# Teto alto o suficiente para nao atrapalhar pedidos legitimos
 		# (30, 64, 100...) - o ping.exe em si nao tem um limite baixo de
 		# verdade, o unico limite pratico e o tempo que voce quer esperar.
@@ -2414,6 +2414,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 		if host is None:
 			self._back()
 			return
+		host = net.host_from_text(host) or host
 		MAX_HOPS = self._parse_int_or_default(hops_txt, default=padrao_hops, min_v=1, max_v=64)
 		# Sem forcar -4/-6 (protocolo em branco = "automatico"), o Windows
 		# decide sozinho qual protocolo usar, baseado em qual registro o
@@ -2453,6 +2454,7 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 			# aquele salto realmente responde, com o mesmo espacamento
 			# real da rede.
 			hops = []  # cada item: {"n", "ip" (ou None se sem resposta), "ms" (ou None)}
+			sobras = []  # linhas que nao eram salto (mensagem de erro do proprio tracert)
 			try:
 				proc = subprocess.Popen(
 					comando,
@@ -2469,6 +2471,8 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 					if line is None:
 						continue
 					m = rx.RX_TRACERT.match(line)
+					if not m and line.strip() and len(sobras) < 3:
+						sobras.append(line.strip())
 					if m:
 						n, times_str, ip = m.group(1), m.group(2), m.group(3)
 						ms_list = [int(x) for x in rx.RX_TRACERT_MS.findall(times_str)]
@@ -2502,7 +2506,10 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 				except Exception:
 					pass
 			if not hops:
-				wx.CallAfter(self._say, _("Nenhum salto encontrado."))
+				# Sem nenhum salto, o motivo costuma estar na propria saida do
+				# tracert (ex.: nome que nao resolve) - mostra para nao ficar
+				# so no "nenhum salto".
+				wx.CallAfter(self._say, " ".join([_("Nenhum salto encontrado.")] + sobras))
 				return
 			lines = []
 			for h in hops:

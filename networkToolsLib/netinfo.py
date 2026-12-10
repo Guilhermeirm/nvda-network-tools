@@ -482,6 +482,28 @@ def local_ip():
 SCAN_MAX_PREFIXLEN = 22
 
 
+def host_from_text(texto):
+	"""Extrai o nome ou IP de destino de um texto digitado para ping/traceroute:
+	quem cola um endereco de navegador ("https://www.gov.br/pt-br", com
+	"user@", porta ou caminho) recebe so o host ("www.gov.br"). O ping.exe e o
+	tracert.exe nao aceitam URL: o tracert responde que nao resolve o nome e
+	nao mostra nenhum salto. Um IPv6 ("::1", "[2001:db8::1]:443") continua
+	valendo; texto que ja era so um host volta igual."""
+	t = (texto or "").strip()
+	t = re.sub(r"^[A-Za-z][A-Za-z0-9+.\-]*://", "", t)
+	t = re.split(r"[/?#]", t, 1)[0]
+	if "@" in t:
+		t = t.rsplit("@", 1)[1]
+	m = re.match(r"^\[([^\]]+)\](?::\d+)?$", t)
+	if m:
+		return m.group(1)
+	if t.count(":") == 1:
+		host, _sep, port = t.partition(":")
+		if port.isdigit():
+			t = host
+	return t
+
+
 def is_ipv4(texto):
 	"""True so para um IPv4 pontilhado COMPLETO e valido (quatro numeros de
 	0 a 255, sem zeros a esquerda). socket.inet_aton nao serve para validar
