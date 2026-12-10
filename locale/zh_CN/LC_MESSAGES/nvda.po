@@ -2735,3 +2735,10 @@ msgstr "{name}（当前未检测到）"
 
 msgid "não há (rede aberta)"
 msgstr "无（开放网络）"
+
+msgid ""
+"A conexão com o servidor da IEEE (standards-oui.ieee.org) foi recusada ou "
+"bloqueada, provavelmente por um firewall ou filtro da rede. Peça ao "
+"administrador para liberar esse endereço."
+msgstr ""
+"与 IEEE 服务器 (standards-oui.ieee.org) 的连接被拒绝或被阻止，可能是防火墙或网络过滤器所致。请让管理员放行该地址。"

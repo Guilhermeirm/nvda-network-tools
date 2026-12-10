@@ -2899,3 +2899,12 @@ msgstr "{name} (derzeit nicht erkannt)"
 
 msgid "não há (rede aberta)"
 msgstr "keines (offenes Netzwerk)"
+
+msgid ""
+"A conexão com o servidor da IEEE (standards-oui.ieee.org) foi recusada ou "
+"bloqueada, provavelmente por um firewall ou filtro da rede. Peça ao "
+"administrador para liberar esse endereço."
+msgstr ""
+"Die Verbindung zum IEEE-Server (standards-oui.ieee.org) wurde abgelehnt oder"
+" blockiert, wahrscheinlich durch eine Firewall oder einen Netzwerkfilter. "
+"Bitten Sie den Administrator, diese Adresse freizugeben."

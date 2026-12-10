@@ -2974,9 +2974,22 @@ class GlobalPlugin(mon.MonitorMixin, globalPluginHandler.GlobalPlugin):
 					"necessário baixar de novo."
 				))
 			else:
-				wx.CallAfter(self._say, _(
+				msg = _(
 					"Não foi possível baixar a base de fabricantes ({erro})."
-				).format(erro=erro))
+				).format(erro=erro)
+				# Diz a causa provavel. Para "blocked" a frase generica cita o
+				# servidor do teste de velocidade, entao aqui vai uma propria
+				# com o endereco da IEEE.
+				tipo = net.classify_http_failure(erro)
+				if tipo == "blocked":
+					msg += " " + _(
+						"A conexão com o servidor da IEEE (standards-oui.ieee.org) foi "
+						"recusada ou bloqueada, provavelmente por um firewall ou filtro "
+						"da rede. Peça ao administrador para liberar esse endereço."
+					)
+				elif tipo in ("proxy", "ssl", "dns", "timeout"):
+					msg += " " + net.explain_http_failure(erro)
+				wx.CallAfter(self._say, msg)
 		su.run_bg(worker)
 
 	def _scan(self):

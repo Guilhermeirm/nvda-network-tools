@@ -452,6 +452,9 @@ class HttpFailureTests(unittest.TestCase):
 
 	def test_explanations(self):
 		self.assertTrue(net.explain_http_failure("HTTP Error 407"))
+		self.assertEqual(net.classify_http_failure(
+			"URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: "
+			"self-signed certificate in certificate chain (_ssl.c:1032)>"), "ssl")
 		self.assertEqual(net.explain_http_failure("ValueError: x"), "")
 
 
