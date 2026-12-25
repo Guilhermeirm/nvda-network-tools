@@ -1,0 +1,3272 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: networkTools 1.3.0\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Poedit 3.10\n"
+
+msgid " (e {ip} como secundário)"
+msgstr " (та {ip} як додатковий)"
+
+msgid " (em uso agora)"
+msgstr " (зараз використовується)"
+
+msgid " - {n} vezes"
+msgstr " — {n} разів"
+
+msgid "\"{ip}\" está duplicado - apareceu mais de uma vez na lista."
+msgstr "\"{ip}\" дублюється — цей запис трапляється у списку більше одного разу."
+
+msgid "\"{ip}\" não é um endereço IPv4 válido."
+msgstr "\"{ip}\" не є дійсною IPv4-адресою."
+
+msgid "&Aplicar"
+msgstr "&Застосувати"
+
+msgid "&Ações"
+msgstr "&Дії"
+
+msgid "&Bip durante tarefas longas (varredura e teste de velocidade)"
+msgstr "&Звуковий сигнал під час тривалих завдань (сканування й тест швидкості)"
+
+msgid "&Confirmar"
+msgstr "&Підтвердити"
+
+msgid "&Consultas no Teste de um Servidor DNS avulso:"
+msgstr "&Запитів під час тестування окремого DNS-сервера:"
+
+msgid "&Fechar"
+msgstr "&Закрити"
+
+msgid "&Iniciar o Monitor de Conexão automaticamente com o NVDA"
+msgstr "&Автоматично запускати монітор підключення разом із NVDA"
+
+msgid "&Não, manter atual"
+msgstr "&Ні, залишити поточний"
+
+msgid "&Salvar"
+msgstr "&Зберегти"
+
+msgid "&Sim, trocar"
+msgstr "&Так, змінити"
+
+msgid "&Tamanho padrão do Teste de Velocidade:"
+msgstr "&Початковий розмір даних для тесту швидкості:"
+
+msgid "(resposta oculta: pode conter dados sensíveis)"
+msgstr "(відповідь приховано: може містити конфіденційні дані)"
+
+msgid ", jitter {j} ms, perda {p}%"
+msgstr ", джитер {j} мс, втрата пакетів {p}%"
+
+msgid "A base de fabricantes já estava atualizada - não foi necessário baixar de novo."
+msgstr "База даних виробників уже актуальна — повторно завантажувати її не потрібно."
+
+msgid "A conexão foi recusada ou bloqueada, provavelmente por um firewall ou filtro da rede. Peça ao administrador para liberar os endereços do Cloudflare usados no teste (speed.cloudflare.com)."
+msgstr "У підключенні відмовлено або його заблоковано, ймовірно брандмауером чи мережевим фільтром. Попросіть адміністратора дозволити доступ до адрес Cloudflare, які використовуються для тестування (speed.cloudflare.com)."
+
+msgid "A conexão segura (SSL/TLS) foi recusada. Isso costuma ocorrer quando um firewall corporativo inspeciona o tráfego com um certificado próprio, ou quando a data e hora do computador estão erradas."
+msgstr "У захищеному підключенні (SSL/TLS) відмовлено. Зазвичай це трапляється, якщо корпоративний брандмауер перевіряє трафік за допомогою власного сертифіката або на комп’ютері неправильно встановлено дату й час."
+
+msgid "A interface selecionada ({iface}) não tem endereço IP configurado no momento."
+msgstr "Для вибраного інтерфейсу ({iface}) наразі не налаштовано IP-адресу."
+
+msgid "A interface selecionada ({iface}) não é um adaptador Wi-Fi."
+msgstr "Вибраний інтерфейс ({iface}) не є адаптером Wi-Fi."
+
+msgid "A porta {porta} está entre as que a maioria dos provedores de internet bloqueia por padrão, independente de qualquer configuração sua. Mesmo um resultado local positivo aqui não garante acesso vindo de fora da sua rede."
+msgstr "Порт {porta} належить до портів, які більшість інтернет-провайдерів початково блокують незалежно від ваших налаштувань. Навіть позитивний результат локальної перевірки не гарантує доступу ззовні вашої мережі."
+
+msgid "A rede {rede} tem {n} endereços, grande demais para varrer inteira. Varrendo só {bloco}, onde você está; aparelhos já conhecidos da tabela ARP em toda a rede também entram."
+msgstr "Мережа {rede} містить {n} адрес, тому її неможливо просканувати повністю. Сканується лише блок {bloco}, до якого належить ваш пристрій; також враховуються вже відомі пристрої з таблиці ARP у всій мережі."
+
+msgid "A regra \"{nome}\" ({direcao}) não foi criada pelo Network Tools - desativá-la pode afetar outro programa ou uma exceção do sistema. Continuar mesmo assim?"
+msgstr "Правило \"{nome}\" ({direcao}) створено не додатком «Мережеві інструменти». Його вимкнення може вплинути на іншу програму або системний виняток. Усе одно продовжити?"
+
+msgid "A regra \"{nome}\" ({direcao}) não foi criada pelo Network Tools - removê-la pode afetar outro programa ou uma exceção do sistema. Continuar mesmo assim?"
+msgstr "Правило \"{nome}\" ({direcao}) створено не додатком «Мережеві інструменти». Його видалення може вплинути на іншу програму або системний виняток. Усе одно продовжити?"
+
+msgid "ASN"
+msgstr "ASN"
+
+msgid "Abre o menu do Network Tools"
+msgstr "Відкриває меню додатка «Мережеві інструменти»"
+
+msgid "Abrindo {ip} no navegador."
+msgstr "Відкриття {ip} у браузері."
+
+msgid "Abrir no navegador"
+msgstr "Відкрити в браузері"
+
+msgid "Adaptador"
+msgstr "Адаптер"
+
+msgid "Adaptador desconectado"
+msgstr "Адаптер відключено"
+
+msgid "Aguardando a primeira verificação..."
+msgstr "Очікування першої перевірки..."
+
+msgid "Ainda não existe nenhuma base local baixada."
+msgstr "Локальну базу даних ще не завантажено."
+
+msgid "Algo escutando agora"
+msgstr "Порт наразі прослуховується"
+
+msgid "Apagar todas as estatísticas e o histórico de eventos do Monitor? Ele continua ligado e recomeça a contar agora."
+msgstr "Видалити всю статистику та історію подій монітора підключення? Монітор залишиться увімкненим і почне відлік заново."
+
+msgid "Apesar da velocidade medida ser boa, sua conexão parece instável ({motivos}) - isso pode causar travamentos em chamadas de voz/vídeo e jogos online, mesmo com download/upload rápidos."
+msgstr "Попри хорошу виміряну швидкість, ваше підключення здається нестабільним ({motivos}). Це може спричиняти зависання під час голосових і відеовикликів та онлайн-ігор, навіть за високої швидкості завантаження й вивантаження."
+
+msgid "Aplicando DNS, aguarde."
+msgstr "Застосування DNS, зачекайте."
+
+msgid "Aplicando {ip}, aguarde."
+msgstr "Застосування {ip}, зачекайте."
+
+msgid "Aplicar DNS Personalizado"
+msgstr "Застосувати користувацький DNS"
+
+msgid "Aplicar DNS Personalizado (Admin)"
+msgstr "Застосувати користувацький DNS (потрібні права адміністратора)"
+
+msgid "Arquivo de texto (*.txt)|*.txt"
+msgstr "Текстовий файл (*.txt)|*.txt"
+
+msgid "Atenção: conexão de rede perdida."
+msgstr "Увага: мережеве підключення втрачено."
+
+msgid "Atenção: conexão perdida - o roteador também não está respondendo (parece ser um problema na rede local)."
+msgstr "Увага: підключення втрачено — маршрутизатор також не відповідає (ймовірно, проблема в локальній мережі)."
+
+msgid "Atenção: conexão perdida - {motivo}."
+msgstr "Увага: підключення втрачено — {motivo}."
+
+msgid "Atenção: latência alta - {ms} ms (limite: {limite} ms)."
+msgstr "Увага: висока затримка — {ms} мс (порогове значення: {limite} мс)."
+
+msgid "Atenção: o monitor de conexão está com falhas repetidas e pode não estar funcionando corretamente."
+msgstr "Увага: у роботі монітора підключення постійно виникають помилки, тому він може працювати неправильно."
+
+msgid "Ativando o IPv6, aguarde."
+msgstr "Увімкнення IPv6, зачекайте."
+
+msgid "Ativando regra, aguarde."
+msgstr "Увімкнення правила, зачекайте."
+
+msgid "Ativar a regra (Admin)"
+msgstr "Увімкнути правило (потрібні права адміністратора)"
+
+msgid "Ativar o IPv6 neste adaptador (Admin)"
+msgstr "Увімкнути IPv6 для цього адаптера (потрібні права адміністратора)"
+
+msgid "Ativar ou Desativar IPv6 no Adaptador (Admin)"
+msgstr "Увімкнути або вимкнути IPv6 для адаптера (потрібні права адміністратора)"
+
+msgid "Atualizar Base de Fabricantes Completa"
+msgstr "Оновити повну базу даних виробників"
+
+msgid "Autenticação"
+msgstr "Автентифікація"
+
+msgid "Automático"
+msgstr "Автоматично"
+
+msgid "Avisar quando a &latência do Monitor passar de (ms; 0 = não avisar):"
+msgstr "Попереджати, якщо &затримка в моніторі перевищує (мс; 0 = не попереджати):"
+
+msgid "Aviso"
+msgstr "Попередження"
+
+msgid "Aviso: sem conexão no momento - o roteador também não está respondendo (parece ser um problema na rede local)."
+msgstr "Попередження: наразі немає підключення — маршрутизатор також не відповідає (ймовірно, проблема в локальній мережі)."
+
+msgid "Aviso: sem conexão no momento - {motivo}."
+msgstr "Попередження: наразі немає підключення — {motivo}."
+
+msgid "Aviso: sem conexão no momento."
+msgstr "Попередження: наразі немає підключення."
+
+msgid "Ação"
+msgstr "Дія"
+
+msgid "BSSID (roteador)"
+msgstr "BSSID (маршрутизатор)"
+
+msgid "Base de fabricantes atualizada com sucesso - {n} fabricantes disponíveis. A Varredura de Dispositivos já vai usar ela a partir de agora."
+msgstr "Базу даних виробників успішно оновлено — доступно виробників: {n}. Відтепер сканування пристроїв використовуватиме її."
+
+msgid "Baseada em Porta"
+msgstr "На основі порту"
+
+msgid "Baseada em Programa"
+msgstr "На основі програми"
+
+msgid "Bem-sucedida"
+msgstr "Успішно"
+
+msgid "Bip a cada salto (&hop) do Rastreio de Rota"
+msgstr "Звуковий сигнал на кожному &переході (hop) під час трасування маршруту"
+
+msgid "Bloquear"
+msgstr "Блокувати"
+
+msgid "Buscando IP público, aguarde."
+msgstr "Отримання публічної IP-адреси, зачекайте."
+
+msgid "Buscando o DNS mais rápido e estável entre os servidores da sua lista ({n} consultas por servidor), aguarde."
+msgstr "Пошук найшвидшого та найстабільнішого DNS-сервера у вашому списку ({n} запитів на сервер), зачекайте."
+
+msgid "Buscar Melhor DNS"
+msgstr "Знайти найкращий DNS-сервер"
+
+msgid "Bytes enviados"
+msgstr "Надіслано байтів"
+
+msgid "Bytes recebidos"
+msgstr "Отримано байтів"
+
+msgid "Cache DNS limpo"
+msgstr "Кеш DNS очищено"
+
+msgid "Caminho completo do programa (se a regra for baseada em programa):"
+msgstr "Повний шлях до програми (якщо правило створюється для програми):"
+
+msgid "Canal"
+msgstr "Канал"
+
+msgid "Cancelando."
+msgstr "Скасування."
+
+msgid "Cancelar"
+msgstr "Скасувати"
+
+msgid "Causa"
+msgstr "Причина"
+
+msgid "Cidade"
+msgstr "Місто"
+
+msgid "Comando"
+msgstr "Команда"
+
+msgid "Comando copiado."
+msgstr "Команду скопійовано."
+
+msgid "Conclusão"
+msgstr "Висновок"
+
+msgid "Conectado ({ms} ms de latência do DNS/internet na última verificação)"
+msgstr "Підключено (затримка DNS/інтернету під час останньої перевірки: {ms} мс)"
+
+msgid "Conectado via cabo Ethernet (adaptador: {iface}). Nenhuma rede Wi-Fi ativa no momento."
+msgstr "Підключено через кабель Ethernet (адаптер: {iface}). Наразі немає активної мережі Wi-Fi."
+
+msgid "Conectado. Latência média de {iface}: {gw} ms. Latência média do DNS/internet: {dns} ms."
+msgstr "Підключено. Середня затримка {iface}: {gw} мс. Середня затримка DNS/інтернету: {dns} мс."
+
+msgid "Conectado. Latência média do DNS/internet: {ms} ms."
+msgstr "Підключено. Середня затримка DNS/інтернету: {ms} мс."
+
+msgid "Conectividade de saída"
+msgstr "Вихідне підключення"
+
+msgid "Conexão"
+msgstr "Підключення"
+
+msgid "Conexão de rede perdida (há {dur})."
+msgstr "Мережеве підключення втрачено (минуло {dur})."
+
+msgid "Conexão local de teste"
+msgstr "Локальне тестове підключення"
+
+msgid "Conexão restabelecida após {dur} sem conexão."
+msgstr "Підключення відновлено після {dur} без підключення."
+
+msgid "Conexão restabelecida."
+msgstr "Підключення відновлено."
+
+msgid "Conexões paralelas no preset &Grande do Teste de Velocidade:"
+msgstr "Паралельних підключень у &великому профілі тесту швидкості:"
+
+msgid "Conexões paralelas usadas"
+msgstr "Використано паралельних підключень"
+
+msgid "Configurar IP Estático"
+msgstr "Налаштувати статичну IP-адресу"
+
+msgid "Confirmar Desativação de Regra do Sistema"
+msgstr "Підтвердження вимкнення системного правила"
+
+msgid "Confirmar Desativação do IPv6"
+msgstr "Підтвердження вимкнення IPv6"
+
+msgid "Confirmar Regra de Entrada"
+msgstr "Підтвердження правила для вхідних підключень"
+
+msgid "Confirmar Remoção de Regra do Sistema"
+msgstr "Підтвердження видалення системного правила"
+
+msgid "Consultando DNS, aguarde."
+msgstr "Отримання відомостей про DNS, зачекайте."
+
+msgid "Consultando IP, aguarde."
+msgstr "Отримання відомостей про IP, зачекайте."
+
+msgid "Consultando Wi-Fi, aguarde."
+msgstr "Отримання відомостей про Wi-Fi, зачекайте."
+
+msgid "Consultando diagnóstico avançado via PowerShell, aguarde (pode levar alguns segundos na primeira vez)."
+msgstr "Розширена діагностика через PowerShell, зачекайте (під час першого запуску це може тривати кілька секунд)."
+
+msgid "Consultando o IPv6 nos adaptadores, aguarde."
+msgstr "Перевірка IPv6 на адаптерах, зачекайте."
+
+msgid "Consultando portas em escuta, aguarde."
+msgstr "Отримання списку портів, що прослуховуються, зачекайте."
+
+msgid "Consultando regras de firewall ativas, aguarde."
+msgstr "Отримання активних правил брандмауера, зачекайте."
+
+msgid "Consultando status do firewall, aguarde."
+msgstr "Перевірка стану брандмауера, зачекайте."
+
+msgid "Consultando {ip}, aguarde."
+msgstr "Запит відомостей про {ip}, зачекайте."
+
+msgid "Consultar o Whois deste salto"
+msgstr "Запитати відомості Whois про цей перехід"
+
+msgid "Consultas por servidor na Busca de Melhor DNS (&estabilidade):"
+msgstr "Запитів на сервер під час пошуку найкращого DNS (&стабільність):"
+
+msgid "Copiar &tudo"
+msgstr "Копіювати &все"
+
+msgid "Copiar a linha inteira"
+msgstr "Копіювати весь рядок"
+
+msgid "Copiar a resposta"
+msgstr "Копіювати відповідь"
+
+msgid "Copiar o IP"
+msgstr "Копіювати IP-адресу"
+
+msgid "Copiar o MAC"
+msgstr "Копіювати MAC-адресу"
+
+msgid "Copiar o comando"
+msgstr "Копіювати команду"
+
+msgid "Copiar o nome da regra"
+msgstr "Копіювати назву правила"
+
+msgid "Copiar o valor"
+msgstr "Копіювати значення"
+
+msgid "Copiar os detalhes da regra"
+msgstr "Копіювати подробиці правила"
+
+msgid "Copiar os detalhes do evento"
+msgstr "Копіювати подробиці події"
+
+msgid "Criando regra de firewall, aguarde."
+msgstr "Створення правила брандмауера, зачекайте."
+
+msgid "Criar Regra de Firewall"
+msgstr "Створити правило брандмауера"
+
+msgid "Criar Regra de Firewall (Admin)"
+msgstr "Створити правило брандмауера (потрібні права адміністратора)"
+
+msgid "Código de saída"
+msgstr "Код завершення"
+
+msgid "DHCP OK"
+msgstr "DHCP працює"
+
+msgid "DNS"
+msgstr "DNS"
+
+msgid "DNS (submenu)"
+msgstr "DNS (підменю)"
+
+msgid "DNS IPv6 ok, conexão IPv6 funcionando."
+msgstr "DNS IPv6 працює, підключення IPv6 працює."
+
+msgid "DNS IPv6 ok, conexão IPv6 quebrada."
+msgstr "DNS IPv6 працює, підключення IPv6 не працює."
+
+msgid "DNS Personalizado Aplicado"
+msgstr "Користувацький DNS застосовано"
+
+msgid "DNS primário"
+msgstr "Основний DNS-сервер"
+
+msgid "DNS primário:"
+msgstr "Основний DNS-сервер:"
+
+msgid "DNS secundário"
+msgstr "Додатковий DNS-сервер"
+
+msgid "DNS secundário (opcional):"
+msgstr "Додатковий DNS-сервер (необов’язково):"
+
+msgid "DNS via HTTPS (DoH)"
+msgstr "DNS через HTTPS (DoH)"
+
+msgid "DNS {ip} não respondeu pela porta 53 (provável bloqueio do roteador ou provedor). Ativar Modo Seguro (DNS via HTTPS, porta 443)?"
+msgstr "DNS-сервер {ip} не відповів через порт 53 (ймовірно, його заблокував маршрутизатор або провайдер). Увімкнути безпечний режим (DNS через HTTPS, порт 443)?"
+
+msgid "Dados solicitados no teste (download / upload)"
+msgstr "Обсяг даних, запитаний для тесту (завантаження / вивантаження)"
+
+msgid "Datacenter do teste"
+msgstr "Центр обробки даних тесту"
+
+msgid "Definir IP Estático (Admin)"
+msgstr "Встановити статичну IP-адресу (потрібні права адміністратора)"
+
+msgid "Desativando o IPv6, aguarde."
+msgstr "Вимкнення IPv6, зачекайте."
+
+msgid "Desativando regra, aguarde."
+msgstr "Вимкнення правила, зачекайте."
+
+msgid "Desativar a regra (Admin)"
+msgstr "Вимкнути правило (потрібні права адміністратора)"
+
+msgid "Desativar o IPv6 em \"{nome}\" pode afetar VPN, Hyper-V e outros programas que dependem dele. Continuar?"
+msgstr "Вимкнення IPv6 для \"{nome}\" може вплинути на VPN, Hyper-V та інші програми, які залежать від нього. Продовжити?"
+
+msgid "Desativar o IPv6 neste adaptador (Admin)"
+msgstr "Вимкнути IPv6 для цього адаптера (потрібні права адміністратора)"
+
+msgid "Descobrir IP Público"
+msgstr "Дізнатися публічну IP-адресу"
+
+msgid "Descrição (opcional):"
+msgstr "Опис (необов’язково):"
+
+msgid "Descrição do adaptador"
+msgstr "Опис адаптера"
+
+msgid "Deseja definir {ip_melhor} ({provedor}) como seu novo servidor DNS primário{sec_txt}?"
+msgstr "Бажаєте встановити {ip_melhor} ({provedor}) як новий основний DNS-сервер{sec_txt}?"
+
+msgid "Desligado"
+msgstr "Вимкнено"
+
+msgid "Desligar Monitor de Conexão (está ativo)"
+msgstr "Вимкнути монітор підключення (увімкнено)"
+
+msgid "Destino"
+msgstr "Призначення"
+
+msgid "Destino alcançado no salto {n}."
+msgstr "Призначення досягнуто на переході {n}."
+
+msgid "Destino não alcançado dentro do limite de saltos."
+msgstr "Призначення не досягнуто в межах обмеження кількості переходів."
+
+msgid "Destino não alcançado: os últimos {n} saltos não responderam."
+msgstr "Призначення не досягнуто: останні {n} переходів не відповіли."
+
+msgid "Desvio padrão"
+msgstr "Стандартне відхилення"
+
+msgid "Detalhes copiados."
+msgstr "Подробиці скопійовано."
+
+msgid "Diagnóstico"
+msgstr "Діагностика"
+
+msgid "Diagnóstico Avançado do Adaptador"
+msgstr "Розширена діагностика адаптера"
+
+msgid "Diagnóstico Avançado do Adaptador (PowerShell)"
+msgstr "Розширена діагностика адаптера (PowerShell)"
+
+msgid "Diagnóstico IPv6 Completo"
+msgstr "Повна діагностика IPv6"
+
+msgid "Diagnóstico de Rede"
+msgstr "Діагностика мережі"
+
+msgid "Digite um número de minutos entre 1 e {max}."
+msgstr "Введіть кількість хвилин від 1 до {max}."
+
+msgid "Dinâmico (DHCP)"
+msgstr "Динамічна (DHCP)"
+
+msgid "Direção"
+msgstr "Напрямок"
+
+msgid "Disponibilidade nesta rede"
+msgstr "Доступність у цій мережі"
+
+msgid "Dispositivos na Rede"
+msgstr "Пристрої в мережі"
+
+msgid "Domínio"
+msgstr "Домен"
+
+msgid "Domínio para testar:"
+msgstr "Домен для перевірки:"
+
+msgid "Download"
+msgstr "Завантаження"
+
+msgid "Duração"
+msgstr "Тривалість"
+
+msgid "Elevado"
+msgstr "З підвищеними правами"
+
+msgid "Endereço IP inválido: {ip}"
+msgstr "Недійсна IP-адреса: {ip}"
+
+msgid "Endereço IPv4"
+msgstr "IPv4-адреса"
+
+msgid "Endereço IPv4 do servidor DNS:"
+msgstr "IPv4-адреса DNS-сервера:"
+
+msgid "Endereço IPv4 inválido: {ip}"
+msgstr "Недійсна IPv4-адреса: {ip}"
+
+msgid "Endereço IPv4:"
+msgstr "IPv4-адреса:"
+
+msgid "Endereço IPv6"
+msgstr "IPv6-адреса"
+
+msgid "Endereço IPv6 global"
+msgstr "Глобальна IPv6-адреса"
+
+msgid "Endereço IPv6 local (link-local)"
+msgstr "Локальна IPv6-адреса каналу (link-local)"
+
+msgid "Endereço IPv6 resolvido"
+msgstr "Визначена IPv6-адреса"
+
+msgid "Endereço MAC"
+msgstr "MAC-адреса"
+
+msgid "Endereço de destino:"
+msgstr "Адреса призначення:"
+
+msgid "Endereço ou host inválido: {host}"
+msgstr "Недійсна адреса або ім’я вузла: {host}"
+
+msgid "Endereços IP remotos (opcional, ex.: 192.168.1.10 ou 10.0.0.0/24):"
+msgstr "Віддалені IP-адреси (необов’язково, наприклад, 192.168.1.10 або 10.0.0.0/24):"
+
+msgid "Entrada"
+msgstr "Вхідні"
+
+msgid "Entrada (tráfego chegando)"
+msgstr "Вхідні (вхідний трафік)"
+
+msgid "Entrada ({n})"
+msgstr "Вхідні ({n})"
+
+msgid "Erro ao alterar o IPv6: {detail}"
+msgstr "Помилка змінення налаштувань IPv6: {detail}"
+
+msgid "Erro ao aplicar a configuração: {detail}"
+msgstr "Помилка застосування налаштувань: {detail}"
+
+msgid "Erro ao aplicar o DNS: {detail}"
+msgstr "Помилка застосування DNS: {detail}"
+
+msgid "Erro ao ativar a regra: {detail}"
+msgstr "Помилка ввімкнення правила: {detail}"
+
+msgid "Erro ao consultar {ip}."
+msgstr "Помилка запиту відомостей про {ip}."
+
+msgid "Erro ao criar a regra: {detail}"
+msgstr "Помилка створення правила: {detail}"
+
+msgid "Erro ao desativar a regra: {detail}"
+msgstr "Помилка вимкнення правила: {detail}"
+
+msgid "Erro ao obter DNS."
+msgstr "Помилка отримання відомостей про DNS."
+
+msgid "Erro ao obter IP."
+msgstr "Помилка отримання IP-адреси."
+
+msgid "Erro ao pingar {host}."
+msgstr "Помилка перевірки доступності {host}."
+
+msgid "Erro ao remover a regra: {detail}"
+msgstr "Помилка видалення правила: {detail}"
+
+msgid "Erro no traceroute."
+msgstr "Помилка трасування маршруту."
+
+msgid "Erro: {detail}"
+msgstr "Помилка: {detail}"
+
+msgid "Específica desta porta"
+msgstr "Лише для цього порту"
+
+msgid "Esta ação precisa de Administrador. O Windows vai pedir permissão: confirme na janela que abrir."
+msgstr "Для виконання цієї дії потрібні права адміністратора. Windows запитає дозвіл: підтвердьте його у вікні, що відкриється."
+
+msgid "Estado"
+msgstr "Стан"
+
+msgid "Estado da conexão"
+msgstr "Стан підключення"
+
+msgid "Estatísticas do Monitor zeradas."
+msgstr "Статистику монітора підключення скинуто."
+
+msgid "Este adaptador já está configurado com este IP estático."
+msgstr "Для цього адаптера вже налаштовано цю статичну IP-адресу."
+
+msgid "Este adaptador já está em modo dinâmico (DHCP)."
+msgstr "Цей адаптер уже використовує динамічну IP-адресу (DHCP)."
+
+msgid "Estável"
+msgstr "Стабільно"
+
+msgid "Ethernet ({iface}, roteador {mac})"
+msgstr "Ethernet ({iface}, маршрутизатор {mac})"
+
+msgid "Excelente"
+msgstr "Відмінно"
+
+msgid "Executando diagnóstico completo de IPv6, aguarde."
+msgstr "Виконання повної діагностики IPv6, зачекайте."
+
+msgid "Executando, aguarde."
+msgstr "Виконання, зачекайте."
+
+msgid "Execuções"
+msgstr "Виконання"
+
+msgid "Existem apenas regras genéricas de programa, que liberam qualquer porta e não são exclusivas da porta {porta}. Nenhuma regra foi criada especificamente para ela."
+msgstr "Існують лише загальні правила для програм, які дозволяють доступ до будь-якого порту й не належать лише до порту {porta}. Спеціально для цього порту не створено жодного правила."
+
+msgid "FALHA"
+msgstr "ПОМИЛКА"
+
+msgid "Fala o estado atual da conexão de internet"
+msgstr "Озвучує поточний стан підключення до інтернету"
+
+msgid "Falar a porcentagem de pr&ogresso nas tarefas longas"
+msgstr "Озвучувати відсоток &виконання тривалих завдань"
+
+msgid "Falhou"
+msgstr "Не вдалося"
+
+msgid "Fim"
+msgstr "Завершення"
+
+msgid "Firewall"
+msgstr "Брандмауер"
+
+msgid "Firewall (submenu)"
+msgstr "Брандмауер (підменю)"
+
+msgid "Fixo (Estático)"
+msgstr "Фіксована (статична)"
+
+msgid "Fuso horário"
+msgstr "Часовий пояс"
+
+msgid "Gateway"
+msgstr "Шлюз"
+
+msgid "Gateway Padrão:"
+msgstr "Основний шлюз:"
+
+msgid "Gerenciar Servidores DNS"
+msgstr "Керувати DNS-серверами"
+
+msgid "Grande, mais preciso em conexões rápidas - 200 MB download, 80 MB upload (4 conexões paralelas)"
+msgstr "Великий, точніший для швидких підключень — 200 МБ завантаження, 80 МБ вивантаження (4 паралельні підключення)"
+
+msgid "Histórico de eventos"
+msgstr "Історія подій"
+
+msgid "Histórico do Monitor de Conexão"
+msgstr "Історія монітора підключення"
+
+msgid "Histórico do Monitor de Conexão - {n} eventos"
+msgstr "Історія монітора підключення — подій: {n}"
+
+msgid "Hora"
+msgstr "Час"
+
+msgid "I&ntervalo de verificação do Monitor (segundos):"
+msgstr "&Інтервал перевірки монітора (секунди):"
+
+msgid "IP"
+msgstr "IP"
+
+msgid "IP Estático OK"
+msgstr "Статичну IP-адресу налаштовано"
+
+msgid "IP Público"
+msgstr "Публічна IP-адреса"
+
+msgid "IP Público: {ip}"
+msgstr "Публічна IP-адреса: {ip}"
+
+msgid "IP copiado."
+msgstr "IP-адресу скопійовано."
+
+msgid "IP de destino"
+msgstr "IP-адреса призначення"
+
+msgid "IP dinâmico ativado"
+msgstr "Динамічну IP-адресу ввімкнено"
+
+msgid "IP inválido em {campo}: {valor}"
+msgstr "Недійсна IP-адреса в полі {campo}: {valor}"
+
+msgid "IP liberado"
+msgstr "IP-адресу звільнено"
+
+msgid "IP para consultar:"
+msgstr "IP-адреса для запиту:"
+
+msgid "IP público usado no teste"
+msgstr "Публічна IP-адреса, використана під час тесту"
+
+msgid "IP remoto"
+msgstr "Віддалена IP-адреса"
+
+msgid "IP {ip} não encontrado ou privado."
+msgstr "IP-адресу {ip} не знайдено або вона приватна."
+
+msgid "IPv6"
+msgstr "IPv6"
+
+msgid "IPv6 (submenu)"
+msgstr "IPv6 (підменю)"
+
+msgid "IPv6 ativado"
+msgstr "IPv6 увімкнено"
+
+msgid "IPv6 ativado em {nome}. Aguarde cerca de 20 segundos antes de rodar o diagnóstico."
+msgstr "IPv6 увімкнено для {nome}. Зачекайте приблизно 20 секунд перед запуском діагностики."
+
+msgid "IPv6 desativado"
+msgstr "IPv6 вимкнено"
+
+msgid "IPv6 desativado em {nome}."
+msgstr "IPv6 вимкнено для {nome}."
+
+msgid "IPv6 funcionando."
+msgstr "IPv6 працює."
+
+msgid "IPv6 funcionando: conexão de saída para a internet confirmada."
+msgstr "IPv6 працює: підтверджено вихідне підключення до інтернету."
+
+msgid "IPv6 nos Adaptadores"
+msgstr "IPv6 на адаптерах"
+
+msgid "IPv6 parece estar desativado neste adaptador. Use \"Ativar ou Desativar IPv6 no Adaptador\" no menu IPv6."
+msgstr "Схоже, IPv6 вимкнено для цього адаптера. Скористайтеся пунктом \"Увімкнути або вимкнути IPv6 для адаптера\" у меню IPv6."
+
+msgid "IPv6 presente, mas sem conexão."
+msgstr "IPv6 наявний, але підключення немає."
+
+msgid "IPv6 presente, mas sem internet."
+msgstr "IPv6 наявний, але доступу до інтернету немає."
+
+msgid "Informações e Senha Wi-Fi"
+msgstr "Відомості про Wi-Fi та пароль"
+
+msgid "Informe o DNS primário."
+msgstr "Вкажіть основний DNS-сервер."
+
+msgid "Informe o caminho do programa."
+msgstr "Вкажіть шлях до програми."
+
+msgid "Instável"
+msgstr "Нестабільно"
+
+msgid "Interface"
+msgstr "Інтерфейс"
+
+msgid "Interface de Rede (Ctrl+Tab para alternar):"
+msgstr "Мережевий інтерфейс (Ctrl+Tab для перемикання):"
+
+msgid "Interface de rede definida como automática."
+msgstr "Вибір мережевого інтерфейсу налаштовано на автоматичний."
+
+msgid "Interface de rede definida como {name}."
+msgstr "Мережевий інтерфейс встановлено на {name}."
+
+msgid "Interface não detectada."
+msgstr "Інтерфейс не виявлено."
+
+msgid "Início"
+msgstr "Початок"
+
+msgid "Jitter"
+msgstr "Джитер"
+
+msgid "Jitter (DNS/internet)"
+msgstr "Джитер (DNS/інтернет)"
+
+msgid "Jitter ({iface})"
+msgstr "Джитер ({iface})"
+
+msgid "Jitter: {j} ms"
+msgstr "Джитер: {j} мс"
+
+msgid "Já existe uma base local, baixada em {data}, com {n} fabricantes."
+msgstr "Уже є локальна база даних, завантажена {data}, що містить виробників: {n}."
+
+msgid "Latência"
+msgstr "Затримка"
+
+msgid "Latência alta"
+msgstr "Висока затримка"
+
+msgid "Latência do teste"
+msgstr "Затримка під час тесту"
+
+msgid "Latência máxima"
+msgstr "Максимальна затримка"
+
+msgid "Latência média"
+msgstr "Середня затримка"
+
+msgid "Latência média (DNS/internet)"
+msgstr "Середня затримка (DNS/інтернет)"
+
+msgid "Latência média ({iface} - roteador)"
+msgstr "Середня затримка ({iface} — маршрутизатор)"
+
+msgid "Latência média: {ms} ms"
+msgstr "Середня затримка: {ms} мс"
+
+msgid "Latência mínima"
+msgstr "Мінімальна затримка"
+
+msgid "Latência mínima / máxima (DNS/internet)"
+msgstr "Мінімальна / максимальна затримка (DNS/інтернет)"
+
+msgid "Latência mínima / máxima ({iface})"
+msgstr "Мінімальна / максимальна затримка ({iface})"
+
+msgid "Latência normalizada: {ms} ms."
+msgstr "Затримка нормалізувалася: {ms} мс."
+
+msgid "Ligado"
+msgstr "Увімкнено"
+
+msgid "Ligar Monitor de Conexão (está desligado)"
+msgstr "Увімкнути монітор підключення (вимкнено)"
+
+msgid "Limite de saltos (deixe em branco para usar o padrão: {default}):"
+msgstr "Максимальна кількість переходів (залиште порожнім, щоб використати початкове значення: {default}):"
+
+msgid "Limite padrão de &saltos do Traceroute:"
+msgstr "Початкове обмеження кількості &переходів під час трасування маршруту:"
+
+msgid "Limpar Cache DNS"
+msgstr "Очистити кеш DNS"
+
+msgid "Limpar Cache DNS (Admin)"
+msgstr "Очистити кеш DNS (потрібні права адміністратора)"
+
+msgid "Limpar as duas abas"
+msgstr "Очистити обидві вкладки"
+
+msgid "Limpar esta aba"
+msgstr "Очистити цю вкладку"
+
+msgid "Linha copiada."
+msgstr "Рядок скопійовано."
+
+msgid "Lista copiada."
+msgstr "Список скопійовано."
+
+msgid "Lista salva - {n} servidor(es) DNS."
+msgstr "Список збережено — DNS-серверів: {n}."
+
+msgid "Lista salva vazia - a Busca de Melhor DNS não vai ter nenhum servidor para testar até que você adicione algum aqui."
+msgstr "Збережено порожній список — пошук найкращого DNS-сервера не матиме серверів для перевірки, доки ви не додасте їх сюди."
+
+msgid "Localizar IP"
+msgstr "Визначити місцезнаходження за IP-адресою"
+
+msgid "Localizar IP Externo"
+msgstr "Визначити місцезнаходження за зовнішньою IP-адресою"
+
+msgid "MAC copiado."
+msgstr "MAC-адресу скопійовано."
+
+msgid "MTU"
+msgstr "MTU"
+
+msgid "Medindo download."
+msgstr "Вимірювання швидкості завантаження."
+
+msgid "Medindo upload."
+msgstr "Вимірювання швидкості вивантаження."
+
+msgid "Melhor DNS Aplicado"
+msgstr "Найкращий DNS-сервер застосовано"
+
+msgid "Melhor DNS Encontrado"
+msgstr "Знайдено найкращий DNS-сервер"
+
+msgid "Metadados do Cloudflare"
+msgstr "Метадані Cloudflare"
+
+msgid "Minhas ações ({n})"
+msgstr "Мої дії ({n})"
+
+msgid "Modo"
+msgstr "Режим"
+
+msgid "Modo Seguro Ativo"
+msgstr "Безпечний режим увімкнено"
+
+msgid "Modo de IP"
+msgstr "Режим IP"
+
+msgid "Monitor ativado. NVDA avisará sobre quedas de rede."
+msgstr "Монітор увімкнено. NVDA повідомлятиме про втрату мережевого підключення."
+
+msgid "Monitor ativo (ligado há {dur} no total). {n} rede(s) visitada(s) nesta sessão."
+msgstr "Монітор увімкнено (загальний час роботи: {dur}). Мереж, відвіданих протягом цього сеансу: {n}."
+
+msgid "Monitor ativo, ainda aguardando a primeira verificação."
+msgstr "Монітор увімкнено, очікується перша перевірка."
+
+msgid "Monitor de Conexão"
+msgstr "Монітор підключення"
+
+msgid "Monitor de Conexão (submenu)"
+msgstr "Монітор підключення (підменю)"
+
+msgid "Monitor desativado."
+msgstr "Монітор вимкнено."
+
+msgid "Monitor pausado até {hora}."
+msgstr "Роботу монітора призупинено до {hora}."
+
+msgid "Monitor pausado por {min} min, até {hora}."
+msgstr "Роботу монітора призупинено на {min} хв, до {hora}."
+
+msgid "Monitor retomado."
+msgstr "Роботу монітора відновлено."
+
+msgid "Monitorando esta rede há"
+msgstr "Тривалість моніторингу цієї мережі"
+
+msgid "Máscara"
+msgstr "Маска"
+
+msgid "Máscara Sub-rede:"
+msgstr "Маска підмережі:"
+
+msgid "Máxima: {ms} ms"
+msgstr "Максимальна: {ms} мс"
+
+msgid "Médio, padrão - 25 MB download, 5 MB upload"
+msgstr "Середній, початковий — 25 МБ завантаження, 5 МБ вивантаження"
+
+msgid "Métrica de rota"
+msgstr "Метрика маршруту"
+
+msgid "Mínima: {ms} ms"
+msgstr "Мінімальна: {ms} мс"
+
+msgid "Nenhum DNS encontrado."
+msgstr "DNS-серверів не знайдено."
+
+msgid "Nenhum adaptador com IPv6 encontrado."
+msgstr "Адаптерів із підтримкою IPv6 не знайдено."
+
+msgid "Nenhum comando do add-on registrado ainda."
+msgstr "У журналі ще немає жодної команди додатка."
+
+msgid "Nenhum comando registrado ainda."
+msgstr "У журналі ще немає жодної команди."
+
+msgid "Nenhum comando registrado."
+msgstr "Жодної команди не зареєстровано."
+
+msgid "Nenhum comando seu registrado ainda."
+msgstr "У журналі ще немає жодної вашої команди."
+
+msgid "Nenhum dispositivo encontrado."
+msgstr "Пристроїв не знайдено."
+
+msgid "Nenhum dos servidores DNS testados respondeu. Verifique sua conexão com a internet."
+msgstr "Жоден із перевірених DNS-серверів не відповів. Перевірте підключення до інтернету."
+
+msgid "Nenhum endereço IPv6 encontrado nesta interface."
+msgstr "На цьому інтерфейсі не знайдено жодної IPv6-адреси."
+
+msgid "Nenhum evento do Monitor registrado ainda."
+msgstr "У моніторі ще не зареєстровано жодної події."
+
+msgid "Nenhum evento registrado nesta rede."
+msgstr "У цій мережі не зареєстровано жодної події."
+
+msgid "Nenhum salto encontrado."
+msgstr "Не знайдено жодного переходу."
+
+msgid "Nenhuma porta em escuta encontrada."
+msgstr "Не знайдено жодного порту, що прослуховується."
+
+msgid "Nenhuma rede Wi-Fi conectada no momento."
+msgstr "Наразі немає підключення до мережі Wi-Fi."
+
+msgid "Nenhuma rede Wi-Fi."
+msgstr "Немає мережі Wi-Fi."
+
+msgid "Nenhuma regra de entrada ativa."
+msgstr "Немає активних правил для вхідних підключень."
+
+msgid "Nenhuma regra de firewall ativa encontrada."
+msgstr "Не знайдено активних правил брандмауера."
+
+msgid "Nenhuma regra de saída ativa."
+msgstr "Немає активних правил для вихідних підключень."
+
+msgid "Network Tools"
+msgstr "Мережеві інструменти"
+
+msgid "Nome"
+msgstr "Назва"
+
+msgid "Nome copiado."
+msgstr "Назву скопійовано."
+
+msgid "Nome da regra"
+msgstr "Назва правила"
+
+msgid "Nome da regra:"
+msgstr "Назва правила:"
+
+msgid "Nome do computador"
+msgstr "Ім’я комп’ютера"
+
+msgid "Novo IP solicitado"
+msgstr "Запитано нову IP-адресу"
+
+msgid "Não"
+msgstr "Ні"
+
+msgid "Não encontrada"
+msgstr "Не знайдено"
+
+msgid "Não foi possível abrir o navegador."
+msgstr "Не вдалося відкрити браузер."
+
+msgid "Não foi possível baixar a base de fabricantes ({erro})."
+msgstr "Не вдалося завантажити базу даних виробників ({erro})."
+
+msgid "Não foi possível configurar o DNS secundário: {detail}"
+msgstr "Не вдалося налаштувати додатковий DNS-сервер: {detail}"
+
+msgid "Não foi possível confirmar o DNS {ip} pela porta 53 (isso costuma indicar bloqueio pelo roteador ou pelo provedor de internet). O Modo Seguro (DNS via HTTPS) não está disponível para este servidor, porque ele não é um provedor público com suporte documentado a DNS criptografado. Tente novamente com um provedor como Google (8.8.8.8), Cloudflare (1.1.1.1) ou Quad9 (9.9.9.9)."
+msgstr "Не вдалося підтвердити роботу DNS-сервера {ip} через порт 53 (зазвичай це вказує на блокування маршрутизатором або інтернет-провайдером). Безпечний режим (DNS через HTTPS) недоступний для цього сервера, оскільки він не є публічним DNS-сервером із задокументованою підтримкою зашифрованого DNS. Спробуйте ще раз, скориставшись сервером Google (8.8.8.8), Cloudflare (1.1.1.1) або Quad9 (9.9.9.9)."
+
+msgid "Não foi possível consultar o status do firewall. Ele pode estar bloqueado por política de grupo ou o serviço pode não estar respondendo."
+msgstr "Не вдалося отримати стан брандмауера. Можливо, доступ заблоковано груповою політикою або служба не відповідає."
+
+msgid "Não foi possível consultar. O PowerShell pode não estar disponível neste computador (às vezes bloqueado por política do sistema) ou a consulta falhou. O restante do Network Tools continua funcionando normalmente sem ele."
+msgstr "Не вдалося отримати відомості. Можливо, PowerShell недоступний на цьому комп’ютері (іноді його блокує системна політика) або запит завершився помилкою. Решта функцій додатка «Мережеві інструменти» продовжує працювати без нього."
+
+msgid "Não foi possível copiar."
+msgstr "Не вдалося скопіювати."
+
+msgid "Não foi possível detectar a rede local."
+msgstr "Не вдалося виявити локальну мережу."
+
+msgid "Não foi possível determinar seu DNS atual."
+msgstr "Не вдалося визначити ваш поточний DNS-сервер."
+
+msgid "Não foi possível medir a velocidade da internet ({detail})."
+msgstr "Не вдалося виміряти швидкість інтернету ({detail})."
+
+msgid "Não foi possível obter o IP público."
+msgstr "Не вдалося отримати публічну IP-адресу."
+
+msgid "Não foi possível pedir Administrador ao Windows (erro {n})."
+msgstr "Не вдалося запросити права адміністратора у Windows (помилка {n})."
+
+msgid "Não foi possível resolver o nome do servidor do teste. Verifique o DNS e a conexão com a internet."
+msgstr "Не вдалося визначити IP-адресу сервера тестування за його назвою. Перевірте DNS і підключення до інтернету."
+
+msgid "Não foi possível salvar a lista."
+msgstr "Не вдалося зберегти список."
+
+msgid "Não foi possível salvar o arquivo."
+msgstr "Не вдалося зберегти файл."
+
+msgid "Número da porta (1 a 65535):"
+msgstr "Номер порту (від 1 до 65535):"
+
+msgid "Número de pacotes (deixe em branco para usar o padrão: {default}):"
+msgstr "Кількість пакетів (залиште порожнім, щоб використати початкове значення: {default}):"
+
+msgid "O DNS não retornou nenhum endereço IPv6 (AAAA) para este domínio."
+msgstr "DNS не повернув жодної IPv6-адреси (запису AAAA) для цього домену."
+
+msgid "O DNS secundário usa a porta 53 tradicional, não o Modo Seguro - se o mesmo bloqueio afetar esse servidor, o Windows deve usar o primário normalmente."
+msgstr "Додатковий DNS-сервер використовує звичайний порт 53, а не безпечний режим. Якщо це саме блокування вплине й на цей сервер, Windows має продовжити використовувати основний DNS-сервер."
+
+msgid "O Modo Seguro também não funcionou: o servidor {ip} não respondeu pela porta 443 (HTTPS). Isso pode indicar um bloqueio mais amplo da rede, ou que o serviço esteja temporariamente indisponível."
+msgstr "Безпечний режим також не спрацював: сервер {ip} не відповів через порт 443 (HTTPS). Це може вказувати на ширше блокування в мережі або на тимчасову недоступність служби."
+
+msgid "O PowerShell demorou demais para responder (máquina lenta ou antivírus verificando). Tente novamente em alguns instantes."
+msgstr "PowerShell надто довго відповідає (повільний комп’ютер або антивірусне сканування). Спробуйте ще раз за кілька секунд."
+
+msgid "O PowerShell está bloqueado neste computador (política de execução, AppLocker ou política de grupo). Este recurso precisa dele; peça ao administrador para liberar ou use as demais ferramentas do Network Tools."
+msgstr "PowerShell заблоковано на цьому комп’ютері (політика виконання, AppLocker або групова політика). Ця функція потребує PowerShell; попросіть адміністратора дозволити його використання або скористайтеся іншими інструментами додатка «Мережеві інструменти»."
+
+msgid "O PowerShell não foi encontrado neste computador. Este recurso precisa dele; o restante do Network Tools continua funcionando."
+msgstr "На цьому комп’ютері не знайдено PowerShell. Ця функція потребує PowerShell; решта функцій додатка «Мережеві інструменти» продовжує працювати."
+
+msgid "O Windows está bloqueando o acesso às informações de Wi-Fi porque o serviço de Localização do sistema está desativado. Abra as Configurações, vá em Privacidade e segurança, Localização, e ative o serviço de Localização. Depois tente novamente."
+msgstr "Windows блокує доступ до відомостей про Wi-Fi, оскільки системну службу визначення розташування вимкнено. Відкрийте «Параметри», перейдіть до розділу «Конфіденційність і безпека», «Розташування» та ввімкніть служби визначення розташування. Потім спробуйте ще раз."
+
+msgid "O acesso ao serviço do Firewall do Windows foi negado, provavelmente por política de grupo. Peça ao administrador do computador."
+msgstr "У доступі до служби брандмауера Windows відмовлено, ймовірно, через групову політику. Зверніться до адміністратора комп’ютера."
+
+msgid "O comando elevado não devolveu resultado."
+msgstr "Команда, виконана з підвищеними правами, не повернула результату."
+
+msgid "O monitor de conexão está desligado no momento."
+msgstr "Наразі монітор підключення вимкнено."
+
+msgid "O registro de comandos está desligado nas configurações do Network Tools."
+msgstr "Ведення журналу команд вимкнено в налаштуваннях додатка «Мережеві інструменти»."
+
+msgid "O roteador também não está respondendo."
+msgstr "Маршрутизатор також не відповідає."
+
+msgid "O servidor do teste não respondeu a tempo. A conexão pode estar muito lenta ou um firewall pode estar descartando o tráfego."
+msgstr "Сервер тестування не відповів вчасно. Можливо, підключення надто повільне або брандмауер відхиляє трафік."
+
+msgid "O serviço do Firewall do Windows (Windows Defender Firewall) está parado. Inicie o serviço no gerenciador de serviços do Windows ou peça ao administrador; em redes corporativas ele pode estar desativado por política de grupo."
+msgstr "Служба брандмауера Windows (брандмауер Захисника Windows) зупинена. Запустіть службу в диспетчері служб Windows або зверніться до адміністратора; у корпоративних мережах її може бути вимкнено груповою політикою."
+
+msgid "O serviço do Firewall do Windows não existe neste computador. Pode haver outro firewall instalado ou o serviço foi removido por política do sistema."
+msgstr "На цьому комп’ютері немає служби брандмауера Windows. Можливо, встановлено інший брандмауер або службу видалено системною політикою."
+
+msgid "O teste funcionou, mas houve erro ao aplicar a configuração: {detail}"
+msgstr "Тест пройшов успішно, але під час застосування налаштувань виникла помилка: {detail}"
+
+msgid "O teste via HTTPS funcionou, mas este Windows não aceitou o registro de DNS criptografado: {detail} Esse recurso requer uma versão mais recente do Windows 10 ou 11."
+msgstr "Тест через HTTPS пройшов успішно, але ця версія Windows не дозволила зареєструвати зашифрований DNS: {detail} Для цієї функції потрібна новіша версія Windows 10 або 11."
+
+msgid "OK"
+msgstr "Гаразд"
+
+msgid "Observação"
+msgstr "Примітка"
+
+msgid "Ocorreu um erro inesperado. Detalhes no log do NVDA."
+msgstr "Сталася неочікувана помилка. Подробиці в журналі NVDA."
+
+msgid "Organização"
+msgstr "Організація"
+
+msgid "Pacotes enviados"
+msgstr "Надіслано пакетів"
+
+msgid "Pacotes enviados com erro"
+msgstr "Надіслано пакетів із помилками"
+
+msgid "Pacotes enviados descartados"
+msgstr "Відкинуто вихідних пакетів"
+
+msgid "Pacotes recebidos"
+msgstr "Отримано пакетів"
+
+msgid "Pacotes recebidos com erro"
+msgstr "Отримано пакетів із помилками"
+
+msgid "Pacotes recebidos descartados"
+msgstr "Відкинуто вхідних пакетів"
+
+msgid "Parece haver um proxy exigindo autenticação ou barrando a conexão. Em redes corporativas, peça ao administrador para liberar o acesso à internet ou configure o proxy do Windows."
+msgstr "Схоже, проксі-сервер вимагає автентифікації або блокує підключення. У корпоративних мережах попросіть адміністратора дозволити доступ до інтернету або налаштуйте проксі-сервер Windows."
+
+msgid "Parâmetros e lista de servidores DNS restaurados para os valores de fábrica."
+msgstr "Параметри та список DNS-серверів відновлено до початкових значень."
+
+msgid "Parâmetros restaurados para os valores de fábrica. A lista de servidores DNS foi mantida."
+msgstr "Початкові параметри відновлено. Список DNS-серверів збережено без змін."
+
+msgid "Parâmetros restaurados, mas não foi possível restaurar a lista de servidores DNS."
+msgstr "Початкові параметри відновлено, але не вдалося відновити список DNS-серверів."
+
+msgid "Pausar o Monitor"
+msgstr "Призупинити монітор"
+
+msgid "País"
+msgstr "Країна"
+
+msgid "Pedido de Administrador cancelado."
+msgstr "Запит прав адміністратора скасовано."
+
+msgid "Pequeno (mais rápido, menos preciso) - 5 MB download, 2 MB upload"
+msgstr "Малий (швидший, менш точний) — 5 МБ завантаження, 2 МБ вивантаження"
+
+msgid "Perda de pacotes"
+msgstr "Втрата пакетів"
+
+msgid "Perda de pacotes (20 pacotes para {host})"
+msgstr "Втрата пакетів (20 пакетів до {host})"
+
+msgid "Perda: {p}% ({recv} de {sent} consultas responderam)"
+msgstr "Втрата: {p}% (відповідей: {recv} із {sent} запитів)"
+
+msgid "Perfis"
+msgstr "Профілі"
+
+msgid "Perfis de Rede"
+msgstr "Мережеві профілі"
+
+msgid "Permite conexões de ENTRADA em {alvo}, vindas de {escopo}, até remover a regra depois. Continuar?"
+msgstr "Дозволяє ВХІДНІ підключення до {alvo} з {escopo}, доки ви не видалите правило. Продовжити?"
+
+msgid "Permitir"
+msgstr "Дозволити"
+
+msgid "Pico de latência"
+msgstr "Пікова затримка"
+
+msgid "Pilha TCP/IP resetada (reinicie o computador)"
+msgstr "Стек TCP/IP скинуто (перезавантажте комп’ютер)"
+
+msgid "Pilha Winsock resetada (reinicie o computador)"
+msgstr "Стек Winsock скинуто (перезавантажте комп’ютер)"
+
+msgid "Pilha resetada (reinicie o PC)"
+msgstr "Стек скинуто (перезавантажте комп’ютер)"
+
+msgid "Ping"
+msgstr "Ping"
+
+msgid "Ping - {host}"
+msgstr "Ping — {host}"
+
+msgid "Ping Inteligente"
+msgstr "Розумний Ping"
+
+msgid "Ping TCP - {host}:{porta}"
+msgstr "Ping TCP — {host}:{porta}"
+
+msgid "Ping para {host}, aguarde."
+msgstr "Перевірка доступності {host}, зачекайте."
+
+msgid "Pingar este dispositivo"
+msgstr "Перевірити доступність цього пристрою"
+
+msgid "Pingar este endereço"
+msgstr "Перевірити доступність цієї адреси"
+
+msgid "Pingar este salto"
+msgstr "Перевірити доступність цього переходу"
+
+msgid "Por quantos minutos pausar o Monitor (de 1 a {max})?"
+msgstr "На скільки хвилин призупинити монітор (від 1 до {max})?"
+
+msgid "Porta"
+msgstr "Порт"
+
+msgid "Porta 53 Bloqueada"
+msgstr "Порт 53 заблоковано"
+
+msgid "Porta TCP (opcional - deixe em branco para ping ICMP normal):"
+msgstr "Порт TCP (необов’язково — залиште порожнім для звичайної перевірки ICMP):"
+
+msgid "Porta TCP para testar em {ip}:"
+msgstr "Порт TCP для перевірки на {ip}:"
+
+msgid "Porta inválida - use um número entre 1 e 65535, ou deixe o campo em branco para ping ICMP normal."
+msgstr "Недійсний порт — використовуйте число від 1 до 65535 або залиште поле порожнім для звичайної перевірки ICMP."
+
+msgid "Porta inválida - use um número entre 1 e 65535."
+msgstr "Недійсний порт — використовуйте число від 1 до 65535."
+
+msgid "Porta inválida: {porta}"
+msgstr "Недійсний порт: {porta}"
+
+msgid "Porta local"
+msgstr "Локальний порт"
+
+msgid "Porta, lista ou intervalo (ex.: 80, 443 ou 5000-5010) - se a regra for baseada em porta:"
+msgstr "Порт, список або діапазон (наприклад, 80, 443 або 5000-5010) — якщо правило створюється для порту:"
+
+msgid "Portas Realmente Escutando Agora"
+msgstr "Порти, що наразі дійсно прослуховуються"
+
+msgid "Portas em Escuta"
+msgstr "Порти, що прослуховуються"
+
+msgid "Pressione Escape para cancelar."
+msgstr "Натисніть Escape, щоб скасувати."
+
+msgid "Privado"
+msgstr "Приватний"
+
+msgid "Processo"
+msgstr "Процес"
+
+msgid "Programa"
+msgstr "Програма"
+
+msgid "Protocolo"
+msgstr "Протокол"
+
+msgid "Protocolo - digite 4 para IPv4, 6 para IPv6, ou deixe em branco para automático:"
+msgstr "Протокол — введіть 4 для IPv4, 6 для IPv6 або залиште порожнім для автоматичного вибору:"
+
+msgid "Provedor"
+msgstr "Провайдер"
+
+msgid "Provedor não oferece IPv6."
+msgstr "Провайдер не надає IPv6."
+
+msgid "Público"
+msgstr "Загальнодоступний"
+
+msgid "QUALQUER endereço"
+msgstr "БУДЬ-ЯКА адреса"
+
+msgid "Quantidade de servidores no &ranking da Busca de Melhor DNS:"
+msgstr "Кількість серверів у &рейтингу пошуку найкращого DNS-сервера:"
+
+msgid "Quantidade padrão de pacotes do &Ping:"
+msgstr "Початкова кількість пакетів для &Ping:"
+
+msgid "Queda de conexão"
+msgstr "Втрата підключення"
+
+msgid "Quedas nesta rede"
+msgstr "Випадків втрати підключення в цій мережі"
+
+msgid "Ranking dos servidores testados (mais rápido primeiro):"
+msgstr "Рейтинг перевірених серверів (найшвидші на початку):"
+
+msgid "Rastreio de Rota"
+msgstr "Трасування маршруту"
+
+msgid "Rede"
+msgstr "Мережа"
+
+msgid "Rede alterada - agora monitorando {rede} ({target})."
+msgstr "Мережу змінено — тепер відстежується {rede} ({target})."
+
+msgid "Rede {rede}, {n} endereços."
+msgstr "Мережа {rede}, адрес: {n}."
+
+msgid "Rede: {rede}"
+msgstr "Мережа: {rede}"
+
+msgid "Rede: {rede} (varrido: {bloco})"
+msgstr "Мережа: {rede} (проскановано: {bloco})"
+
+msgid "Registrar DNS Novamente"
+msgstr "Повторно зареєструвати DNS"
+
+msgid "Registrar DNS Novamente (Admin)"
+msgstr "Повторно зареєструвати DNS (потрібні права адміністратора)"
+
+msgid "Registrar os co&mandos executados (item Registro de Comandos do menu)"
+msgstr "Записувати виконані &команди (пункт меню «Журнал команд»)"
+
+msgid "Registro de Comandos"
+msgstr "Журнал команд"
+
+msgid "Registro de Comandos - {n} comandos"
+msgstr "Журнал команд — команд: {n}"
+
+msgid "Registro limpo."
+msgstr "Журнал очищено."
+
+msgid "Registro salvo em {caminho}."
+msgstr "Журнал збережено в {caminho}."
+
+msgid "Regra"
+msgstr "Правило"
+
+msgid "Regra ativada: {nome}"
+msgstr "Правило увімкнено: {nome}"
+
+msgid "Regra criada com sucesso"
+msgstr "Правило успішно створено"
+
+msgid "Regra de Firewall Criada"
+msgstr "Правило брандмауера створено"
+
+msgid "Regra de firewall permitindo"
+msgstr "Дозвільне правило брандмауера"
+
+msgid "Regra desativada: {nome}"
+msgstr "Правило вимкнено: {nome}"
+
+msgid "Regra removida: {nome}"
+msgstr "Правило видалено: {nome}"
+
+msgid "Regras de Firewall Ativas"
+msgstr "Активні правила брандмауера"
+
+msgid "Removendo regra, aguarde."
+msgstr "Видалення правила, зачекайте."
+
+msgid "Remover a regra (Admin)"
+msgstr "Видалити правило (потрібні права адміністратора)"
+
+msgid "Renovar IP"
+msgstr "Поновити IP-адресу"
+
+msgid "Renovar IP (Admin)"
+msgstr "Поновити IP-адресу (потрібні права адміністратора)"
+
+msgid "Reparo Completo"
+msgstr "Повне відновлення"
+
+msgid "Reparo Completo (Admin)"
+msgstr "Повне відновлення (потрібні права адміністратора)"
+
+msgid "Reparo e Limpeza DNS"
+msgstr "Відновлення й очищення DNS"
+
+msgid "Reparo e Limpeza DNS (submenu)"
+msgstr "Відновлення й очищення DNS (підменю)"
+
+msgid "Reseta a pilha de sockets do Windows - exige reiniciar o computador. Continuar?"
+msgstr "Скидає стек сокетів Windows. Потрібно перезавантажити комп’ютер. Продовжити?"
+
+msgid "Reseta toda a configuração TCP/IP para os padrões de fábrica - exige reiniciar o computador. Continuar?"
+msgstr "Скидає всі налаштування TCP/IP до початкових значень. Потрібно перезавантажити комп’ютер. Продовжити?"
+
+msgid "Resetar Pilha TCP/IP"
+msgstr "Скинути стек TCP/IP"
+
+msgid "Resetar Pilha TCP/IP (Admin)"
+msgstr "Скинути стек TCP/IP (потрібні права адміністратора)"
+
+msgid "Resetar Pilha Winsock"
+msgstr "Скинути стек Winsock"
+
+msgid "Resetar Pilha Winsock (Admin)"
+msgstr "Скинути стек Winsock (потрібні права адміністратора)"
+
+msgid "Resposta"
+msgstr "Відповідь"
+
+msgid "Resposta copiada."
+msgstr "Відповідь скопійовано."
+
+msgid "Resposta inválida."
+msgstr "Недійсна відповідь."
+
+msgid "Rest&aurar padrões"
+msgstr "Відновити п&очаткові параметри"
+
+msgid "Restaurar padrões"
+msgstr "Відновити початкові параметри"
+
+msgid "Restaurar também a lista de servidores DNS para a lista padrão? Os servidores que você adicionou ou removeu serão perdidos."
+msgstr "Також відновити початковий список DNS-серверів? Зміни, внесені шляхом додавання або видалення серверів, буде втрачено."
+
+msgid "Restaurar todos os parâmetros do Network Tools para os valores de fábrica? Sua lista personalizada de servidores DNS não será alterada."
+msgstr "Відновити початкові значення всіх параметрів додатка «Мережеві інструменти»? Ваш користувацький список DNS-серверів не зміниться."
+
+msgid "Resultado"
+msgstr "Результат"
+
+msgid "Retomar o Monitor (pausado até {hora})"
+msgstr "Відновити роботу монітора (призупинено до {hora})"
+
+msgid "Revertendo para DHCP, aguarde."
+msgstr "Повернення до DHCP, зачекайте."
+
+msgid "Rota padrão IPv6 na rede"
+msgstr "Основний маршрут IPv6 у мережі"
+
+msgid "Roteador não entrega IPv6."
+msgstr "Маршрутизатор не надає IPv6."
+
+msgid "Roteador testado (rede local)"
+msgstr "Перевірений маршрутизатор (локальна мережа)"
+
+msgid "Salto {n}: sem resposta (roteador não responde a ICMP)"
+msgstr "Перехід {n}: немає відповіді (маршрутизатор не відповідає на ICMP)"
+
+msgid "Salto {n}: {ip} - {ms} ms"
+msgstr "Перехід {n}: {ip} — {ms} мс"
+
+msgid "Salvar Registro de Comandos"
+msgstr "Зберегти журнал команд"
+
+msgid "Salvar as duas abas em arquivo"
+msgstr "Зберегти обидві вкладки у файл"
+
+msgid "Salvar esta aba em arquivo"
+msgstr "Зберегти цю вкладку у файл"
+
+msgid "Salvar histórico do Monitor"
+msgstr "Зберегти історію монітора"
+
+msgid "Salvar o histórico em arquivo"
+msgstr "Зберегти історію у файл"
+
+msgid "Saída"
+msgstr "Вихідні"
+
+msgid "Saída (tráfego saindo)"
+msgstr "Вихідні (вихідний трафік)"
+
+msgid "Saída ({n})"
+msgstr "Вихідні ({n})"
+
+msgid "Segundo plano do add-on ({n})"
+msgstr "Фонова робота додатка ({n})"
+
+msgid "Sem conexão há {dur}"
+msgstr "Немає підключення вже {dur}"
+
+msgid "Sem resposta de {host} na porta {porta}."
+msgstr "Немає відповіді від {host} на порту {porta}."
+
+msgid "Sem resposta de {host}."
+msgstr "Немає відповіді від {host}."
+
+msgid "Senha"
+msgstr "Пароль"
+
+msgid "Servidor DNS"
+msgstr "DNS-сервер"
+
+msgid "Servidor testado (internet)"
+msgstr "Перевірений сервер (інтернет)"
+
+msgid "Servidor {n}"
+msgstr "Сервер {n}"
+
+msgid "Servidor: {ip}{provedor}"
+msgstr "Сервер: {ip}{provedor}"
+
+msgid "Servidores DNS"
+msgstr "DNS-сервери"
+
+msgid "Servidores DNS:"
+msgstr "DNS-сервери:"
+
+msgid "Setas para navegar, Enter para ativar, Escape para fechar:"
+msgstr "Стрілки для навігації, Enter для активації, Escape для закриття:"
+
+msgid "Setas para navegar, Enter para ver as ações do item, Escape para fechar:"
+msgstr "Стрілки для навігації, Enter для перегляду дій з елементом, Escape для закриття:"
+
+msgid "Seu DNS atual ({ip} - {provedor}) já é o mais rápido e estável entre os {n} servidores testados, com {ms} ms de latência e {j} ms de jitter. Nenhuma alteração é necessária."
+msgstr "Ваш поточний DNS-сервер ({ip} — {provedor}) уже є найшвидшим і найстабільнішим серед {n} перевірених серверів із затримкою {ms} мс і джитером {j} мс. Змінювати налаштування не потрібно."
+
+msgid "Seu DNS atual ({ip} - {provedor}) já é o mais rápido entre os {n} servidores testados, com {ms} ms de latência. Nenhuma alteração é necessária."
+msgstr "Ваш поточний DNS-сервер ({ip} — {provedor}) уже є найшвидшим серед {n} перевірених серверів із затримкою {ms} мс. Змінювати налаштування не потрібно."
+
+msgid "Seu DNS atual ({ip}) não respondeu dentro do tempo limite."
+msgstr "Ваш поточний DNS-сервер ({ip}) не відповів протягом установленого часу очікування."
+
+msgid "Seu DNS atual é {ip} ({ms} ms)."
+msgstr "Ваш поточний DNS-сервер — {ip} ({ms} мс)."
+
+msgid "Sim"
+msgstr "Так"
+
+msgid "Sinal"
+msgstr "Сигнал"
+
+msgid "Sons"
+msgstr "Звуки"
+
+msgid "Status"
+msgstr "Стан"
+
+msgid "Status de IP e Gateway"
+msgstr "Стан IP-адреси та шлюзу"
+
+msgid "Status do Firewall por Perfil"
+msgstr "Стан брандмауера за профілями"
+
+msgid "Status do Monitor de Conexão"
+msgstr "Стан монітора підключення"
+
+msgid "Sua lista de servidores DNS está vazia. Adicione ao menos um em \"Gerenciar Servidores DNS\" antes de buscar o melhor."
+msgstr "Ваш список DNS-серверів порожній. Додайте принаймні один сервер у пункті \"Керувати DNS-серверами\", перш ніж шукати найкращий."
+
+msgid "TTL"
+msgstr "TTL"
+
+msgid "Tempo esgotado."
+msgstr "Час очікування минув."
+
+msgid "Tempo limite no Teste de um Servidor DNS a&vulso (segundos):"
+msgstr "&Час очікування під час тестування окремого DNS-сервера (секунди):"
+
+msgid "Tempo limite por servidor na Busca de Melhor &DNS (segundos):"
+msgstr "Час очікування на сервер під час пошуку найкращого &DNS (секунди):"
+
+msgid "Tempo total sem conexão"
+msgstr "Загальний час без підключення"
+
+msgid "Testado contra"
+msgstr "Ціль перевірки"
+
+msgid "Testando DNS IPv6 para {host}, aguarde."
+msgstr "Тестування DNS IPv6 для {host}, зачекайте."
+
+msgid "Testando DNS via HTTPS (Modo Seguro), aguarde."
+msgstr "Тестування DNS через HTTPS (безпечний режим), зачекайте."
+
+msgid "Testando a porta {porta}/{protocolo} localmente, aguarde."
+msgstr "Локальна перевірка порту {porta}/{protocolo}, зачекайте."
+
+msgid "Testando conectividade IPv6, aguarde."
+msgstr "Перевірка підключення IPv6, зачекайте."
+
+msgid "Testando o servidor DNS {ip}, aguarde."
+msgstr "Тестування DNS-сервера {ip}, зачекайте."
+
+msgid "Testando porta TCP {porta} de {host}, aguarde."
+msgstr "Перевірка порту TCP {porta} на {host}, зачекайте."
+
+msgid "Testando velocidade da internet, isso pode levar alguns segundos."
+msgstr "Тестування швидкості інтернету, це може тривати кілька секунд."
+
+msgid "Testando {ip}, aguarde."
+msgstr "Перевірка {ip}, зачекайте."
+
+msgid "Testar Porta Localmente"
+msgstr "Перевірити порт локально"
+
+msgid "Testar Porta TCP"
+msgstr "Перевірити порт TCP"
+
+msgid "Testar a porta desta regra localmente"
+msgstr "Перевірити порт цього правила локально"
+
+msgid "Testar esta porta localmente"
+msgstr "Перевірити цей порт локально"
+
+msgid "Testar este servidor de novo"
+msgstr "Перевірити цей сервер ще раз"
+
+msgid "Testar um Servidor DNS"
+msgstr "Перевірити окремий DNS-сервер"
+
+msgid "Testar uma porta TCP neste dispositivo"
+msgstr "Перевірити порт TCP на цьому пристрої"
+
+msgid "Teste de Conectividade IPv6"
+msgstr "Перевірка підключення IPv6"
+
+msgid "Teste de DNS IPv6"
+msgstr "Перевірка DNS IPv6"
+
+msgid "Teste de Porta Local"
+msgstr "Локальна перевірка порту"
+
+msgid "Teste de Servidor DNS"
+msgstr "Перевірка DNS-сервера"
+
+msgid "Teste de Velocidade"
+msgstr "Тест швидкості"
+
+msgid "Teste de Velocidade da Internet"
+msgstr "Тест швидкості інтернету"
+
+msgid "Teste de velocidade cancelado."
+msgstr "Тест швидкості скасовано."
+
+msgid "Tipo"
+msgstr "Тип"
+
+msgid "Tipo de regra"
+msgstr "Тип правила"
+
+msgid "Tipo de rádio"
+msgstr "Тип радіозв’язку"
+
+msgid "Todos"
+msgstr "Усі"
+
+msgid "Total: {n}"
+msgstr "Усього: {n}"
+
+msgid "Total: {n} portas em escuta"
+msgstr "Усього портів, що прослуховуються: {n}"
+
+msgid "Total: {n} regras ({entrada} de entrada, {saida} de saída), {inativas} desativadas"
+msgstr "Усього правил: {n} (вхідних: {entrada}, вихідних: {saida}), вимкнено: {inativas}"
+
+msgid "Total: {n} regras ativas ({entrada} de entrada, {saida} de saída)"
+msgstr "Усього активних правил: {n} (вхідних: {entrada}, вихідних: {saida})"
+
+msgid "Total: {n} saltos"
+msgstr "Усього переходів: {n}"
+
+msgid "Traceroute"
+msgstr "Трасування маршруту (Traceroute)"
+
+msgid "Traceroute - {host}"
+msgstr "Трасування маршруту — {host}"
+
+msgid "Traceroute para {host}. Bipes a cada salto."
+msgstr "Трасування маршруту до {host}. Звукові сигнали на кожному переході."
+
+msgid "Traçar a rota até ele"
+msgstr "Трасувати маршрут до нього"
+
+msgid "Um endereço IPv4 por linha - inclui os servidores padrão e os que você já adicionou. Edite, adicione ou remova livremente (inclusive os padrão). Esses são os servidores testados na próxima Busca de Melhor DNS. Deixe em branco para não ter nenhum."
+msgstr "Одна IPv4-адреса на рядок — список містить початкові сервери та ті, які ви вже додали. Вільно редагуйте, додавайте й видаляйте їх (зокрема початкові). Ці сервери буде перевірено під час наступного пошуку найкращого DNS-сервера. Залиште поле порожнім, якщо не бажаєте додавати жодного."
+
+msgid "Upload"
+msgstr "Вивантаження"
+
+msgid "Usar este servidor como DNS primário (Admin)"
+msgstr "Використовувати цей сервер як основний DNS-сервер (потрібні права адміністратора)"
+
+msgid "Vai verificar se há uma versão mais nova da base da IEEE (~3 MB) e baixar só se houver mudança. Precisa de internet. Continuar?"
+msgstr "Буде перевірено наявність новішої версії бази даних IEEE (~3 МБ), і її буде завантажено лише за наявності змін. Потрібне підключення до інтернету. Продовжити?"
+
+msgid "Valor copiado."
+msgstr "Значення скопійовано."
+
+msgid "Valor inválido em {campo}: {valor}"
+msgstr "Недійсне значення в полі {campo}: {valor}"
+
+msgid "Varredura cancelada."
+msgstr "Сканування скасовано."
+
+msgid "Varredura de Dispositivos"
+msgstr "Сканування пристроїв"
+
+msgid "Varredura de Dispositivos (submenu)"
+msgstr "Сканування пристроїв (підменю)"
+
+msgid "Varrendo rede local com ping, aguarde alguns segundos."
+msgstr "Сканування локальної мережі за допомогою Ping, зачекайте кілька секунд."
+
+msgid "Velocidade do adaptador de rede"
+msgstr "Швидкість мережевого адаптера"
+
+msgid "Velocidade do link Wi-Fi"
+msgstr "Швидкість підключення Wi-Fi"
+
+msgid "Ver Regras de Firewall Ativas (Entrada e Saída)"
+msgstr "Переглянути активні правила брандмауера (вхідні та вихідні)"
+
+msgid "Ver Servidores DNS Atuais"
+msgstr "Переглянути поточні DNS-сервери"
+
+msgid "Ver Status do Monitor"
+msgstr "Переглянути стан монітора"
+
+msgid "Ver detalhes da regra"
+msgstr "Переглянути подробиці правила"
+
+msgid "Ver detalhes do comando"
+msgstr "Переглянути подробиці команди"
+
+msgid "Ver detalhes do evento"
+msgstr "Переглянути подробиці події"
+
+msgid "Verificando agora, aguarde."
+msgstr "Виконується перевірка, зачекайте."
+
+msgid "Verificando base de fabricantes, aguarde."
+msgstr "Перевірка бази даних виробників, зачекайте."
+
+msgid "Verificar agora"
+msgstr "Перевірити зараз"
+
+msgid "Verificações realizadas"
+msgstr "Виконано перевірок"
+
+msgid "Voltar para IP Dinâmico (Admin)"
+msgstr "Повернутися до динамічної IP-адреси (потрібні права адміністратора)"
+
+msgid "Whois - {ip}"
+msgstr "Whois — {ip}"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Zerar as estatísticas"
+msgstr "Скинути статистику"
+
+msgid "[Admin] "
+msgstr "[Адміністратор] "
+
+msgid "a internet responde, mas o servidor DNS não está resolvendo nomes"
+msgstr "інтернет доступний, але DNS-сервер не перетворює імена на IP-адреси"
+
+msgid "a rede local responde, mas não há acesso à internet"
+msgstr "локальна мережа відповідає, але немає доступу до інтернету"
+
+msgid "adaptador de rede"
+msgstr "мережевий адаптер"
+
+msgid "ainda não verificou"
+msgstr "перевірку ще не виконано"
+
+msgid "causa não identificada"
+msgstr "причину не встановлено"
+
+msgid "conectado"
+msgstr "підключено"
+
+msgid "confirmada"
+msgstr "підтверджено"
+
+msgid "código {rc}"
+msgstr "код {rc}"
+
+msgid "desativada"
+msgstr "вимкнено"
+
+msgid "desconectado"
+msgstr "відключено"
+
+msgid "desconhecido"
+msgstr "невідомо"
+
+msgid "em andamento"
+msgstr "виконується"
+
+msgid "falhou"
+msgstr "не вдалося"
+
+msgid "falhou ({detail})"
+msgstr "не вдалося ({detail})"
+
+msgid "há {dur}"
+msgstr "минуло {dur}"
+
+msgid "jitter de {j} ms"
+msgstr "джитер {j} мс"
+
+msgid "motivo desconhecido"
+msgstr "невідома причина"
+
+msgid "nenhum"
+msgstr "немає"
+
+msgid "nenhum servidor respondeu"
+msgstr "жоден сервер не відповів"
+
+msgid "não"
+msgstr "ні"
+
+msgid "não definido"
+msgstr "не визначено"
+
+msgid "não detectada"
+msgstr "не виявлено"
+
+msgid "não detectado"
+msgstr "не виявлено"
+
+msgid "não determinado"
+msgstr "не визначено"
+
+msgid "não disponíveis ({detail})"
+msgstr "недоступні ({detail})"
+
+msgid "não disponível"
+msgstr "недоступно"
+
+msgid "não disponível (requer Admin)"
+msgstr "недоступно (потрібні права адміністратора)"
+
+msgid "não encontrada"
+msgstr "не знайдено"
+
+msgid "não encontrado"
+msgstr "не знайдено"
+
+msgid "não foi possível medir"
+msgstr "не вдалося виміряти"
+
+msgid "não identificado"
+msgstr "не визначено"
+
+msgid "o Wi-Fi está desligado ou desconectado"
+msgstr "Wi-Fi вимкнено або відключено"
+
+msgid "o adaptador de rede está desconectado"
+msgstr "мережевий адаптер відключено"
+
+msgid "o adaptador de rede está desconectado (verifique o cabo)"
+msgstr "мережевий адаптер відключено (перевірте кабель)"
+
+msgid "o roteador também não está respondendo (problema na rede local)"
+msgstr "маршрутизатор також не відповідає (проблема в локальній мережі)"
+
+msgid "perda de pacotes de {pct}%"
+msgstr "втрата пакетів {pct}%"
+
+msgid "rede desconhecida"
+msgstr "невідома мережа"
+
+msgid "respondeu com erro {codigo}"
+msgstr "відповів із помилкою {codigo}"
+
+msgid "respondeu, mas sem resultado"
+msgstr "відповів, але без результату"
+
+msgid "roteador não detectado"
+msgstr "маршрутизатор не виявлено"
+
+msgid "sem código"
+msgstr "немає коду"
+
+msgid "sem dados ainda"
+msgstr "ще немає даних"
+
+msgid "sem resposta"
+msgstr "немає відповіді"
+
+msgid "sem resposta ao teste (configurado mesmo assim)"
+msgstr "немає відповіді на тест (усе одно налаштовано)"
+
+msgid "sim"
+msgstr "так"
+
+msgid "{avg} ms"
+msgstr "{avg} мс"
+
+msgid "{down} MB / {up} MB"
+msgstr "{down} МБ / {up} МБ"
+
+msgid "{hora} - Adaptador desconectado ({dur}) - {motivo}"
+msgstr "{hora} — Адаптер відключено ({dur}) — {motivo}"
+
+msgid "{hora} - Latência alta ({dur}, pico de {ms} ms)"
+msgstr "{hora} — Висока затримка ({dur}, пік {ms} мс)"
+
+msgid "{hora} - Queda ({dur}) - {motivo}"
+msgstr "{hora} — Втрата підключення ({dur}) — {motivo}"
+
+msgid "{h} h"
+msgstr "{h} год"
+
+msgid "{h} h {m} min"
+msgstr "{h} год {m} хв"
+
+msgid "{ip} não respondeu a nenhuma das {n} consultas."
+msgstr "{ip} не відповів на жоден із {n} запитів."
+
+msgid "{j} ms (desvio padrão: {std} ms)"
+msgstr "{j} мс (стандартне відхилення: {std} мс)"
+
+msgid "{loss}%"
+msgstr "{loss}%"
+
+msgid "{min} ms / {max} ms"
+msgstr "{min} мс / {max} мс"
+
+msgid "{ms} ms"
+msgstr "{ms} мс"
+
+msgid "{m} min"
+msgstr "{m} хв"
+
+msgid "{m} min {s} s"
+msgstr "{m} хв {s} с"
+
+msgid "{pct}%"
+msgstr "{pct}%"
+
+msgid "{pct}% concluído."
+msgstr "Виконано {pct}%."
+
+msgid "{perfil}: {status}"
+msgstr "{perfil}: {status}"
+
+msgid "{proc} (PID {pid})"
+msgstr "{proc} (PID {pid})"
+
+msgid "{proto} {porta} — processo: {proc} (PID {pid})"
+msgstr "{proto} {porta} — процес: {proc} (PID {pid})"
+
+msgid "{rede} (atual)"
+msgstr "{rede} (поточна)"
+
+msgid "{s} s"
+msgstr "{s} с"
+
+msgid "{v} Mbps"
+msgstr "{v} Мбіт/с"
+
+msgid "{v} ms"
+msgstr "{v} мс"
+
+msgid "Última verificação"
+msgstr "Остання перевірка"
+
+msgid "✔ Aplicado com sucesso"
+msgstr "✔ Успішно застосовано"
+
+msgid "✔ Aplicado com sucesso (porta 53 disponível)"
+msgstr "✔ Успішно застосовано (порт 53 доступний)"
+
+msgid "✔ Proteção ativa — bloqueio de porta 53 contornado"
+msgstr "✔ Захист увімкнено — блокування порту 53 обійдено"
+
+msgid "95% das verificações ficaram abaixo de {ms} ms"
+msgstr "У 95% перевірок затримка була меншою за {ms} мс"
+
+msgid "As estatísticas agora consideram: {periodo}."
+msgstr "Тепер статистика враховує: {periodo}."
+
+msgid "As estatísticas do Monitor devem considerar quantos minutos para trás (0 = desde que o Monitor ligou, até 1440)?"
+msgstr "За скільки останніх хвилин збирати статистику монітора (0 = від моменту ввімкнення монітора, максимум 1440)?"
+
+msgid "Conectado. Sem verificações nos {periodo}."
+msgstr "Підключено. Немає перевірок за {periodo}."
+
+msgid "DNS/internet"
+msgstr "DNS/інтернет"
+
+msgid "Digite um número de minutos entre 0 e 1440."
+msgstr "Введіть кількість хвилин від 0 до 1440."
+
+msgid "Mediana: {ms} ms"
+msgstr "Медіана: {ms} мс"
+
+msgid "Máxima: {ms} ms (às {hora})"
+msgstr "Максимальна: {ms} мс (о {hora})"
+
+msgid "Média: {ms} ms"
+msgstr "Середня: {ms} мс"
+
+msgid "Mínima: {ms} ms (às {hora})"
+msgstr "Мінімальна: {ms} мс (о {hora})"
+
+msgid "Período das estatísticas"
+msgstr "Період статистики"
+
+msgid "Período das estatísticas de latência"
+msgstr "Період статистики затримки"
+
+msgid "Período das estatísticas do Monitor (min&utos; 0 = desde que ligou):"
+msgstr "Період статистики монітора (&хвилини; 0 = від моменту ввімкнення):"
+
+msgid "Período: {periodo}."
+msgstr "Період: {periodo}."
+
+msgid "Quedas: {n}"
+msgstr "Випадків втрати підключення: {n}"
+
+msgid "Relatório de latência"
+msgstr "Звіт про затримку"
+
+msgid "Relatório de latência de {rede} - {periodo}"
+msgstr "Звіт про затримку для мережі {rede} — {periodo}"
+
+msgid "Roteador ({iface})"
+msgstr "Маршрутизатор ({iface})"
+
+msgid "Sem verificações no período."
+msgstr "За цей період не виконано жодної перевірки."
+
+msgid "Verificações: {n}"
+msgstr "Перевірок: {n}"
+
+msgid "desde que o Monitor ligou"
+msgstr "від моменту ввімкнення монітора"
+
+msgid "últimos {n} min"
+msgstr "останні {n} хв"
+
+msgid "Eventos ({n})"
+msgstr "Події ({n})"
+
+msgid "Maior latência do DNS/internet: {ms} ms (às {hora})"
+msgstr "Найвища затримка DNS/інтернету: {ms} мс (о {hora})"
+
+msgid "Maior latência do roteador: {ms} ms (às {hora})"
+msgstr "Найвища затримка маршрутизатора: {ms} мс (о {hora})"
+
+msgid "Nenhum evento no período."
+msgstr "За цей період немає подій."
+
+msgid "Períodos de latência alta (acima de {limite} ms): {n}"
+msgstr "Періодів високої затримки (понад {limite} мс): {n}"
+
+msgid "Resumo"
+msgstr "Зведення"
+
+msgid "Aviso de latência alta: desligado."
+msgstr "Попередження про високу затримку: вимкнено."
+
+msgid "Mudar o período das estatísticas"
+msgstr "Змінити період статистики"
+
+msgid "Relatório salvo em {caminho}."
+msgstr "Звіт збережено в {caminho}."
+
+msgid "Salvar o relatório em arquivo"
+msgstr "Зберегти звіт у файл"
+
+msgid "Salvar relatório de latência"
+msgstr "Зберегти звіт про затримку"
+
+msgid "&Quais itens do menu principal ficam visíveis (desmarque para ocultar):"
+msgstr "&Елементи, які показуються в головному меню (зніміть прапорець, щоб приховати):"
+
+msgid "Função oculta nas configurações do Network Tools."
+msgstr "Функцію приховано в налаштуваннях додатка «Мережеві інструменти»."
+
+msgid "Menu principal"
+msgstr "Головне меню"
+
+msgid "Todos os itens do menu estão ocultos. Reative alguns em Preferências, Configurações, Network Tools."
+msgstr "Усі елементи меню приховано. Увімкніть деякі з них у меню «Параметри» → «Налаштування» → Мережеві інструменти."
+
+msgid "Mostrar só as interfaces ativas na &faixa Interface de Rede"
+msgstr "Показувати лише активні інтерфейси на &панелі Мережевий інтерфейс"
+
+msgid "{name} (desconectada)"
+msgstr "{name} (відключено)"
+
+msgid "Interfaces mostradas na fai&xa Interface de Rede (desmarque para ocultar):"
+msgstr "Інтерфейси, які показуються на панелі «Мережевий &інтерфейс» (зніміть прапорець, щоб приховати):"
+
+msgid "{name} (não detectada agora)"
+msgstr "{name} (наразі не виявлено)"
+
+msgid "não há (rede aberta)"
+msgstr "немає (відкрита мережа)"
+
+msgid "A conexão com o servidor da IEEE (standards-oui.ieee.org) foi recusada ou bloqueada, provavelmente por um firewall ou filtro da rede. Peça ao administrador para liberar esse endereço."
+msgstr "У підключенні до сервера IEEE (standards-oui.ieee.org) відмовлено або його заблоковано, ймовірно, брандмауером чи мережевим фільтром. Попросіть адміністратора дозволити доступ до цієї адреси."
+
+msgid "IP anterior"
+msgstr "Попередня IP-адреса"
+
+msgid "IP já em uso"
+msgstr "IP-адреса вже використовується"
+
+msgid "O IP {ip} já respondeu na rede: {aparelho}. Usar o mesmo IP pode causar conflito e derrubar a conexão dele ou a sua. Aplicar mesmo assim?"
+msgstr "IP-адреса {ip} уже відповіла в мережі: {aparelho}. Використання тієї самої IP-адреси може спричинити конфлікт і порушити підключення цього пристрою або вашого. Усе одно застосувати?"
+
+msgid "Verificando se o IP {ip} já está em uso, aguarde."
+msgstr "Перевірка, чи IP-адреса {ip} вже використовується, зачекайте."
+
+msgid "Nada foi alterado."
+msgstr "Нічого не змінено."
+
+msgid "Este adaptador está com IP estático, e renovar o IP não altera nada. Use Voltar para IP Dinâmico."
+msgstr "Цей адаптер використовує статичну IP-адресу, тому поновлення IP-адреси нічого не змінить. Скористайтеся пунктом «Повернутися до динамічної IP-адреси»."
+
+msgid "Este adaptador está com IP estático, então a renovação do IP foi ignorada. Use Voltar para IP Dinâmico."
+msgstr "Цей адаптер використовує статичну IP-адресу, тому поновлення IP-адреси пропущено. Скористайтеся пунктом «Повернутися до динамічної IP-адреси»."
+
+msgid "Varredura em Faixa"
+msgstr "Сканування діапазону"
+
+msgid "Primeiro IP"
+msgstr "Перша IP-адреса"
+
+msgid "Último IP"
+msgstr "Остання IP-адреса"
+
+msgid "O primeiro IP deve ser menor ou igual ao último."
+msgstr "Перша IP-адреса має бути меншою за останню або дорівнювати їй."
+
+msgid "A faixa tem {n} endereços; o máximo é {max}."
+msgstr "Діапазон містить {n} адрес; максимум — {max}."
+
+msgid "Faixa {ini} a {fim}, {n} endereços."
+msgstr "Діапазон від {ini} до {fim}, адрес: {n}."
+
+msgid "A faixa está fora da sua rede local ({rede}): só ping e portas são testados, sem ARP."
+msgstr "Діапазон перебуває за межами вашої локальної мережі ({rede}): перевіряються лише Ping і порти, без ARP."
+
+msgid "A faixa tem {n} endereços e a varredura pode levar cerca de {tempo}. Continuar?"
+msgstr "Діапазон містить {n} адрес, сканування може тривати приблизно {tempo}. Продовжити?"
+
+msgid "Acesso negado"
+msgstr "У доступі відмовлено"
+
+msgid "Certificado emitido para"
+msgstr "Кому видано сертифікат"
+
+msgid "Certificado emitido por"
+msgstr "Ким видано сертифікат"
+
+msgid "Certificado válido até"
+msgstr "Сертифікат дійсний до"
+
+msgid "Conexão recusada por {host}."
+msgstr "У підключенні відмовлено вузлом {host}."
+
+msgid "Endereço final"
+msgstr "Кінцева адреса"
+
+msgid "Endereço inválido: {host}"
+msgstr "Недійсна адреса: {host}"
+
+msgid "Endereço ou IP para pingar, ou URL (http:// ou https://) para testar o site:"
+msgstr "Адреса або IP-адреса для перевірки доступності через Ping чи URL (http:// або https://) для перевірки сайту:"
+
+msgid "Endereço testado"
+msgstr "Перевірена адреса"
+
+msgid "Erro do cliente"
+msgstr "Помилка клієнта"
+
+msgid "Erro do servidor"
+msgstr "Помилка сервера"
+
+msgid "Falha ao conectar em {host}."
+msgstr "Не вдалося підключитися до {host}."
+
+msgid "Falha na conexão segura (TLS) com {host}."
+msgstr "Помилка захищеного підключення (TLS) до {host}."
+
+msgid "Não foi possível resolver o nome {host}. Verifique o endereço ou o DNS."
+msgstr "Не вдалося визначити IP-адресу за іменем {host}. Перевірте адресу або DNS."
+
+msgid "Não foi possível validar o certificado do site."
+msgstr "Не вдалося перевірити дійсність сертифіката сайту."
+
+msgid "O certificado do site está vencido."
+msgstr "Термін дії сертифіката сайту минув."
+
+msgid "O certificado não vale para este endereço."
+msgstr "Сертифікат недійсний для цієї адреси."
+
+msgid "O certificado não é de um emissor confiável."
+msgstr "Сертифікат видано ненадійним центром сертифікації."
+
+msgid "O certificado vence em {n} dias."
+msgstr "Днів до завершення терміну дії сертифіката: {n}."
+
+msgid "O servidor respondeu, mas com um erro."
+msgstr "Сервер відповів, але з помилкою."
+
+msgid "O site respondeu normalmente."
+msgstr "Сайт відповів успішно."
+
+msgid "Página não encontrada"
+msgstr "Сторінку не знайдено"
+
+msgid "Redirecionamento"
+msgstr "Переспрямування"
+
+msgid "Redirecionamentos demais (mais de {n}); o site pode estar em laço."
+msgstr "Забагато переспрямувань (понад {n}); можливо, сайт перебуває в циклі переспрямувань."
+
+msgid "Sucesso"
+msgstr "Успішно"
+
+msgid "Tempo do DNS"
+msgstr "Час DNS-запиту"
+
+msgid "Tempo esgotado: {host} não respondeu a tempo."
+msgstr "Час очікування минув: {host} не відповів вчасно."
+
+msgid "Tempo total"
+msgstr "Загальний час"
+
+msgid "Testando {url}, aguarde."
+msgstr "Перевірка {url}, зачекайте."
+
+msgid "Teste Web - {host}"
+msgstr "Перевірка сайту — {host}"
+
+msgid "{status} para {url}"
+msgstr "{status} для {url}"
+
+msgid "Traçar a rota até este endereço"
+msgstr "Трасувати маршрут до цієї адреси"
+
+msgid "Testar uma porta TCP neste endereço"
+msgstr "Перевірити порт TCP на цій адресі"
+
+msgid "Testar este endereço web"
+msgstr "Перевірити цю вебадресу"
+
+msgid "&Filtrar (digite parte do texto):"
+msgstr "&Фільтр (введіть частину тексту):"
+
+msgid "&Filtrar por este valor"
+msgstr "&Фільтрувати за цим значенням"
+
+msgid "&Ler a linha inteira"
+msgstr "&Прочитати весь рядок"
+
+msgid "&Ocultar nas tabelas os pings do próprio Monitor de Conexão"
+msgstr "&Приховувати в таблицях Ping-запити самого монітора підключення"
+
+msgid "&Pingar {ip}"
+msgstr "&Перевірити доступність {ip}"
+
+msgid "&Rastrear a rota até {ip}"
+msgstr "&Трасувати маршрут до {ip}"
+
+msgid "&Salvar os arquivos da captura…"
+msgstr "&Зберегти файли захоплення…"
+
+msgid "&Seguir esta conversa (ver só os pacotes dela)"
+msgstr "&Стежити за цим обміном даними (показувати лише його пакети)"
+
+msgid "&Testar a porta {porta} de {ip}"
+msgstr "&Перевірити порт {porta} на {ip}"
+
+msgid "&Whois de {ip}"
+msgstr "&Whois для {ip}"
+
+msgid "(pedido não registrado)"
+msgstr "(запит не зареєстровано)"
+
+msgid "(resposta truncada)"
+msgstr "(відповідь обрізано)"
+
+msgid "(visto antes, não confirmado agora)"
+msgstr "(виявлено раніше, зараз не підтверджено)"
+
+msgid "A captura era grande demais: só os primeiros {n} eventos foram analisados."
+msgstr "Захоплено забагато даних. Проаналізовано лише перші {n} подій."
+
+msgid "A captura foi feita, mas houve um erro ao analisar o resultado: {erro}. Os arquivos ainda podem ser salvos em Salvar a última captura."
+msgstr "Захоплення виконано, але під час аналізу результату сталася помилка: {erro}. Файли можна зберегти через пункт «Зберегти останнє захоплення»."
+
+msgid "A captura pode registrar dados sensíveis de quem usa a rede, como senhas e cookies de conexões sem criptografia. Nada é gravado em disco sem você escolher uma pasta. Ela usa o pktmon do Windows por até {s} segundos e pede permissão de Administrador. Continuar?"
+msgstr "Під час захоплення можуть записуватися конфіденційні дані користувачів мережі, наприклад паролі та файли cookie незашифрованих з’єднань. Дані не записуються на диск, доки ви не виберете папку. Захоплення виконується за допомогою pktmon у Windows протягом не більш ніж {s} с і потребує прав адміністратора. Продовжити?"
+
+msgid "A captura terminou, mas o pktmon não gerou o resultado esperado. Os detalhes estão no Registro de Comandos."
+msgstr "Захоплення завершено, але pktmon не надав очікуваного результату. Подробиці в журналі команд."
+
+msgid "A porta só vale para TCP e UDP."
+msgstr "Порт застосовується лише до TCP та UDP."
+
+msgid "A regra de firewall temporária continua criada: ela é removida ao ligar e desligar o servidor de novo, ou pelo menu Firewall."
+msgstr "Тимчасове правило брандмауера не видалено. Його можна видалити, повторно увімкнувши й вимкнувши сервер, або через меню брандмауера."
+
+msgid "Alguns arquivos não puderam ser salvos."
+msgstr "Не вдалося зберегти деякі файли."
+
+msgid "Aperto de mão"
+msgstr "Час встановлення з’єднання"
+
+msgid "Arquivos salvos em {pasta}: {nomes}."
+msgstr "Файли збережено в {pasta}: {nomes}."
+
+msgid "Atenção: o pktmon registrou {n} respostas sem o pedido correspondente (pings: {p}, DNS: {d}). Ele perdeu parte dos pacotes enviados; elas aparecem marcadas nas abas."
+msgstr "Увага! Pktmon зареєстрував відповіді без відповідних запитів: {n} (Ping: {p}, DNS: {d}). Частину надісланих пакетів пропущено. Такі відповіді позначено на вкладках."
+
+msgid "Ações do IP {ip}"
+msgstr "Дії з IP-адресою {ip}"
+
+msgid "Bytes de dados"
+msgstr "Байти даних"
+
+msgid "Captura de Pacotes"
+msgstr "Захоплення пакетів"
+
+msgid "Captura de Pacotes (submenu)"
+msgstr "Захоплення пакетів (підменю)"
+
+msgid "Captura de {s} segundos: {n} pacotes distintos ({tx} enviados e {rx} recebidos). Descartados: {d}."
+msgstr "Захоплення тривалістю {s} с. Унікальних пакетів: {n} (надіслано {tx}, отримано {rx}). Відкинуто: {d}."
+
+msgid "Captura interrompida antes do tempo."
+msgstr "Захоплення зупинено достроково."
+
+msgid "Capturando. Pressione Escape para parar antes do tempo."
+msgstr "Захоплення триває. Натисніть Escape для дострокової зупинки."
+
+msgid "Capturar o pacote com&pleto por padrão (arquivos maiores e mais dados sensíveis)"
+msgstr "Початково захоплювати &повний пакет (більші файли й більше конфіденційних даних)"
+
+msgid "Capturar o pacote completo? (1 = sim, 0 = não)"
+msgstr "Захопити повний пакет? (1 = так, 0 = ні)"
+
+msgid "Capturar tráfego (guiada)"
+msgstr "Захопити трафік (покроково)"
+
+msgid "Conexão encerrada à força (RST)"
+msgstr "Примусове закриття з’єднання (RST)"
+
+msgid "Conexão encerrada à força (RST) às {hora}: {origem} para {destino}."
+msgstr "З’єднання примусово закрито (RST) о {hora}: від {origem} до {destino}."
+
+msgid "Conexão recusada. Confira o IP e a porta, se o modo servidor está ligado e se o firewall do outro computador permite a porta."
+msgstr "У з’єднанні відмовлено. Перевірте IP-адресу й порт, чи увімкнено режим сервера та чи дозволяє брандмауер іншого комп’ютера підключення через цей порт."
+
+msgid "Conexão sem resposta"
+msgstr "З’єднання без відповіді"
+
+msgid "Conexões paralelas do teste na rede &local:"
+msgstr "Кількість паралельних з’єднань для тесту в &локальній мережі:"
+
+msgid "Confirmados agora: {c}; vistos antes e não confirmados: {a}"
+msgstr "Підтверджено зараз: {c}; виявлено раніше, але не підтверджено: {a}"
+
+msgid "Consultando os donos dos IPs, aguarde."
+msgstr "Визначення власників IP-адрес, зачекайте."
+
+msgid "Consultas DNS:"
+msgstr "DNS-запити:"
+
+msgid "Conversas"
+msgstr "Обміни даними"
+
+msgid "Copiar a &célula"
+msgstr "Копіювати &комірку"
+
+msgid "Copiar a &linha"
+msgstr "Копіювати &рядок"
+
+msgid "Copiar a &tabela (linhas mostradas)"
+msgstr "Копіювати &таблицю (показані рядки)"
+
+msgid "Criar uma regra temporária no Firewall do Windows para permitir a entrada na porta {porta} (somente {quem})? Ela é removida quando você desligar o servidor. Requer Administrador."
+msgstr "Створити тимчасове правило брандмауера Windows, щоб дозволити вхідні підключення через порт {porta} (лише {quem})? Правило буде видалено після вимкнення сервера. Потрібні права адміністратора."
+
+msgid "Célula copiada."
+msgstr "Комірку скопійовано."
+
+msgid "Código"
+msgstr "Код"
+
+msgid "Código de 8 dígitos"
+msgstr "8-значний код"
+
+msgid "Código errado vindo de {ip}."
+msgstr "Неправильний код від {ip}."
+
+msgid "Código final"
+msgstr "Кінцевий код"
+
+msgid "DNS consulta {tipo} {nome}"
+msgstr "DNS-запит {tipo} {nome}"
+
+msgid "DNS e pings"
+msgstr "DNS і Ping"
+
+msgid "DNS lento"
+msgstr "Повільний DNS"
+
+msgid "DNS lento: {nome} ({tipo}) levou {ms} ms no servidor {servidor}."
+msgstr "Повільний DNS: запит {nome} ({tipo}) тривав {ms} мс на сервері {servidor}."
+
+msgid "DNS resposta {id}"
+msgstr "DNS-відповідь {id}"
+
+msgid "DNS sem resposta"
+msgstr "DNS без відповіді"
+
+msgid "DNS sem resposta: {nome} ({tipo}) ao servidor {servidor}."
+msgstr "DNS без відповіді: запит {nome} ({tipo}) до сервера {servidor}."
+
+msgid "Dados transportados: {n} bytes."
+msgstr "Передано байтів даних: {n}."
+
+msgid "Data: {data}"
+msgstr "Дата: {data}"
+
+msgid "Descartado"
+msgstr "Відкинуто"
+
+msgid "Desliga sozinho"
+msgstr "Автоматичне вимкнення"
+
+msgid "Desligado nos perfis em uso"
+msgstr "Вимкнено в активних профілях"
+
+msgid "Detalhe"
+msgstr "Подробиці"
+
+msgid "Donos identificados para {n} de {m} endereços."
+msgstr "Визначено власників {n} із {m} адрес."
+
+msgid "Duração da captura: {s} s"
+msgstr "Тривалість захоплення: {s} с"
+
+msgid "Duração de cada direção"
+msgstr "Тривалість для кожного напрямку"
+
+msgid "Duração de cada direção do teste na rede local (&segundos):"
+msgstr "Тривалість тесту в кожному напрямку в локальній мережі (&секунди):"
+
+msgid "Duração em segundos"
+msgstr "Тривалість у секундах"
+
+msgid "Duração em segundos (máximo {m})"
+msgstr "Тривалість у секундах (максимум {m})"
+
+msgid "Duração padrão da &captura (segundos):"
+msgstr "Початкова тривалість &захоплення (секунди):"
+
+msgid "Endereço"
+msgstr "Адреса"
+
+msgid "Endereço MAC, como AA-BB-CC-DD-EE-FF (vazio = todos)"
+msgstr "MAC-адреса, наприклад AA-BB-CC-DD-EE-FF (порожньо = усі)"
+
+msgid "Enviados"
+msgstr "Надіслано"
+
+msgid "Erro ICMP"
+msgstr "Помилка ICMP"
+
+msgid "Escolha a pasta onde salvar a captura"
+msgstr "Виберіть папку для збереження захоплення"
+
+msgid "Escolha a pasta onde salvar o relatório"
+msgstr "Виберіть папку для збереження звіту"
+
+msgid "Escolha a pasta onde salvar o script do servidor"
+msgstr "Виберіть папку для збереження скрипту сервера"
+
+msgid "Escutando em"
+msgstr "Прослуховування на"
+
+msgid "Estatísticas"
+msgstr "Статистика"
+
+msgid "Etapa {n}"
+msgstr "Етап {n}"
+
+msgid "Filtro limpo."
+msgstr "Фільтр очищено."
+
+msgid "Filtros rápidos limpos."
+msgstr "Швидкі фільтри очищено."
+
+msgid "Filtros: {filtros}"
+msgstr "Фільтри: {filtros}"
+
+msgid "Fim (HH:MM:SS; vazio = até o final)"
+msgstr "Кінець (ГГ:ХХ:СС; порожньо = до кінця)"
+
+msgid "Flags TCP"
+msgstr "Прапорці TCP"
+
+msgid "Grupo"
+msgstr "Група"
+
+msgid "HTTP, sem criptografia"
+msgstr "HTTP, без шифрування"
+
+msgid "HTTPS, criptografada"
+msgstr "HTTPS, із шифруванням"
+
+msgid "ICMP de erro às {hora}: {origem} para {destino}, {texto}."
+msgstr "Помилка ICMP о {hora}: від {origem} до {destino}, {texto}."
+
+msgid "ICMP echo pedido, id {id}, seq {seq}"
+msgstr "Ехо-запит ICMP, ідентифікатор {id}, номер послідовності {seq}"
+
+msgid "ICMP echo resposta, id {id}, seq {seq}"
+msgstr "Ехо-відповідь ICMP, ідентифікатор {id}, номер послідовності {seq}"
+
+msgid "ICMP: {texto}"
+msgstr "ICMP: {texto}"
+
+msgid "IP Estático solicitado"
+msgstr "Запит на встановлення статичної IP-адреси надіслано"
+
+msgid "IP deste computador"
+msgstr "IP-адреса цього комп’ютера"
+
+msgid "IP do computador autorizado"
+msgstr "IP-адреса дозволеного комп’ютера"
+
+msgid "IP do computador autorizado (deixe vazio para aceitar qualquer computador da rede local)"
+msgstr "IP-адреса дозволеного комп’ютера (залиште порожнім, щоб дозволити будь-який комп’ютер локальної мережі)"
+
+msgid "IP do computador servidor"
+msgstr "IP-адреса комп’ютера-сервера"
+
+msgid "IP ou sub-rede"
+msgstr "IP-адреса або підмережа"
+
+msgid "IP ou sub-rede para filtrar (vazio = todos)"
+msgstr "IP-адреса або підмережа для фільтрування (порожньо = усі)"
+
+msgid "IP {ip}"
+msgstr "IP-адреса {ip}"
+
+msgid "Identificar os &donos dos IPs (consulta na internet)…"
+msgstr "Визначити &власників IP-адрес (запит в інтернеті)…"
+
+msgid "Identificar os donos dos IPs"
+msgstr "Визначити власників IP-адрес"
+
+msgid "Intervalo de &horário…"
+msgstr "&Часовий проміжок…"
+
+msgid "Intervalo de horário"
+msgstr "Часовий проміжок"
+
+msgid "Início (HH:MM:SS; vazio = desde o começo)"
+msgstr "Початок (ГГ:ХХ:СС; порожньо = від початку)"
+
+msgid "Ir ao &pacote desta linha"
+msgstr "Перейти до &пакета з цього рядка"
+
+msgid "Item"
+msgstr "Елемент"
+
+msgid "Janela zero"
+msgstr "Нульове вікно"
+
+msgid "Já há uma captura em andamento."
+msgstr "Захоплення вже триває."
+
+msgid "Limpar o &filtro"
+msgstr "Очистити &фільтр"
+
+msgid "Local"
+msgstr "Локальний"
+
+msgid "MAC {mac}"
+msgstr "MAC {mac}"
+
+msgid "Modo servidor"
+msgstr "Режим сервера"
+
+msgid "Modo servidor: ligar ou desligar"
+msgstr "Режим сервера: увімкнути або вимкнути"
+
+msgid "Mostrando só os primeiros {m}; o restante foi contado no resumo. Salve a captura para ver tudo no Wireshark."
+msgstr "Показано лише перші {m}. Решту враховано в підсумку. Збережіть захоплення, щоб переглянути все у Wireshark."
+
+msgid "Mostrando só: {filtros}."
+msgstr "Показано лише: {filtros}."
+
+msgid "Mostrar &só"
+msgstr "Показати &лише"
+
+msgid "Mostrar &tudo (limpar estes filtros)"
+msgstr "Показати &все (очистити ці фільтри)"
+
+msgid "Máximo de linhas na aba Pacotes (&linhas):"
+msgstr "Максимальна кількість &рядків на вкладці «Пакети»:"
+
+msgid "Nenhum pacote foi capturado. Confira o filtro (IP, porta e protocolo) e se havia tráfego durante a captura."
+msgstr "Не захоплено жодного пакета. Перевірте фільтр (IP-адресу, порт і протокол) та наявність трафіку під час захоплення."
+
+msgid "Nenhum pacote nesse horário."
+msgstr "У цей час пакетів немає."
+
+msgid "Nenhum pacote."
+msgstr "Пакетів немає."
+
+msgid "Nenhum ping."
+msgstr "Ping-запитів немає."
+
+msgid "Nenhuma captura foi feita nesta sessão."
+msgstr "У поточному сеансі захоплення не виконувалося."
+
+msgid "Nenhuma consulta DNS."
+msgstr "DNS-запитів немає."
+
+msgid "Nenhuma conversa."
+msgstr "Обмінів даними немає."
+
+msgid "Nenhuma estatística."
+msgstr "Статистики немає."
+
+msgid "Nenhuma ocorrência observada."
+msgstr "Подій не виявлено."
+
+msgid "Não dá para afirmar se a porta está liberada"
+msgstr "Неможливо встановити, чи дозволено підключення через порт"
+
+msgid "Não foi possível consultar os donos dos IPs."
+msgstr "Не вдалося визначити власників IP-адрес."
+
+msgid "Não foi possível criar a regra de firewall. O outro computador só conseguirá conectar se o firewall já permitir a porta."
+msgstr "Не вдалося створити правило брандмауера. Інший комп’ютер зможе підключитися, лише якщо брандмауер уже дозволяє підключення через цей порт."
+
+msgid "Não foi possível determinar"
+msgstr "Не вдалося визначити"
+
+msgid "Não foi possível fazer a captura."
+msgstr "Не вдалося виконати захоплення."
+
+msgid "Não foi possível ligar o servidor na porta {porta}: {erro}"
+msgstr "Не вдалося запустити сервер на порту {porta}: {erro}"
+
+msgid "Não foi possível medir a velocidade na rede local ({detail})."
+msgstr "Не вдалося виміряти швидкість локальної мережі ({detail})."
+
+msgid "Não foi possível obter a permissão de Administrador: {motivo}"
+msgstr "Не вдалося отримати права адміністратора: {motivo}"
+
+msgid "Não foi possível salvar o relatório."
+msgstr "Не вдалося зберегти звіт."
+
+msgid "Não foi possível salvar o script: {erro}"
+msgstr "Не вдалося зберегти скрипт: {erro}"
+
+msgid "Não foi possível salvar os arquivos da captura."
+msgstr "Не вдалося зберегти файли захоплення."
+
+msgid "Não há endereços públicos nesta captura para consultar."
+msgstr "У цьому захопленні немає публічних IP-адрес для перевірки."
+
+msgid "O comando foi aceito, mas não foi possível confirmar o IP do adaptador. Confira em Status de IP e Gateway."
+msgstr "Команду прийнято, але не вдалося підтвердити IP-адресу адаптера. Перевірте її в пункті «Стан IP-адреси та шлюзу»."
+
+msgid "O comando foi aceito, mas o adaptador mostra o IP {atual}, e não {ip}. Confira em Status de IP e Gateway."
+msgstr "Команду прийнято, але для адаптера показано IP-адресу {atual} замість {ip}. Перевірте її в пункті «Стан IP-адреси та шлюзу»."
+
+msgid "O código foi recusado. Confira os 8 dígitos mostrados no computador servidor."
+msgstr "Код відхилено. Перевірте 8 цифр, показаних на комп’ютері-сервері."
+
+msgid "O código tem 8 dígitos."
+msgstr "Код складається з 8 цифр."
+
+msgid "O outro computador não respondeu a tempo. Confira o IP e o firewall."
+msgstr "Інший комп’ютер не відповів вчасно. Перевірте IP-адресу та брандмауер."
+
+msgid "O outro lado não respondeu como um servidor de velocidade do Network Tools."
+msgstr "Інший комп’ютер відповів не так, як очікується від сервера тесту швидкості додатка «Мережеві інструменти»."
+
+msgid "O pktmon não conseguiu iniciar a captura. Pode haver outra captura do pktmon em andamento: rode pktmon stop num Prompt de Comando como Administrador. Os detalhes estão no Registro de Comandos."
+msgstr "Засобу pktmon не вдалося розпочати захоплення. Можливо, інше захоплення pktmon уже триває. Виконайте pktmon stop у командному рядку з правами адміністратора. Подробиці в журналі команд."
+
+msgid "O pktmon não foi encontrado neste Windows. Ele existe a partir do Windows 10 versão 1809 e no Windows 11."
+msgstr "Pktmon не знайдено в цій версії Windows. Він доступний у Windows 10 версії 1809 і новіших, а також у Windows 11."
+
+msgid "O pktmon recusou o filtro. Confira o IP, a porta e o protocolo."
+msgstr "Pktmon відхилив фільтр. Перевірте IP-адресу, порт і протокол."
+
+msgid "O servidor está ocupado com outros testes. Tente de novo em instantes."
+msgstr "Сервер зайнятий іншими тестами. Спробуйте трохи пізніше."
+
+msgid "O teste só funciona com computadores da rede local (IP privado). Este endereço não é da rede local."
+msgstr "Тест працює лише з комп’ютерами локальної мережі (приватні IP-адреси). Ця адреса не належить до локальної мережі."
+
+msgid "Ocorrências"
+msgstr "Події"
+
+msgid "Ocorrências observadas:"
+msgstr "Виявлені події:"
+
+msgid "Oferecer criar uma regra temporária de &firewall ao ligar o servidor"
+msgstr "Пропонувати створення тимчасового правила &брандмауера під час запуску сервера"
+
+msgid "Ordem original."
+msgstr "Початковий порядок."
+
+msgid "Ordenado por {coluna}, crescente."
+msgstr "Відсортовано за стовпцем «{coluna}» за зростанням."
+
+msgid "Ordenado por {coluna}, decrescente."
+msgstr "Відсортовано за стовпцем «{coluna}» за спаданням."
+
+msgid "Ordenar por esta coluna, &crescente"
+msgstr "Сортувати за цим стовпцем за &зростанням"
+
+msgid "Ordenar por esta coluna, &decrescente"
+msgstr "Сортувати за цим стовпцем за &спаданням"
+
+msgid "Organizações consultadas para os {n} endereços públicos de maior tráfego; os demais não foram consultados."
+msgstr "Визначено організації для {n} публічних адрес із найбільшим трафіком. Решту адрес не перевіряли."
+
+msgid "Origem"
+msgstr "Джерело"
+
+msgid "Os {n} endereços públicos de maior tráfego desta captura serão enviados ao serviço ipwho.is, um por vez, para descobrir de quem são (por exemplo Amazon ou Google). Nada é enviado sem a sua confirmação. Continuar?"
+msgstr "До служби ipwho.is буде послідовно надіслано {n} публічних адрес із найбільшим трафіком у цьому захопленні, щоб визначити їхніх власників (наприклад, Amazon або Google). Для надсилання потрібне ваше підтвердження. Продовжити?"
+
+msgid "Pacote completo"
+msgstr "Повний пакет"
+
+msgid "Pacote descartado"
+msgstr "Відкинутий пакет"
+
+msgid "Pacote descartado às {hora}: {origem} para {destino}, motivo: {motivo}."
+msgstr "Пакет відкинуто о {hora}: від {origem} до {destino}, причина: {motivo}."
+
+msgid "Pacote descartado às {hora}: {tipo}, motivo: {motivo}."
+msgstr "Пакет відкинуто о {hora}: {tipo}, причина: {motivo}."
+
+msgid "Pacotes"
+msgstr "Пакети"
+
+msgid "Participação"
+msgstr "Частка"
+
+msgid "Perda de pacotes ({n} pacotes)"
+msgstr "Втрата пакетів (кількість: {n})"
+
+msgid "Perfil de domínio"
+msgstr "Профіль домену"
+
+msgid "Perfil privado"
+msgstr "Приватний профіль"
+
+msgid "Perfil público"
+msgstr "Загальнодоступний профіль"
+
+msgid "Permitido para"
+msgstr "Дозволено для"
+
+msgid "Ping sem resposta"
+msgstr "Ping без відповіді"
+
+msgid "Ping sem resposta: {origem} para {destino}, seq {seq}."
+msgstr "Ping без відповіді: від {origem} до {destino}, номер послідовності {seq}."
+
+msgid "Pings"
+msgstr "Ping-запити"
+
+msgid "Pings:"
+msgstr "Ping-запити:"
+
+msgid "Porta &padrão do servidor e do teste:"
+msgstr "Початковий &порт сервера й тесту:"
+
+msgid "Porta (vazio = todas)"
+msgstr "Порт (порожньо = усі)"
+
+msgid "Preparando a captura."
+msgstr "Підготовка до захоплення."
+
+msgid "Processo {n}"
+msgstr "Процес {n}"
+
+msgid "Protocolos: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, outros {outros}."
+msgstr "Протоколи: TCP {tcp}, UDP {udp}, ICMP {icmp}, DNS {dns}, інші {outros}."
+
+msgid "Recebidos"
+msgstr "Отримано"
+
+msgid "Redirecionamentos"
+msgstr "Переспрямування"
+
+msgid "Registro do DNS solicitado"
+msgstr "Запит на реєстрацію DNS надіслано"
+
+msgid "Regra com restrições"
+msgstr "Правило з обмеженнями"
+
+msgid "Regra de bloqueio"
+msgstr "Правило блокування"
+
+msgid "Regra de firewall"
+msgstr "Правило брандмауера"
+
+msgid "Regra de firewall temporária criada."
+msgstr "Створено тимчасове правило брандмауера."
+
+msgid "Regra temporária do servidor de velocidade do Network Tools"
+msgstr "Тимчасове правило для сервера тесту швидкості додатка «Мережеві інструменти»"
+
+msgid "Relatório da captura de pacotes (Network Tools)"
+msgstr "Звіт про захоплення пакетів (Мережеві інструменти)"
+
+msgid "Relatório salvo em {pasta}: {nome}."
+msgstr "Звіт збережено в {pasta}: {nome}."
+
+msgid "Remoto"
+msgstr "Віддалений"
+
+msgid "Restrições"
+msgstr "Обмеження"
+
+msgid "Resultado das regras"
+msgstr "Результат застосування правил"
+
+msgid "Retransmissões"
+msgstr "Повторні передавання"
+
+msgid "Retransmissões TCP"
+msgstr "Повторні передавання TCP"
+
+msgid "Retransmissões TCP: {origem} para {destino}, {n} pacotes repetidos."
+msgstr "Повторні передавання TCP: від {origem} до {destino}, повторно надіслано пакетів: {n}."
+
+msgid "Salvando os arquivos, aguarde."
+msgstr "Збереження файлів, зачекайте."
+
+msgid "Salvar a última captura"
+msgstr "Зберегти останнє захоплення"
+
+msgid "Salvar o &relatório em texto…"
+msgstr "Зберегти &текстовий звіт…"
+
+msgid "Salvar o script do servidor (Python)"
+msgstr "Зберегти скрипт сервера (Python)"
+
+msgid "Salvar os arquivos da captura (.etl e .pcapng, para abrir no Wireshark)? Eles podem conter dados sensíveis."
+msgstr "Зберегти файли захоплення (.etl та .pcapng для відкриття у Wireshark)? Вони можуть містити конфіденційні дані."
+
+msgid ""
+"Script salvo em {arq}.\n"
+"No outro computador (precisa do Python 3.8 ou mais novo), abra o Prompt de Comando na pasta do arquivo e rode: python nt_speed_server.py serve\n"
+"Ele mostra a porta, o código de 8 dígitos e o IP. Depois, aqui, use Testar contra outro computador. Também dá para testar do outro computador para este: python nt_speed_server.py test IP --code 1234 5678"
+msgstr ""
+"Скрипт збережено в {arq}.\n"
+"На іншому комп’ютері (потрібен Python 3.8 або новіший) відкрийте командний рядок у папці з файлом і виконайте: python nt_speed_server.py serve\n"
+"Буде показано порт, 8-значний код та IP-адресу. Потім тут скористайтеся пунктом «Виконати тест з іншим комп’ютером». Також можна запустити тест з іншого комп’ютера, використовуючи цей як сервер: python nt_speed_server.py test IP --code 1234 5678"
+
+msgid "Segunda porta"
+msgstr "Другий порт"
+
+msgid "Segunda porta: só pacotes com as duas (vazio = nenhuma)"
+msgstr "Другий порт: лише пакети з обома портами (порожньо = відсутній)"
+
+msgid "Segundo IP"
+msgstr "Друга IP-адреса"
+
+msgid "Segundo IP: só pacotes entre os dois (vazio = nenhum)"
+msgstr "Друга IP-адреса: лише пакети між обома адресами (порожньо = відсутня)"
+
+msgid "Segundo de maior tráfego"
+msgstr "Секунда з найбільшим трафіком"
+
+msgid "Sem resposta ao pedido de conexão: {origem} para {destino} ({n} SYN enviados)."
+msgstr "Немає відповіді на запит підключення: від {origem} до {destino} (надіслано SYN: {n})."
+
+msgid "Sentido"
+msgstr "Напрямок"
+
+msgid "Sequência"
+msgstr "Послідовність"
+
+msgid "Servidor"
+msgstr "Сервер"
+
+msgid "Servidor de velocidade desligado por excesso de códigos errados."
+msgstr "Сервер тесту швидкості вимкнено через надмірну кількість неправильних кодів."
+
+msgid "Servidor de velocidade desligado por inatividade."
+msgstr "Сервер тесту швидкості вимкнено через бездіяльність."
+
+msgid "Servidor de velocidade desligado."
+msgstr "Сервер тесту швидкості вимкнено."
+
+msgid "Servidor de velocidade desligado. A regra de firewall temporária foi removida."
+msgstr "Сервер тесту швидкості вимкнено. Тимчасове правило брандмауера видалено."
+
+msgid "Servidor de velocidade local"
+msgstr "Сервер тесту швидкості локальної мережі"
+
+msgid "Serviço"
+msgstr "Служба"
+
+msgid "Setas para cima e para baixo mudam de linha, para os lados mudam de coluna, Ctrl+C copia a linha, tecla Aplicação abre o menu:"
+msgstr "Стрілками вгору та вниз можна переміщатися між рядками, ліворуч і праворуч — між стовпцями, Ctrl+C копіює рядок, клавіша контекстного меню відкриває меню:"
+
+msgid "Só IPv4"
+msgstr "Лише IPv4"
+
+msgid "Só IPv6"
+msgstr "Лише IPv6"
+
+msgid "Só a conversa desta linha"
+msgstr "Лише обмін даними з цього рядка"
+
+msgid "Só a conversa entre {a} e {b}"
+msgstr "Лише обмін даними між {a} та {b}"
+
+msgid "Só a organização: {o}"
+msgstr "Лише організація: {o}"
+
+msgid "Só consultas DNS lentas (100 ms ou mais)"
+msgstr "Лише повільні DNS-запити (100 мс і більше)"
+
+msgid "Só consultas DNS sem resposta ou com erro"
+msgstr "Лише DNS-запити без відповіді або з помилкою"
+
+msgid "Só conversas com ocorrência"
+msgstr "Лише обміни даними з виявленими подіями"
+
+msgid "Só de {ini} até {fim}"
+msgstr "Лише від {ini} до {fim}"
+
+msgid "Só endereços da rede local são aceitos."
+msgstr "Дозволено лише адреси локальної мережі."
+
+msgid "Só o grupo: {t}"
+msgstr "Лише група: {t}"
+
+msgid "Só o horário desta linha (1 segundo para cada lado)"
+msgstr "Лише час цього рядка (плюс-мінус 1 секунда)"
+
+msgid "Só o protocolo {p}"
+msgstr "Лише протокол {p}"
+
+msgid "Só o tipo: {t}"
+msgstr "Лише тип: {t}"
+
+msgid "Só pacotes descartados"
+msgstr "Лише відкинуті пакети"
+
+msgid "Só pings sem resposta"
+msgstr "Лише Ping-запити без відповіді"
+
+msgid "TCP {flags}, {n} bytes"
+msgstr "TCP {flags}, байтів: {n}"
+
+msgid "Tabela copiada."
+msgstr "Таблицю скопійовано."
+
+msgid "Tempo"
+msgstr "Час"
+
+msgid "Testando a velocidade na rede local, isso leva cerca de {s} segundos."
+msgstr "Тестування швидкості локальної мережі триватиме приблизно {s} с."
+
+msgid "Testar contra outro computador"
+msgstr "Виконати тест з іншим комп’ютером"
+
+msgid "Teste de velocidade recebido de {ip}."
+msgstr "Отримано запит на тест швидкості від {ip}."
+
+msgid "Tipo de quadro"
+msgstr "Тип кадру"
+
+msgid "Todas"
+msgstr "Усі"
+
+msgid "UDP, {n} bytes"
+msgstr "UDP, байтів: {n}"
+
+msgid "VLAN"
+msgstr "VLAN"
+
+msgid "VLAN {vlan}"
+msgstr "VLAN {vlan}"
+
+msgid "VLAN, de 1 a 4094 (vazio = todas)"
+msgstr "VLAN, від 1 до 4094 (порожньо = усі)"
+
+msgid "Velocidade na Rede Local"
+msgstr "Швидкість локальної мережі"
+
+msgid "Velocidade na Rede Local (submenu)"
+msgstr "Швидкість локальної мережі (підменю)"
+
+msgid "Ver o resumo da última captura"
+msgstr "Переглянути підсумок останнього захоплення"
+
+msgid "Voltar à ordem &original"
+msgstr "Відновити &початковий порядок"
+
+msgid "chegou"
+msgstr "отримано"
+
+msgid "com retransmissões"
+msgstr "з повторними передаваннями"
+
+msgid "computadores da rede local"
+msgstr "комп’ютери локальної мережі"
+
+msgid "consulta {tipo} {nome}"
+msgstr "запит {tipo} {nome}"
+
+msgid "depois de {m} minutos sem uso, ou com 5 códigos errados"
+msgstr "через {m} хв бездіяльності або після 5 неправильних кодів"
+
+msgid "e mais {n}."
+msgstr "і ще {n}."
+
+msgid "encerrada à força (RST)"
+msgstr "примусово закрито (RST)"
+
+msgid "encerramento (FIN)"
+msgstr "закриття з’єднання (FIN)"
+
+msgid "erro {erro}"
+msgstr "помилка {erro}"
+
+msgid "este computador"
+msgstr "цей комп’ютер"
+
+msgid "existe só em outros perfis de rede"
+msgstr "існує лише в інших мережевих профілях"
+
+msgid "flags TCP {flags}"
+msgstr "прапорці TCP {flags}"
+
+msgid "há também uma regra de bloqueio restrita a um programa ou endereço"
+msgstr "також є правило блокування, обмежене певною програмою або адресою"
+
+msgid "internet"
+msgstr "інтернет"
+
+msgid "ligado"
+msgstr "увімкнено"
+
+msgid "não foi possível descobrir"
+msgstr "не вдалося визначити"
+
+msgid "não informado"
+msgstr "не вказано"
+
+msgid "o programa da regra não pôde ser lido"
+msgstr "не вдалося прочитати назву програми в правилі"
+
+msgid "outro protocolo: {texto}"
+msgstr "інший протокол: {texto}"
+
+msgid "pedido de conexão (SYN)"
+msgstr "запит підключення (SYN)"
+
+msgid "ping, pedido, sequência {seq}"
+msgstr "ping, запит, номер послідовності {seq}"
+
+msgid "ping, resposta, sequência {seq}"
+msgstr "ping, відповідь, номер послідовності {seq}"
+
+msgid "porta {porta}"
+msgstr "порт {porta}"
+
+msgid "protocolo {proto}"
+msgstr "протокол {proto}"
+
+msgid "qualquer computador da rede local"
+msgstr "будь-який комп’ютер локальної мережі"
+
+msgid "rede do provedor ou VPN"
+msgstr "мережа провайдера або VPN"
+
+msgid "rede local"
+msgstr "локальна мережа"
+
+msgid "reinício forçado (RST)"
+msgstr "примусове скидання (RST)"
+
+msgid "respondeu"
+msgstr "відповів"
+
+msgid "respondeu em {ms} ms com erro {erro}"
+msgstr "відповів за {ms} мс із помилкою {erro}"
+
+msgid "respondeu em {ms} ms, sem registros"
+msgstr "відповів за {ms} мс, без записів"
+
+msgid "respondeu em {ms} ms: {resposta}"
+msgstr "відповів за {ms} мс: {resposta}"
+
+msgid "resposta (pedido não registrado)"
+msgstr "відповідь (запит не зареєстровано)"
+
+msgid "resposta DNS {id}"
+msgstr "відповідь DNS {id}"
+
+msgid "resposta de conexão (SYN+ACK)"
+msgstr "відповідь на запит підключення (SYN+ACK)"
+
+msgid "saiu"
+msgstr "надіслано"
+
+msgid "sem endereço IP"
+msgstr "без IP-адреси"
+
+msgid "sem ocorrência"
+msgstr "без виявлених подій"
+
+msgid "sem registros"
+msgstr "без записів"
+
+msgid "sem resposta ao pedido de conexão"
+msgstr "без відповіді на запит підключення"
+
+msgid "sequência {seq}"
+msgstr "номер послідовності {seq}"
+
+msgid "tipo de quadro {tipo}"
+msgstr "тип кадру {tipo}"
+
+msgid "vale só para certos endereços remotos"
+msgstr "застосовується лише до певних віддалених адрес"
+
+msgid "vale só para um programa ou serviço"
+msgstr "застосовується лише до однієї програми або служби"
+
+msgid "{avg} ms (mínimo {min} ms, máximo {max} ms)"
+msgstr "{avg} мс (мінімум {min} мс, максимум {max} мс)"
+
+msgid "{a} e {b} ({proto}): {out} enviados, {inn} recebidos, {bytes} bytes de dados"
+msgstr "{a} та {b} ({proto}): надіслано {out}, отримано {inn}, байтів даних: {bytes}"
+
+msgid "{flags}, {n} bytes de dados"
+msgstr "{flags}, байтів даних: {n}"
+
+msgid "{hora} DESCARTADO ({motivo}): {resumo}"
+msgstr "{hora} ВІДКИНУТО ({motivo}): {resumo}"
+
+msgid "{hora} {nome} ({tipo}) ao servidor {servidor}: {resultado}"
+msgstr "{hora} {nome} ({tipo}) до сервера {servidor}: {resultado}"
+
+msgid "{hora} {origem} para {destino}, seq {seq}: {resultado}"
+msgstr "{hora} від {origem} до {destino}, номер послідовності {seq}: {resultado}"
+
+msgid "{hora} {sentido} {origem} para {destino}, {detalhe}"
+msgstr "{hora} {sentido} від {origem} до {destino}, {detalhe}"
+
+msgid "{j} ms"
+msgstr "{j} мс"
+
+msgid "{nome} (tipo {tipo})"
+msgstr "{nome} (тип {tipo})"
+
+msgid "{nome} (tipo {tipo}): {ms} ms"
+msgstr "{nome} (тип {tipo}): {ms} мс"
+
+msgid "{n} bytes de dados"
+msgstr "Байтів даних: {n}"
+
+msgid "{n} conversas, das mais ativas para as menos ativas:"
+msgstr "Обмінів даними: {n}, від найактивніших до найменш активних:"
+
+msgid "{n} de {m} linhas."
+msgstr "Рядків: {n} із {m}."
+
+msgid "{n} eventos não puderam ser interpretados e foram ignorados."
+msgstr "Не вдалося розпізнати подій: {n}. Їх пропущено."
+
+msgid "{n} pacotes distintos, em ordem de horário."
+msgstr "Унікальних пакетів: {n}, у хронологічному порядку."
+
+msgid "{n} pacotes repetidos"
+msgstr "Повторно переданих пакетів: {n}"
+
+msgid "{n} pedidos de conexão enviados"
+msgstr "Надіслано запитів підключення: {n}"
+
+msgid "{n} pings do Monitor de Conexão ocultos."
+msgstr "Приховано Ping-запитів монітора підключення: {n}."
+
+msgid "{n}, código {status}"
+msgstr "{n}, код {status}"
+
+msgid "{s} segundos"
+msgstr "{s} с"
